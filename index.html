@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#080808" />
+  <title>PER-SONARE</title>
+  <style>
+    /* =========================================================================
+       PER-SONARE — Anti-Visual, Museum-Grade Minimalist Interface
+       Zero external dependencies, 100% offline-capable for GitHub Pages
+       ========================================================================= */
+    :root {
+      --bg: #080808;
+      --fg: #E6E4DF;
+      --muted: #6A6863;
+      --hairline: rgba(230, 228, 223, 0.22);
+      --hairline-active: rgba(230, 228, 223, 0.48);
+      --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
+      --mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Full-viewport centered single-column layout */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      height: 100dvh;
+      padding: max(2rem, env(safe-area-inset-top) + 1.25rem) 1.5rem max(2rem, env(safe-area-inset-bottom) + 1.25rem);
+      text-align: center;
+    }
+
+    /* Top subtle title */
+    .brand {
+      font-family: var(--mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.38em;
+      text-transform: uppercase;
+      color: var(--fg);
+      opacity: 0.45;
+      padding-left: 0.38em; /* optical centering for letter-spacing */
+    }
+
+    /* Center cluster: aperture + volume metadata */
+    .center-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.75rem;
+      width: 100%;
+      max-width: 24rem;
+    }
+
+    /* 180px Circular Aperture (referencing the 40mm physical die-cut mask) */
+    .aperture-wrap {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Live audio-reactive concentric pulse ring */
+    .aperture-pulse {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(230, 228, 223, 0.14);
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(1);
+      transition: opacity 1.2s ease;
+      will-change: transform, opacity;
+    }
+
+    .aperture-btn {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: transparent;
+      border: 1px solid var(--hairline);
+      color: var(--fg);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      outline: none;
+      transition: border-color 0.9s ease, transform 0.25s ease;
+      touch-action: manipulation;
+    }
+
+    .aperture-btn:hover {
+      border-color: var(--hairline-active);
+    }
+
+    .aperture-btn:active {
+      transform: scale(0.985);
+    }
+
+    .aperture-btn:focus-visible {
+      border-color: var(--fg);
+    }
+
+    .aperture-btn.is-playing {
+      border-color: var(--hairline-active);
+    }
+
+    /* Idle "TAP" label */
+    .aperture-label {
+      font-family: var(--mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--fg);
+      opacity: 0.55;
+      padding-left: 0.32em;
+      transition: opacity 0.8s ease;
+    }
+
+    .aperture-btn.is-playing .aperture-label {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Active breathing dot */
+    .aperture-dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--fg);
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity 1.2s ease;
+      will-change: transform, opacity;
+      pointer-events: none;
+    }
+
+    .aperture-btn.is-playing .aperture-dot {
+      opacity: 0.72;
+    }
+
+    /* Metadata below the aperture */
+    .meta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      transition: opacity 0.45s ease;
+    }
+
+    .meta.is-fading {
+      opacity: 0.2;
+    }
+
+    .vol-title {
+      font-family: var(--serif);
+      font-size: 1.375rem;
+      font-weight: 400;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--fg);
+      padding-left: 0.16em;
+    }
+
+    .vol-dates {
+      font-family: var(--serif);
+      font-size: 0.9375rem;
+      font-style: italic;
+      letter-spacing: 0.04em;
+      color: var(--fg);
+      opacity: 0.78;
+    }
+
+    .vol-descriptor {
+      margin-top: 0.35rem;
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .status-line {
+      margin-top: 1.15rem;
+      font-family: var(--mono);
+      font-size: 0.625rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      opacity: 0.75;
+      min-height: 1em;
+      transition: opacity 0.6s ease;
+    }
+
+    /* Whisper-quiet bottom volume switcher */
+    .switcher {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.1rem;
+      font-family: var(--serif);
+      font-size: 0.8125rem;
+      letter-spacing: 0.12em;
+      opacity: 0.55;
+      transition: opacity 0.4s ease;
+    }
+
+    .switcher:hover {
+      opacity: 0.85;
+    }
+
+    .switcher.is-locked {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .switch-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: inherit;
+      letter-spacing: inherit;
+      cursor: pointer;
+      padding: 0.5rem 0.6rem;
+      transition: color 0.35s ease, opacity 0.35s ease;
+      touch-action: manipulation;
+    }
+
+    .switch-btn:hover {
+      color: var(--fg);
+    }
+
+    .switch-btn.is-active {
+      color: var(--fg);
+    }
+
+    .switch-sep {
+      color: var(--muted);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    /* Compact viewport adjustment */
+    @media (max-height: 600px) {
+      .center-block {
+        gap: 1.6rem;
+      }
+      .aperture-wrap,
+      .aperture-btn {
+        width: 156px;
+        height: 156px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <header class="brand" aria-label="PER-SONARE">PER-SONARE</header>
+
+    <section class="center-block" aria-live="polite">
+      <div class="aperture-wrap">
+        <div class="aperture-pulse" id="aperturePulse" aria-hidden="true"></div>
+        <button
+          type="button"
+          class="aperture-btn"
+          id="apertureBtn"
+          aria-label="Play or pause acoustic companion"
+          aria-pressed="false"
+        >
+          <span class="aperture-label">TAP</span>
+          <span class="aperture-dot" id="apertureDot" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <div class="meta" id="metaBlock">
+        <h1 class="vol-title" id="volTitle">VOLUME I</h1>
+        <p class="vol-dates" id="volDates">c. 15,000 BCE — 1894</p>
+        <p class="vol-descriptor" id="volDesc">Organic · Tactile · Pre-Industrial</p>
+        <p class="status-line" id="statusLine">Tap aperture to sound</p>
+      </div>
+    </section>
+
+    <nav class="switcher" id="volumeSwitcher" aria-label="Select volume">
+      <button type="button" class="switch-btn is-active" data-vol="1" aria-label="Volume 1">I</button>
+      <span class="switch-sep" aria-hidden="true">·</span>
+      <button type="button" class="switch-btn" data-vol="2" aria-label="Volume 2">II</button>
+      <span class="switch-sep" aria-hidden="true">·</span>
+      <button type="button" class="switch-btn" data-vol="3" aria-label="Volume 3">III</button>
+    </nav>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =======================================================================
+         1. VOLUME METADATA & ROUTING CONFIG
+         ======================================================================= */
+      const VOLUMES = {
+        1: {
+          title: "VOLUME I",
+          dates: "c. 15,000 BCE — 1894",
+          desc: "Organic · Tactile · Pre-Industrial"
+        },
+        2: {
+          title: "VOLUME II",
+          dates: "1895 — 1944",
+          desc: "Mechanical · Press · Industrial Tension"
+        },
+        3: {
+          title: "VOLUME III",
+          dates: "1949 — 1984",
+          desc: "Geometric · Electrical · Synthetic Grid"
+        }
+      };
+
+      const FADE_TIME = 1.8;      // Play/pause smooth ramp (seconds)
+      const CROSSFADE_TIME = 1.6; // Volume-switch crossfade (seconds)
+
+      /* =======================================================================
+         2. APPLICATION STATE & DOM REFERENCES
+         ======================================================================= */
+      let currentVol = 1;
+      let isLocked = false;
+      let isPlaying = false;
+
+      let audioCtx = null;
+      let masterGain = null;
+      let reverbSend = null;
+      let dryBus = null;
+      let analyser = null;
+      let timeData = null;
+
+      let activeEngine = null;
+      let wakeLockSentinel = null;
+      let rafId = null;
+
+      const apertureBtn = document.getElementById("apertureBtn");
+      const apertureDot = document.getElementById("apertureDot");
+      const aperturePulse = document.getElementById("aperturePulse");
+      const metaBlock = document.getElementById("metaBlock");
+      const volTitle = document.getElementById("volTitle");
+      const volDates = document.getElementById("volDates");
+      const volDesc = document.getElementById("volDesc");
+      const statusLine = document.getElementById("statusLine");
+      const volumeSwitcher = document.getElementById("volumeSwitcher");
+      const switchButtons = Array.from(document.querySelectorAll(".switch-btn"));
+
+      /* =======================================================================
+         3. URL HASH & QUERY ROUTING (#vol1, #vol2, #vol3, ?v=2, &lock)
+         ======================================================================= */
+      function parseRoute() {
+        const hash = (window.location.hash || "").toLowerCase();
+        const params = new URLSearchParams(window.location.search);
+
+        let vol = currentVol;
+        const hashMatch = hash.match(/vol([123])/);
+        if (hashMatch) {
+          vol = Number(hashMatch[1]);
+        } else {
+          const qv = Number(params.get("v"));
+          if (qv >= 1 && qv <= 3) vol = qv;
+        }
+
+        const lockFlag = hash.includes("lock") || params.has("lock");
+        return { vol, lockFlag };
+      }
+
+      function applyRoute(fromHashChange = false) {
+        const { vol, lockFlag } = parseRoute();
+        isLocked = lockFlag;
+        volumeSwitcher.classList.toggle("is-locked", isLocked);
+
+        if (vol !== currentVol || !fromHashChange) {
+          selectVolume(vol, false);
+        }
+      }
+
+      /* =======================================================================
+         4. SCREEN WAKE LOCK (Safe Try/Catch)
+         ======================================================================= */
+      async function requestWakeLock() {
+        try {
+          if ("wakeLock" in navigator && !wakeLockSentinel) {
+            wakeLockSentinel = await navigator.wakeLock.request("screen");
+            wakeLockSentinel.addEventListener("release", () => {
+              wakeLockSentinel = null;
+            });
+          }
+        } catch (_) {
+          // Silently ignore if unsupported or battery saver blocks Wake Lock
+        }
+      }
+
+      async function releaseWakeLock() {
+        try {
+          if (wakeLockSentinel) {
+            await wakeLockSentinel.release();
+            wakeLockSentinel = null;
+          }
+        } catch (_) {
+          wakeLockSentinel = null;
+        }
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && isPlaying) {
+          requestWakeLock();
+        }
+      });
+
+      /* =======================================================================
+         5. MASTER WEB AUDIO GRAPH & PROCEDURAL BUFFERS
+         ======================================================================= */
+      function ensureAudioContext() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+
+          // Shared dry/wet buses feeding master compressor
+          dryBus = audioCtx.createGain();
+          dryBus.gain.value = 0.82;
+
+          reverbSend = audioCtx.createGain();
+          reverbSend.gain.value = 0.42;
+
+          // Procedural stereo convolver reverb (3.2s warm decaying tail)
+          const convolver = audioCtx.createConvolver();
+          convolver.buffer = createStereoReverbIR(audioCtx, 3.2, 2.8);
+
+          const reverbFilter = audioCtx.createBiquadFilter();
+          reverbFilter.type = "lowpass";
+          reverbFilter.frequency.value = 3200;
+
+          // Warmth lowpass + soft-knee dynamics compressor
+          const warmthFilter = audioCtx.createBiquadFilter();
+          warmthFilter.type = "lowpass";
+          warmthFilter.frequency.value = 11500;
+          warmthFilter.Q.value = 0.5;
+
+          const compressor = audioCtx.createDynamicsCompressor();
+          compressor.threshold.value = -16;
+          compressor.knee.value = 24;
+          compressor.ratio.value = 3.2;
+          compressor.attack.value = 0.015;
+          compressor.release.value = 0.25;
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.0001;
+
+          // Analyser for subtle aperture breathing
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 256;
+          analyser.smoothingTimeConstant = 0.88;
+          timeData = new Uint8Array(analyser.fftSize);
+
+          // Wire master chain
+          dryBus.connect(warmthFilter);
+          reverbSend.connect(convolver);
+          convolver.connect(reverbFilter);
+          reverbFilter.connect(warmthFilter);
+
+          warmthFilter.connect(compressor);
+          compressor.connect(masterGain);
+          masterGain.connect(analyser);
+          analyser.connect(audioCtx.destination);
+        }
+
+        // Synchronous resume inside user gesture for iOS Safari & Android Chrome
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      /**
+       * Generates a stereo exponentially decaying filtered noise impulse response
+       * for a vast, tactile acoustic room without external audio files.
+       */
+      function createStereoReverbIR(ctx, duration, decay) {
+        const rate = ctx.sampleRate;
+        const length = Math.floor(rate * duration);
+        const impulse = ctx.createBuffer(2, length, rate);
+
+        for (let ch = 0; ch < 2; ch++) {
+          const data = impulse.getChannelData(ch);
+          let last = 0;
+          for (let i = 0; i < length; i++) {
+            const t = i / length;
+            // Gentle pre-delay fade-in (first ~18ms)
+            const attack = i < rate * 0.018 ? i / (rate * 0.018) : 1;
+            const env = Math.pow(1 - t, decay) * attack;
+            // One-pole lowpass smoothing for warm room air
+            const white = Math.random() * 2 - 1;
+            last = last * 0.58 + white * 0.42;
+            data[i] = last * env;
+          }
+        }
+        return impulse;
+      }
+
+      /**
+       * Creates a looping procedural pink/brown noise buffer for tactile grain.
+       */
+      function createNoiseBuffer(ctx, type = "pink", seconds = 4) {
+        const length = Math.floor(ctx.sampleRate * seconds);
+        const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+        const out = buffer.getChannelData(0);
+
+        if (type === "brown") {
+          let lastOut = 0;
+          for (let i = 0; i < length; i++) {
+            const white = Math.random() * 2 - 1;
+            out[i] = (lastOut + 0.02 * white) / 1.02;
+            lastOut = out[i];
+            out[i] *= 3.2;
+          }
+        } else {
+          // Paul Kellet's refined pink noise approximation
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (let i = 0; i < length; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.08;
+            b6 = white * 0.115926;
+          }
+        }
+        return buffer;
+      }
+
+      /**
+       * Soft warm waveshaper curve for Volume II industrial saturation.
+       */
+      function createWarmShaperCurve(amount = 8) {
+        const n = 2048;
+        const curve = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+          const x = (i * 2) / n - 1;
+          curve[i] = Math.tanh(x * (1 + amount * 0.12));
+        }
+        return curve;
+      }
+
+      /* =======================================================================
+         6. ENGINE BASE CLASS (Clean Resource & Crossfade Management)
+         ======================================================================= */
+      class BaseEngine {
+        constructor(ctx) {
+          this.ctx = ctx;
+          this.nodes = [];
+          this.sources = [];
+          this.timers = [];
+          this.disposed = false;
+
+          this.outGain = ctx.createGain();
+          this.outGain.gain.value = 0.0001;
+
+          this.wetGain = ctx.createGain();
+          this.wetGain.gain.value = 0.65;
+
+          this.outGain.connect(dryBus);
+          this.outGain.connect(this.wetGain);
+          this.wetGain.connect(reverbSend);
+
+          this.nodes.push(this.outGain, this.wetGain);
+        }
+
+        trackNode(node) {
+          this.nodes.push(node);
+          return node;
+        }
+
+        trackSource(src) {
+          this.sources.push(src);
+          return src;
+        }
+
+        scheduleTimeout(fn, ms) {
+          const id = window.setTimeout(() => {
+            if (!this.disposed) fn();
+          }, ms);
+          this.timers.push({ type: "timeout", id });
+          return id;
+        }
+
+        scheduleInterval(fn, ms) {
+          const id = window.setInterval(() => {
+            if (!this.disposed) fn();
+          }, ms);
+          this.timers.push({ type: "interval", id });
+          return id;
+        }
+
+        fadeIn(seconds = FADE_TIME) {
+          const now = this.ctx.currentTime;
+          this.outGain.gain.cancelScheduledValues(now);
+          this.outGain.gain.setValueAtTime(Math.max(this.outGain.gain.value, 0.0001), now);
+          this.outGain.gain.linearRampToValueAtTime(1.0, now + seconds);
+        }
+
+        fadeOutAndDispose(seconds = FADE_TIME) {
+          if (this.disposed) return;
+          this.disposed = true;
+
+          // Clear all future scheduled events immediately
+          this.timers.forEach((t) => {
+            if (t.type === "interval") clearInterval(t.id);
+            else clearTimeout(t.id);
+          });
+          this.timers = [];
+
+          const now = this.ctx.currentTime;
+          this.outGain.gain.cancelScheduledValues(now);
+          this.outGain.gain.setValueAtTime(this.outGain.gain.value, now);
+          this.outGain.gain.linearRampToValueAtTime(0.0001, now + seconds);
+
+          window.setTimeout(() => {
+            this.sources.forEach((s) => {
+              try { s.stop(); } catch (_) {}
+              try { s.disconnect(); } catch (_) {}
+            });
+            this.nodes.forEach((n) => {
+              try { n.disconnect(); } catch (_) {}
+            });
+            this.sources = [];
+            this.nodes = [];
+          }, (seconds + 0.15) * 1000);
+        }
+      }
+
+      /* =======================================================================
+         7. VOLUME I ENGINE — Organic, Slow, Tactile (c. 15,000 BCE — 1894)
+         ======================================================================= */
+      class Volume1Engine extends BaseEngine {
+        constructor(ctx) {
+          super(ctx);
+          this.wetGain.gain.value = 0.85;
+          this.pinkBuf = createNoiseBuffer(ctx, "pink", 5);
+          this.brownBuf = createNoiseBuffer(ctx, "brown", 5);
+          this.build();
+        }
+
+        build() {
+          const ctx = this.ctx;
+          const now = ctx.currentTime;
+
+          // 1) Warm resonant D just-intonation harmonic cluster
+          const partials = [
+            { freq: 73.42, type: "sine",     gain: 0.16, lfoRate: 0.032, pan: -0.15 },
+            { freq: 110.0, type: "triangle", gain: 0.08, lfoRate: 0.047, pan:  0.18 },
+            { freq: 146.83, type: "sine",    gain: 0.11, lfoRate: 0.058, pan: -0.25 },
+            { freq: 220.0, type: "sine",     gain: 0.07, lfoRate: 0.071, pan:  0.22 },
+            { freq: 330.0, type: "sine",     gain: 0.03, lfoRate: 0.041, pan:  0.00 }
+          ];
+
+          const droneBus = this.trackNode(ctx.createGain());
+          droneBus.gain.value = 0.9;
+
+          const droneFilter = this.trackNode(ctx.createBiquadFilter());
+          droneFilter.type = "lowpass";
+          droneFilter.frequency.value = 620;
+          droneFilter.Q.value = 0.7;
+
+          // Ultra-slow filter breathing LFO
+          const filterLfo = this.trackSource(ctx.createOscillator());
+          filterLfo.frequency.value = 0.035;
+          const filterLfoGain = this.trackNode(ctx.createGain());
+          filterLfoGain.gain.value = 240;
+          filterLfo.connect(filterLfoGain);
+          filterLfoGain.connect(droneFilter.frequency);
+          filterLfo.start(now);
+
+          droneBus.connect(droneFilter);
+          droneFilter.connect(this.outGain);
+
+          partials.forEach((p) => {
+            const osc = this.trackSource(ctx.createOscillator());
+            osc.type = p.type;
+            osc.frequency.value = p.freq;
+
+            const amp = this.trackNode(ctx.createGain());
+            amp.gain.value = p.gain;
+
+            // Independent breathing LFO per harmonic
+            const lfo = this.trackSource(ctx.createOscillator());
+            lfo.frequency.value = p.lfoRate;
+            const lfoDepth = this.trackNode(ctx.createGain());
+            lfoDepth.gain.value = p.gain * 0.45;
+            lfo.connect(lfoDepth);
+            lfoDepth.connect(amp.gain);
+
+            const panner = this.trackNode(ctx.createStereoPanner());
+            panner.pan.value = p.pan;
+
+            osc.connect(amp);
+            amp.connect(panner);
+            panner.connect(droneBus);
+
+            osc.start(now);
+            lfo.start(now);
+          });
+
+          // 2) Tactile material grain (parchment, stone, papyrus, rag paper)
+          const grainSrc = this.trackSource(ctx.createBufferSource());
+          grainSrc.buffer = this.pinkBuf;
+          grainSrc.loop = true;
+
+          const grainFilter = this.trackNode(ctx.createBiquadFilter());
+          grainFilter.type = "bandpass";
+          grainFilter.frequency.value = 850;
+          grainFilter.Q.value = 1.6;
+
+          const grainSweepLfo = this.trackSource(ctx.createOscillator());
+          grainSweepLfo.frequency.value = 0.055;
+          const grainSweepDepth = this.trackNode(ctx.createGain());
+          grainSweepDepth.gain.value = 520; // sweeps ~330–1370 Hz
+          grainSweepLfo.connect(grainSweepDepth);
+          grainSweepDepth.connect(grainFilter.frequency);
+
+          const grainGain = this.trackNode(ctx.createGain());
+          grainGain.gain.value = 0.055;
+
+          const grainSwellLfo = this.trackSource(ctx.createOscillator());
+          grainSwellLfo.frequency.value = 0.083;
+          const grainSwellDepth = this.trackNode(ctx.createGain());
+          grainSwellDepth.gain.value = 0.032;
+          grainSwellLfo.connect(grainSwellDepth);
+          grainSwellDepth.connect(grainGain.gain);
+
+          grainSrc.connect(grainFilter);
+          grainFilter.connect(grainGain);
+          grainGain.connect(this.outGain);
+
+          grainSrc.start(now);
+          grainSweepLfo.start(now);
+          grainSwellLfo.start(now);
+
+          // 3) Stochastic spatial events every 3.5–9 seconds
+          const scheduleNextEvent = () => {
+            const delayMs = 3500 + Math.random() * 5500;
+            this.scheduleTimeout(() => {
+              this.triggerOrganicEvent();
+              scheduleNextEvent();
+            }, delayMs);
+          };
+          scheduleNextEvent();
+        }
+
+        triggerOrganicEvent() {
+          const ctx = this.ctx;
+          const now = ctx.currentTime;
+          const panner = ctx.createStereoPanner();
+          panner.pan.value = (Math.random() * 1.4 - 0.7);
+          panner.connect(this.outGain);
+
+          if (Math.random() < 0.62) {
+            // Damped wooden/stone resonant body + soft friction transient
+            const bodyFreq = 180 + Math.random() * 340;
+            const osc = ctx.createOscillator();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(bodyFreq * 1.04, now);
+            osc.frequency.exponentialRampToValueAtTime(bodyFreq, now + 0.14);
+
+            const env = ctx.createGain();
+            env.gain.setValueAtTime(0.0001, now);
+            env.gain.linearRampToValueAtTime(0.065, now + 0.012);
+            env.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+
+            osc.connect(env);
+            env.connect(panner);
+            osc.start(now);
+            osc.stop(now + 0.6);
+
+            // Short filtered noise brush
+            const noise = ctx.createBufferSource();
+            noise.buffer = this.brownBuf;
+            const bp = ctx.createBiquadFilter();
+            bp.type = "bandpass";
+            bp.frequency.value = bodyFreq * 2.1;
+            bp.Q.value = 2.5;
+            const nEnv = ctx.createGain();
+            nEnv.gain.setValueAtTime(0.0001, now);
+            nEnv.gain.linearRampToValueAtTime(0.05, now + 0.015);
+            nEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+
+            noise.connect(bp);
+            bp.connect(nEnv);
+            nEnv.connect(panner);
+            noise.start(now, Math.random() * 2, 0.22);
+          } else {
+            // Distant pure harmonic overtone bell
+            const harmonics = [293.66, 330.0, 440.0, 587.33];
+            const freq = harmonics[Math.floor(Math.random() * harmonics.length)];
+            const osc = ctx.createOscillator();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+
+            const env = ctx.createGain();
+            env.gain.setValueAtTime(0.0001, now);
+            env.gain.linearRampToValueAtTime(0.032, now + 0.25);
+            env.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
+
+            osc.connect(env);
+            env.connect(panner);
+            osc.start(now);
+            osc.stop(now + 2.7);
+          }
+        }
+      }
+
+      /* =======================================================================
+         8. VOLUME II ENGINE — Mechanical Tension, Press, Ether (1895 — 1944)
+         ======================================================================= */
+      class Volume2Engine extends BaseEngine {
+        constructor(ctx) {
+          super(ctx);
+          this.wetGain.gain.value = 0.58;
+          this.pinkBuf = createNoiseBuffer(ctx, "pink", 4);
+          this.stepIndex = 0;
+          this.build();
+        }
+
+        build() {
+          const ctx = this.ctx;
+          const now = ctx.currentTime;
+
+          // 1) Tense modernist C-minor/dissonant industrial drone
+          const shaper = this.trackNode(ctx.createWaveShaper());
+          shaper.curve = createWarmShaperCurve(6);
+          shaper.oversample = "2x";
+
+          const droneFilter = this.trackNode(ctx.createBiquadFilter());
+          droneFilter.type = "lowpass";
+          droneFilter.frequency.value = 460;
+          droneFilter.Q.value = 1.9;
+
+          const filterLfo = this.trackSource(ctx.createOscillator());
+          filterLfo.frequency.value = 0.048;
+          const filterLfoGain = this.trackNode(ctx.createGain());
+          filterLfoGain.gain.value = 170;
+          filterLfo.connect(filterLfoGain);
+          filterLfoGain.connect(droneFilter.frequency);
+          filterLfo.start(now);
+
+          shaper.connect(droneFilter);
+          droneFilter.connect(this.outGain);
+
+          const tones = [
+            { freq: 65.41,  type: "sawtooth", gain: 0.095, rate: 0.04 },
+            { freq: 98.00,  type: "triangle", gain: 0.090, rate: 0.055 },
+            { freq: 155.56, type: "triangle", gain: 0.055, rate: 0.067 },
+            { freq: 246.94, type: "sawtooth", gain: 0.028, rate: 0.033 }
+          ];
+
+          tones.forEach((t) => {
+            const osc = this.trackSource(ctx.createOscillator());
+            osc.type = t.type;
+            osc.frequency.value = t.freq;
+
+            const amp = this.trackNode(ctx.createGain());
+            amp.gain.value = t.gain;
+
+            const lfo = this.trackSource(ctx.createOscillator());
+            lfo.frequency.value = t.rate;
+            const depth = this.trackNode(ctx.createGain());
+            depth.gain.value = t.gain * 0.35;
+            lfo.connect(depth);
+            depth.connect(amp.gain);
+
+            osc.connect(amp);
+            amp.connect(shaper);
+            osc.start(now);
+            lfo.start(now);
+          });
+
+          // 2) Restrained rotary press / Linotype mechanical cadence (~104 BPM)
+          const stepMs = (60 / 104) * 1000; // ~577 ms per step
+          this.scheduleInterval(() => {
+            const jitter = (Math.random() - 0.5) * 0.016; // subtle human/mechanical jitter
+            const isHeavy = this.stepIndex % 2 === 0;
+            this.triggerPressStep(isHeavy, Math.max(0, jitter));
+            this.stepIndex++;
+          }, stepMs);
+
+          // 3) Analog crackle & early radio ether wisps
+          const scheduleCrackle = () => {
+            const ms = 180 + Math.random() * 950;
+            this.scheduleTimeout(() => {
+              this.triggerDustTick();
+              scheduleCrackle();
+            }, ms);
+          };
+          scheduleCrackle();
+
+          const scheduleRadioWisp = () => {
+            const ms = 8000 + Math.random() * 7000;
+            this.scheduleTimeout(() => {
+              this.triggerRadioWisp();
+              scheduleRadioWisp();
+            }, ms);
+          };
+          scheduleRadioWisp();
+        }
+
+        triggerPressStep(isHeavy, offsetSec) {
+          const ctx = this.ctx;
+          const t = ctx.currentTime + offsetSec;
+
+          // Damped low-frequency cylinder thump (heard softly through a workshop wall)
+          const thump = ctx.createOscillator();
+          thump.type = "sine";
+          thump.frequency.setValueAtTime(isHeavy ? 88 : 68, t);
+          thump.frequency.exponentialRampToValueAtTime(isHeavy ? 46 : 42, t + 0.11);
+
+          const thumpEnv = ctx.createGain();
+          const peak = isHeavy ? 0.085 : 0.042;
+          thumpEnv.gain.setValueAtTime(0.0001, t);
+          thumpEnv.gain.linearRampToValueAtTime(peak, t + 0.008);
+          thumpEnv.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+
+          const thumpPan = ctx.createStereoPanner();
+          thumpPan.pan.value = -0.12;
+
+          thump.connect(thumpEnv);
+          thumpEnv.connect(thumpPan);
+          thumpPan.connect(this.outGain);
+          thump.start(t);
+          thump.stop(t + 0.16);
+
+          // Delicate metallic escapement click
+          if (isHeavy || Math.random() < 0.65) {
+            const click = ctx.createBufferSource();
+            click.buffer = this.pinkBuf;
+
+            const hp = ctx.createBiquadFilter();
+            hp.type = "bandpass";
+            hp.frequency.value = 2800 + Math.random() * 2400;
+            hp.Q.value = 3.2;
+
+            const cEnv = ctx.createGain();
+            cEnv.gain.setValueAtTime(0.0001, t);
+            cEnv.gain.linearRampToValueAtTime(isHeavy ? 0.032 : 0.018, t + 0.002);
+            cEnv.gain.exponentialRampToValueAtTime(0.0001, t + 0.028);
+
+            const cPan = ctx.createStereoPanner();
+            cPan.pan.value = 0.24 + (Math.random() - 0.5) * 0.16;
+
+            click.connect(hp);
+            hp.connect(cEnv);
+            cEnv.connect(cPan);
+            cPan.connect(this.outGain);
+            click.start(t, Math.random() * 2, 0.04);
+          }
+        }
+
+        triggerDustTick() {
+          const ctx = this.ctx;
+          const t = ctx.currentTime;
+          const src = ctx.createBufferSource();
+          src.buffer = this.pinkBuf;
+
+          const hp = ctx.createBiquadFilter();
+          hp.type = "highpass";
+          hp.frequency.value = 3800;
+
+          const env = ctx.createGain();
+          env.gain.setValueAtTime(0.0001, t);
+          env.gain.linearRampToValueAtTime(0.022 * Math.random() + 0.006, t + 0.001);
+          env.gain.exponentialRampToValueAtTime(0.0001, t + 0.012);
+
+          const pan = ctx.createStereoPanner();
+          pan.pan.value = Math.random() * 1.6 - 0.8;
+
+          src.connect(hp);
+          hp.connect(env);
+          env.connect(pan);
+          pan.connect(this.outGain);
+          src.start(t, Math.random() * 2.5, 0.02);
+        }
+
+        triggerRadioWisp() {
+          const ctx = this.ctx;
+          const t = ctx.currentTime;
+          const dur = 2.6 + Math.random() * 2.4;
+
+          const src = ctx.createBufferSource();
+          src.buffer = this.pinkBuf;
+          src.loop = true;
+
+          const bp = ctx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.setValueAtTime(1150 + Math.random() * 900, t);
+          bp.frequency.linearRampToValueAtTime(1400 + Math.random() * 950, t + dur);
+          bp.Q.value = 7.5;
+
+          const env = ctx.createGain();
+          env.gain.setValueAtTime(0.0001, t);
+          env.gain.linearRampToValueAtTime(0.028, t + dur * 0.45);
+          env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+          const pan = ctx.createStereoPanner();
+          pan.pan.value = Math.random() * 1.2 - 0.6;
+
+          src.connect(bp);
+          bp.connect(env);
+          env.connect(pan);
+          pan.connect(this.outGain);
+
+          src.start(t);
+          src.stop(t + dur + 0.05);
+        }
+      }
+
+      /* =======================================================================
+         9. VOLUME III ENGINE — Geometric, Electrical, Synthetic (1949 — 1984)
+         ======================================================================= */
+      class Volume3Engine extends BaseEngine {
+        constructor(ctx) {
+          super(ctx);
+          this.wetGain.gain.value = 0.52;
+          this.pinkBuf = createNoiseBuffer(ctx, "pink", 4);
+          this.build();
+        }
+
+        build() {
+          const ctx = this.ctx;
+          const now = ctx.currentTime;
+
+          // 1) Clean Swiss-grid quartal/quintal glass-like harmonic bed
+          const intervals = [
+            { freq: 87.31,  gain: 0.11, pan: -0.20, modRatio: 2.0, modIdx: 4 },
+            { freq: 130.81, gain: 0.08, pan:  0.22, modRatio: 1.5, modIdx: 3 },
+            { freq: 196.00, gain: 0.06, pan: -0.32, modRatio: 2.0, modIdx: 5 },
+            { freq: 293.66, gain: 0.04, pan:  0.30, modRatio: 3.0, modIdx: 4 },
+            { freq: 440.00, gain: 0.022, pan: 0.00, modRatio: 2.0, modIdx: 2 }
+          ];
+
+          intervals.forEach((iv, idx) => {
+            const carrier = this.trackSource(ctx.createOscillator());
+            carrier.type = "sine";
+            carrier.frequency.value = iv.freq;
+
+            // Subtle 2-operator FM for crystalline clarity
+            const mod = this.trackSource(ctx.createOscillator());
+            mod.type = "sine";
+            mod.frequency.value = iv.freq * iv.modRatio;
+            const modGain = this.trackNode(ctx.createGain());
+            modGain.gain.value = iv.modIdx;
+
+            mod.connect(modGain);
+            modGain.connect(carrier.frequency);
+
+            const amp = this.trackNode(ctx.createGain());
+            amp.gain.value = iv.gain;
+
+            // Slow phase rotation
+            const lfo = this.trackSource(ctx.createOscillator());
+            lfo.frequency.value = 0.025 + idx * 0.009;
+            const lfoDepth = this.trackNode(ctx.createGain());
+            lfoDepth.gain.value = iv.gain * 0.28;
+            lfo.connect(lfoDepth);
+            lfoDepth.connect(amp.gain);
+
+            const panner = this.trackNode(ctx.createStereoPanner());
+            panner.pan.value = iv.pan;
+
+            carrier.connect(amp);
+            amp.connect(panner);
+            panner.connect(this.outGain);
+
+            carrier.start(now);
+            mod.start(now);
+            lfo.start(now);
+          });
+
+          // 2) European 50 Hz + 100 Hz mains hum & subtle CRT air shimmer
+          [50, 100].forEach((hz, i) => {
+            const hum = this.trackSource(ctx.createOscillator());
+            hum.type = "sine";
+            hum.frequency.value = hz;
+            const humGain = this.trackNode(ctx.createGain());
+            humGain.gain.value = i === 0 ? 0.028 : 0.012;
+            hum.connect(humGain);
+            humGain.connect(this.outGain);
+            hum.start(now);
+          });
+
+          const airSrc = this.trackSource(ctx.createBufferSource());
+          airSrc.buffer = this.pinkBuf;
+          airSrc.loop = true;
+          const airBp = this.trackNode(ctx.createBiquadFilter());
+          airBp.type = "bandpass";
+          airBp.frequency.value = 3900;
+          airBp.Q.value = 2.8;
+          const airGain = this.trackNode(ctx.createGain());
+          airGain.gain.value = 0.008; // non-fatiguing studio monitor air
+          airSrc.connect(airBp);
+          airBp.connect(airGain);
+          airGain.connect(this.outGain);
+          airSrc.start(now);
+
+          // 3) Stereo ping-pong dotted-eighth delay (at 120 BPM -> 375ms)
+          this.delayIn = this.trackNode(ctx.createGain());
+          this.delayIn.gain.value = 0.85;
+
+          const delayL = this.trackNode(ctx.createDelay(1.0));
+          const delayR = this.trackNode(ctx.createDelay(1.0));
+          delayL.delayTime.value = 0.375;
+          delayR.delayTime.value = 0.375;
+
+          const fbL = this.trackNode(ctx.createGain());
+          const fbR = this.trackNode(ctx.createGain());
+          fbL.gain.value = 0.32;
+          fbR.gain.value = 0.32;
+
+          const panL = this.trackNode(ctx.createStereoPanner());
+          const panR = this.trackNode(ctx.createStereoPanner());
+          panL.pan.value = -0.55;
+          panR.pan.value = 0.55;
+
+          this.delayIn.connect(delayL);
+          delayL.connect(panL);
+          panL.connect(this.outGain);
+          delayL.connect(fbL);
+          fbL.connect(delayR);
+
+          delayR.connect(panR);
+          panR.connect(this.outGain);
+          delayR.connect(fbR);
+          fbR.connect(delayL);
+
+          // 4) Quantized 120 BPM 16th-note Swiss-grid micro-pulse scheduler (125ms)
+          const gridPitches = [392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0];
+          this.scheduleInterval(() => {
+            const r = Math.random();
+            if (r < 0.16) {
+              // Crisp sine/FM data ping
+              const pitch = gridPitches[Math.floor(Math.random() * gridPitches.length)];
+              this.triggerDataPing(pitch);
+            } else if (r < 0.21) {
+              // Crisp micro-transient (IBM Selectric / photocopy light sweep)
+              this.triggerMicroTransient();
+            }
+          }, 125);
+        }
+
+        triggerDataPing(freq) {
+          const ctx = this.ctx;
+          const t = ctx.currentTime;
+
+          const osc = ctx.createOscillator();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+
+          const env = ctx.createGain();
+          env.gain.setValueAtTime(0.0001, t);
+          env.gain.linearRampToValueAtTime(0.042, t + 0.003);
+          env.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+
+          osc.connect(env);
+          env.connect(this.outGain);
+          env.connect(this.delayIn);
+
+          osc.start(t);
+          osc.stop(t + 0.16);
+        }
+
+        triggerMicroTransient() {
+          const ctx = this.ctx;
+          const t = ctx.currentTime;
+
+          const src = ctx.createBufferSource();
+          src.buffer = this.pinkBuf;
+
+          const bp = ctx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.value = 4400 + Math.random() * 2200;
+          bp.Q.value = 4.5;
+
+          const env = ctx.createGain();
+          env.gain.setValueAtTime(0.0001, t);
+          env.gain.linearRampToValueAtTime(0.028, t + 0.0015);
+          env.gain.exponentialRampToValueAtTime(0.0001, t + 0.018);
+
+          const pan = ctx.createStereoPanner();
+          pan.pan.value = Math.random() < 0.5 ? -0.35 : 0.35;
+
+          src.connect(bp);
+          bp.connect(env);
+          env.connect(pan);
+          pan.connect(this.outGain);
+
+          src.start(t, Math.random() * 2, 0.025);
+        }
+      }
+
+      /* =======================================================================
+         10. ENGINE FACTORY & PLAYBACK CONTROL
+         ======================================================================= */
+      function createEngineForVolume(vol) {
+        if (vol === 1) return new Volume1Engine(audioCtx);
+        if (vol === 2) return new Volume2Engine(audioCtx);
+        return new Volume3Engine(audioCtx);
+      }
+
+      function startPlayback() {
+        ensureAudioContext();
+
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(Math.max(masterGain.gain.value, 0.0001), now);
+        masterGain.gain.linearRampToValueAtTime(0.95, now + FADE_TIME);
+
+        if (activeEngine) {
+          activeEngine.fadeOutAndDispose(0.4);
+        }
+        activeEngine = createEngineForVolume(currentVol);
+        activeEngine.fadeIn(FADE_TIME);
+
+        isPlaying = true;
+        updatePlaybackUI();
+        requestWakeLock();
+        startVisualLoop();
+      }
+
+      function stopPlayback() {
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+        masterGain.gain.linearRampToValueAtTime(0.0001, now + FADE_TIME);
+
+        if (activeEngine) {
+          activeEngine.fadeOutAndDispose(FADE_TIME);
+          activeEngine = null;
+        }
+
+        isPlaying = false;
+        updatePlaybackUI();
+        releaseWakeLock();
+        stopVisualLoop();
+      }
+
+      function togglePlayback() {
+        if (isPlaying) stopPlayback();
+        else startPlayback();
+      }
+
+      function selectVolume(vol, updateHash = true) {
+        const clamped = [1, 2, 3].includes(vol) ? vol : 1;
+        const changed = clamped !== currentVol;
+        currentVol = clamped;
+
+        // Update bottom switcher active state
+        switchButtons.forEach((btn) => {
+          btn.classList.toggle("is-active", Number(btn.dataset.vol) === currentVol);
+        });
+
+        // Subtle text crossfade
+        if (changed) {
+          metaBlock.classList.add("is-fading");
+          window.setTimeout(() => {
+            renderVolumeMeta();
+            metaBlock.classList.remove("is-fading");
+          }, 220);
+        } else {
+          renderVolumeMeta();
+        }
+
+        if (updateHash && !isLocked) {
+          const targetHash = `#vol${currentVol}`;
+          if (window.location.hash !== targetHash) {
+            history.replaceState(null, "", targetHash);
+          }
+        }
+
+        // Seamless crossfade if audio is currently playing
+        if (changed && isPlaying && audioCtx) {
+          const prevEngine = activeEngine;
+          activeEngine = createEngineForVolume(currentVol);
+          activeEngine.fadeIn(CROSSFADE_TIME);
+          if (prevEngine) {
+            prevEngine.fadeOutAndDispose(CROSSFADE_TIME);
+          }
+        }
+      }
+
+      function renderVolumeMeta() {
+        const data = VOLUMES[currentVol];
+        volTitle.textContent = data.title;
+        volDates.textContent = data.dates;
+        volDesc.textContent = data.desc;
+      }
+
+      function updatePlaybackUI() {
+        apertureBtn.classList.toggle("is-playing", isPlaying);
+        apertureBtn.setAttribute("aria-pressed", String(isPlaying));
+        statusLine.textContent = isPlaying
+          ? "Sounding — set device aside"
+          : "Tap aperture to sound";
+      }
+
+      /* =======================================================================
+         11. SUBTLE LIVE AMPLITUDE BREATHING LOOP
+         ======================================================================= */
+      function startVisualLoop() {
+        if (rafId) return;
+        const tick = () => {
+          if (!isPlaying || !analyser) {
+            rafId = null;
+            return;
+          }
+          analyser.getByteTimeDomainData(timeData);
+          let sum = 0;
+          for (let i = 0; i < timeData.length; i++) {
+            const v = (timeData[i] - 128) / 128;
+            sum += v * v;
+          }
+          const rms = Math.sqrt(sum / timeData.length);
+          const norm = Math.min(1, rms * 5.2);
+
+          // Gentle dot breathing + outer hairline ring pulse
+          const dotScale = 0.85 + norm * 0.65;
+          const ringScale = 1 + norm * 0.12;
+          const ringOpacity = 0.08 + norm * 0.28;
+
+          apertureDot.style.transform = `scale(${dotScale.toFixed(3)})`;
+          aperturePulse.style.transform = `scale(${ringScale.toFixed(3)})`;
+          aperturePulse.style.opacity = ringOpacity.toFixed(3);
+
+          rafId = requestAnimationFrame(tick);
+        };
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function stopVisualLoop() {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        apertureDot.style.transform = "scale(0.6)";
+        aperturePulse.style.transform = "scale(1)";
+        aperturePulse.style.opacity = "0";
+      }
+
+      /* =======================================================================
+         12. EVENT LISTENERS & INITIALIZATION
+         ======================================================================= */
+      apertureBtn.addEventListener("click", togglePlayback);
+
+      switchButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const vol = Number(btn.dataset.vol);
+          selectVolume(vol, true);
+        });
+      });
+
+      window.addEventListener("hashchange", () => applyRoute(true));
+
+      // Initialize from URL hash/query on load
+      applyRoute(false);
+      updatePlaybackUI();
+    })();
+  </script>
+</body>
+</html>
