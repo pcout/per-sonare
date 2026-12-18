@@ -3,24 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#060606" />
-  <title>PER-SONARE — Acoustic Companion</title>
+  <meta name="theme-color" content="#0B0B0C" />
+  <title>Visual Timeline of the History of Graphic Design</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <style>
     /* =========================================================================
-       PER-SONARE — Acoustic Companion
-       Stark, anti-visual gallery interface paired with physical leporello folds
+       Visual Timeline of the History of Graphic Design — Acoustic Companion
+       Minimalist, mobile-first museum interface for single-NFC-tag access
        ========================================================================= */
     :root {
-      --bg: #060606;
-      --fg: #eceae4;
-      --muted: #78746c;
-      --brass: #b89f72;
-      --brass-glow: rgba(184, 159, 114, 0.28);
-      --hairline: rgba(236, 234, 228, 0.2);
-      --hairline-strong: rgba(236, 234, 228, 0.42);
-      --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --bg: #0B0B0C;
+      --surface: #111113;
+      --surface-active: #141212;
+      --fg: #F2F1EE;
+      --muted: #7A7975;
+      --hairline: #222225;
+      --hairline-hover: #333338;
+      --accent: #C83228;
+      --accent-soft: rgba(200, 50, 40, 0.16);
+      --accent-glow: rgba(200, 50, 40, 0.35);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     *, *::before, *::after {
@@ -36,404 +41,361 @@
       overflow: hidden;
       background-color: var(--bg);
       color: var(--fg);
-      font-family: var(--sans);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       user-select: none;
       -webkit-user-select: none;
     }
 
-    /* Full-viewport single-column meditative layout */
-    .stage {
+    /* Full-viewport container fitting mobile screens cleanly without scrolling */
+    .app-shell {
       display: flex;
       flex-direction: column;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       width: 100%;
       height: 100dvh;
-      padding: max(1.75rem, env(safe-area-inset-top) + 1rem) 1.5rem max(1.75rem, env(safe-area-inset-bottom) + 1rem);
-      text-align: center;
+      max-width: 28rem;
+      margin: 0 auto;
+      padding: max(1.75rem, env(safe-area-inset-top) + 1.1rem) 1.35rem max(1.75rem, env(safe-area-inset-bottom) + 1.1rem);
     }
 
-    /* Top brand & Volume header */
-    .header-group {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1.25rem;
+    /* Top understated editorial header */
+    .editorial-header {
       width: 100%;
-      max-width: 24rem;
+      text-align: center;
+      padding-bottom: 0.5rem;
     }
 
-    .brand {
-      font-family: var(--sans);
-      font-size: 0.625rem;
-      font-weight: 500;
-      letter-spacing: 0.42em;
-      text-transform: uppercase;
-      color: var(--muted);
-      padding-left: 0.42em;
-    }
-
-    .vol-meta {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.38rem;
-      transition: opacity 0.35s ease;
-    }
-
-    .vol-meta.is-fading {
-      opacity: 0.18;
-    }
-
-    .vol-title {
-      font-family: var(--serif);
-      font-size: 1.35rem;
+    .editorial-title {
+      font-size: 0.6875rem;
       font-weight: 400;
       letter-spacing: 0.22em;
       text-transform: uppercase;
-      color: var(--fg);
-      padding-left: 0.22em;
+      color: var(--muted);
+      line-height: 1.6;
     }
 
-    .vol-subtitle {
-      font-family: var(--sans);
-      font-size: 0.6875rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--brass);
-      opacity: 0.9;
-    }
-
-    .vol-dates {
-      font-family: var(--serif);
-      font-size: 0.875rem;
-      font-style: italic;
-      letter-spacing: 0.05em;
-      color: var(--fg);
-      opacity: 0.72;
-    }
-
-    /* Center cluster: 144px circular aperture + Accordion Position Ribbon */
-    .center-stage {
+    /* Center stack: three generous, tactile volume triggers */
+    .volume-list {
+      width: 100%;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2.5rem;
+      gap: 0.85rem;
+      margin: auto 0;
+    }
+
+    .volume-card {
+      position: relative;
       width: 100%;
-      max-width: 22rem;
-    }
-
-    .aperture-wrap {
-      position: relative;
-      width: 144px;
-      height: 144px;
       display: flex;
       align-items: center;
-      justify-content: center;
-    }
-
-    /* Organic note-driven breathing aura */
-    .aperture-aura {
-      position: absolute;
-      inset: -6px;
-      border-radius: 50%;
-      border: 1px solid var(--brass);
-      opacity: 0;
-      transform: scale(0.96);
-      pointer-events: none;
-      transition: opacity 0.5s ease;
-      will-change: transform, opacity;
-    }
-
-    .aperture-btn {
-      position: relative;
-      width: 144px;
-      height: 144px;
-      border-radius: 50%;
-      background: radial-gradient(circle at center, rgba(184, 159, 114, 0.03) 0%, transparent 72%);
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.35rem 1.25rem;
+      background-color: var(--surface);
       border: 1px solid var(--hairline);
+      border-radius: 6px;
       color: var(--fg);
+      text-align: left;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       outline: none;
-      transition: border-color 0.7s ease, transform 0.2s ease, box-shadow 0.7s ease;
+      overflow: hidden;
+      transition:
+        background-color 0.35s ease,
+        border-color 0.35s ease,
+        transform 0.15s ease;
       touch-action: manipulation;
     }
 
-    .aperture-btn:hover {
-      border-color: var(--hairline-strong);
+    .volume-card:hover {
+      border-color: var(--hairline-hover);
     }
 
-    .aperture-btn:active {
-      transform: scale(0.975);
+    .volume-card:active {
+      transform: scale(0.988);
     }
 
-    .aperture-btn:focus-visible {
-      border-color: var(--brass);
+    .volume-card:focus-visible {
+      border-color: var(--fg);
     }
 
-    .aperture-btn.is-playing {
-      border-color: rgba(184, 159, 114, 0.55);
-      box-shadow: 0 0 32px rgba(184, 159, 114, 0.08);
+    .volume-card.is-active {
+      background-color: var(--surface-active);
+      border-color: var(--accent);
+      box-shadow: 0 0 28px rgba(200, 50, 40, 0.08);
     }
 
-    .aperture-label {
-      font-family: var(--sans);
-      font-size: 0.625rem;
+    .volume-left {
+      display: flex;
+      align-items: baseline;
+      gap: 1.1rem;
+      min-width: 0;
+    }
+
+    .volume-num {
+      font-size: 0.8125rem;
       font-weight: 500;
-      letter-spacing: 0.34em;
-      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      transition: color 0.35s ease;
+      flex-shrink: 0;
+    }
+
+    .volume-card.is-active .volume-num {
+      color: var(--accent);
+    }
+
+    .volume-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      min-width: 0;
+    }
+
+    .volume-name {
+      font-size: 1.0625rem;
+      font-weight: 400;
+      letter-spacing: 0.01em;
       color: var(--fg);
-      opacity: 0.65;
-      padding-left: 0.34em;
+      line-height: 1.2;
+    }
+
+    .volume-dates {
+      font-size: 0.78125rem;
+      font-weight: 300;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      line-height: 1.3;
+      transition: color 0.35s ease;
+    }
+
+    .volume-card.is-active .volume-dates {
+      color: #B4B2AC;
+    }
+
+    /* Minimal Play / Stop icon container */
+    .state-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--muted);
+      transition:
+        border-color 0.35s ease,
+        color 0.35s ease,
+        background-color 0.35s ease;
+    }
+
+    .volume-card:hover .state-icon {
+      border-color: var(--hairline-hover);
+      color: var(--fg);
+    }
+
+    .volume-card.is-active .state-icon {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .icon-play {
+      display: block;
+      margin-left: 2px;
+    }
+
+    .icon-stop {
+      display: none;
+    }
+
+    .volume-card.is-active .icon-play {
+      display: none;
+    }
+
+    .volume-card.is-active .icon-stop {
+      display: block;
+    }
+
+    /* Ultra-subtle live audio-reactive hairline at bottom edge of active card */
+    .card-meter-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: transparent;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .card-meter-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent 0%, var(--accent) 50%, transparent 100%);
+      transform-origin: center center;
+      transform: scaleX(0);
+      opacity: 0;
+      will-change: transform, opacity;
       transition: opacity 0.5s ease;
     }
 
-    .aperture-btn.is-playing .aperture-label {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .aperture-core {
-      position: absolute;
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background-color: var(--brass);
-      opacity: 0;
-      transform: scale(0.6);
-      transition: opacity 0.6s ease;
-      will-change: transform, opacity;
-      pointer-events: none;
-    }
-
-    .aperture-btn.is-playing .aperture-core {
+    .volume-card.is-active .card-meter-fill {
       opacity: 0.85;
     }
 
-    /* Accordion Position Ribbon */
-    .ribbon-section {
+    /* Bottom status area: active volume & drifting historical era */
+    .status-footer {
       width: 100%;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--hairline);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.55rem;
+      justify-content: center;
+      min-height: 4.4rem;
+      text-align: center;
+      gap: 0.35rem;
     }
 
-    .era-readout {
-      font-family: var(--sans);
-      font-size: 0.625rem;
+    .status-kicker {
+      font-size: 0.65625rem;
       font-weight: 500;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--fg);
-      opacity: 0.84;
-      min-height: 1.1em;
-      transition: opacity 0.25s ease;
-    }
-
-    .ribbon-track-hit {
-      position: relative;
-      width: 100%;
-      height: 36px;
-      display: flex;
-      align-items: center;
-      cursor: ew-resize;
-      touch-action: none;
-    }
-
-    .ribbon-line {
-      position: relative;
-      width: 100%;
-      height: 1px;
-      background-color: var(--hairline);
-    }
-
-    .ribbon-progress {
-      position: absolute;
-      left: 0;
-      top: 0;
-      height: 1px;
-      width: 0%;
-      background-color: rgba(184, 159, 114, 0.55);
-      pointer-events: none;
-    }
-
-    .ribbon-ticks {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-
-    .ribbon-tick {
-      position: absolute;
-      top: -3px;
-      width: 1px;
-      height: 7px;
-      background-color: rgba(236, 234, 228, 0.28);
-      transform: translateX(-0.5px);
-    }
-
-    .ribbon-node {
-      position: absolute;
-      top: 50%;
-      left: 0%;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background-color: var(--brass);
-      box-shadow: 0 0 12px var(--brass-glow);
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
-    }
-
-    .ribbon-track-hit.is-scrubbing .ribbon-node {
-      transform: translate(-50%, -50%) scale(1.38);
-      box-shadow: 0 0 18px rgba(184, 159, 114, 0.65);
-    }
-
-    .ribbon-bounds {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-family: var(--serif);
-      font-size: 0.72rem;
-      font-style: italic;
-      color: var(--muted);
-      letter-spacing: 0.03em;
-    }
-
-    .status-hint {
-      margin-top: 0.25rem;
-      font-family: var(--sans);
-      font-size: 0.575rem;
       letter-spacing: 0.2em;
       text-transform: uppercase;
       color: var(--muted);
-      opacity: 0.65;
+      transition: color 0.4s ease, opacity 0.4s ease;
     }
 
-    /* Bottom Volume Selector */
-    .switcher {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.85rem;
-      font-family: var(--sans);
-      font-size: 0.65rem;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
+    .status-kicker.is-live {
+      color: var(--accent);
     }
 
-    .switcher.is-locked {
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .switch-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: inherit;
-      letter-spacing: inherit;
-      text-transform: inherit;
-      cursor: pointer;
-      padding: 0.55rem 0.5rem;
-      transition: color 0.3s ease;
-      touch-action: manipulation;
-    }
-
-    .switch-btn:hover {
+    .status-era {
+      font-size: 0.84375rem;
+      font-weight: 300;
+      letter-spacing: 0.02em;
       color: var(--fg);
+      min-height: 1.25em;
+      transition: opacity 0.55s ease;
     }
 
-    .switch-btn.is-active {
-      color: var(--brass);
-    }
-
-    .switch-sep {
+    .status-era.is-idle {
       color: var(--muted);
-      opacity: 0.4;
-      pointer-events: none;
     }
 
-    @media (max-height: 580px) {
-      .center-stage {
-        gap: 1.5rem;
+    .status-era.is-fading {
+      opacity: 0;
+    }
+
+    .error-note {
+      font-size: 0.75rem;
+      color: var(--accent);
+      display: none;
+    }
+
+    .error-note.is-visible {
+      display: block;
+    }
+
+    /* Compact viewport adjustment for smaller phones */
+    @media (max-height: 600px) {
+      .app-shell {
+        padding-top: 1.15rem;
+        padding-bottom: 1.15rem;
       }
-      .header-group {
-        gap: 0.75rem;
+      .volume-card {
+        padding: 1.05rem 1.1rem;
+      }
+      .volume-list {
+        gap: 0.65rem;
       }
     }
   </style>
 </head>
 <body>
-  <main class="stage">
-    <header class="header-group">
-      <div class="brand">PER-SONARE</div>
-      <div class="vol-meta" id="volMeta">
-        <h1 class="vol-title" id="volTitle">VOLUME I</h1>
-        <p class="vol-subtitle" id="volSubtitle">Stone, Parchment, Wood &amp; Iron</p>
-        <p class="vol-dates" id="volDates">c. 15,000 BCE — 1894</p>
-      </div>
+  <main class="app-shell">
+    <!-- Subtle editorial header -->
+    <header class="editorial-header">
+      <h1 class="editorial-title">Visual Timeline of the History of Graphic Design</h1>
     </header>
 
-    <section class="center-stage" aria-live="polite">
-      <div class="aperture-wrap">
-        <div class="aperture-aura" id="apertureAura" aria-hidden="true"></div>
-        <button
-          type="button"
-          class="aperture-btn"
-          id="apertureBtn"
-          aria-label="Play or pause generative acoustic companion"
-          aria-pressed="false"
-        >
-          <span class="aperture-label">SOUND</span>
-          <span class="aperture-core" id="apertureCore" aria-hidden="true"></span>
-        </button>
-      </div>
-
-      <div class="ribbon-section">
-        <div class="era-readout" id="eraReadout">Antiquity · Stone &amp; Papyrus</div>
-        <div
-          class="ribbon-track-hit"
-          id="ribbonTrack"
-          role="slider"
-          tabindex="0"
-          aria-label="Accordion historical timeline position"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow="0"
-        >
-          <div class="ribbon-line">
-            <div class="ribbon-progress" id="ribbonProgress"></div>
-            <div class="ribbon-ticks" id="ribbonTicks"></div>
-            <div class="ribbon-node" id="ribbonNode"></div>
+    <!-- Three numbered & dated volume triggers -->
+    <section class="volume-list" aria-label="Select a volume soundscape">
+      <button type="button" class="volume-card" data-vol="1" aria-pressed="false">
+        <div class="volume-left">
+          <span class="volume-num">01</span>
+          <div class="volume-info">
+            <span class="volume-name">Volume 1</span>
+            <span class="volume-dates">c. 15,000 BCE – 1894</span>
           </div>
         </div>
-        <div class="ribbon-bounds">
-          <span id="boundStart">c. 15,000 BCE</span>
-          <span id="boundEnd">1894</span>
+        <span class="state-icon" aria-hidden="true">
+          <svg class="icon-play" width="11" height="12" viewBox="0 0 11 12" fill="currentColor">
+            <path d="M1 1.2L10 6L1 10.8V1.2Z" />
+          </svg>
+          <svg class="icon-stop" width="10" height="10" viewBox="0 0 10 10" fill="currentColor">
+            <rect x="1" y="1" width="8" height="8" rx="1" />
+          </svg>
+        </span>
+        <div class="card-meter-track" aria-hidden="true">
+          <div class="card-meter-fill" data-meter="1"></div>
         </div>
-        <div class="status-hint" id="statusHint">Tap aperture · Slide ribbon to sync fold</div>
-      </div>
+      </button>
+
+      <button type="button" class="volume-card" data-vol="2" aria-pressed="false">
+        <div class="volume-left">
+          <span class="volume-num">02</span>
+          <div class="volume-info">
+            <span class="volume-name">Volume 2</span>
+            <span class="volume-dates">1895 – 1946</span>
+          </div>
+        </div>
+        <span class="state-icon" aria-hidden="true">
+          <svg class="icon-play" width="11" height="12" viewBox="0 0 11 12" fill="currentColor">
+            <path d="M1 1.2L10 6L1 10.8V1.2Z" />
+          </svg>
+          <svg class="icon-stop" width="10" height="10" viewBox="0 0 10 10" fill="currentColor">
+            <rect x="1" y="1" width="8" height="8" rx="1" />
+          </svg>
+        </span>
+        <div class="card-meter-track" aria-hidden="true">
+          <div class="card-meter-fill" data-meter="2"></div>
+        </div>
+      </button>
+
+      <button type="button" class="volume-card" data-vol="3" aria-pressed="false">
+        <div class="volume-left">
+          <span class="volume-num">03</span>
+          <div class="volume-info">
+            <span class="volume-name">Volume 3</span>
+            <span class="volume-dates">1949 – 1984</span>
+          </div>
+        </div>
+        <span class="state-icon" aria-hidden="true">
+          <svg class="icon-play" width="11" height="12" viewBox="0 0 11 12" fill="currentColor">
+            <path d="M1 1.2L10 6L1 10.8V1.2Z" />
+          </svg>
+          <svg class="icon-stop" width="10" height="10" viewBox="0 0 10 10" fill="currentColor">
+            <rect x="1" y="1" width="8" height="8" rx="1" />
+          </svg>
+        </span>
+        <div class="card-meter-track" aria-hidden="true">
+          <div class="card-meter-fill" data-meter="3"></div>
+        </div>
+      </button>
     </section>
 
-    <nav class="switcher" id="volumeSwitcher" aria-label="Volume selection">
-      <button type="button" class="switch-btn is-active" data-vol="1">VOL I</button>
-      <span class="switch-sep" aria-hidden="true">·</span>
-      <button type="button" class="switch-btn" data-vol="2">VOL II</button>
-      <span class="switch-sep" aria-hidden="true">·</span>
-      <button type="button" class="switch-btn" data-vol="3">VOL III</button>
-    </nav>
+    <!-- Bottom live status & drifting historical era readout -->
+    <footer class="status-footer" aria-live="polite">
+      <div class="status-kicker" id="statusKicker">AUDIO COMPANION</div>
+      <div class="status-era is-idle" id="statusEra">Select a volume to begin</div>
+      <div class="error-note" id="errorNote" role="alert"></div>
+    </footer>
   </main>
 
   <script>
@@ -441,118 +403,107 @@
       "use strict";
 
       /* =======================================================================
-         1. HISTORICAL VOLUME & ERA DEFINITIONS
+         1. HISTORICAL ERA DEFINITIONS (AUTONOMOUS ~3.5-MIN DRIFT PER VOLUME)
          ======================================================================= */
-      const VOLUMES = {
-        1: {
-          title: "VOLUME I",
-          subtitle: "Stone, Parchment, Wood & Iron",
-          dates: "c. 15,000 BCE — 1894",
-          startLabel: "c. 15,000 BCE",
-          endLabel: "1894",
-          eras: [
-            { start: 0.00, end: 0.16, name: "Antiquity · Stone & Papyrus" },
-            { start: 0.16, end: 0.52, name: "Medieval & Sacred Illumination" },
-            { start: 0.52, end: 0.80, name: "Renaissance & Early Print" },
-            { start: 0.80, end: 1.00, name: "19th-Century Print & Fin-de-Siècle" }
-          ]
-        },
-        2: {
-          title: "VOLUME II",
-          subtitle: "Modernist Rupture & Mechanization",
-          dates: "1895 — 1944",
-          startLabel: "1895",
-          endLabel: "1944",
-          eras: [
-            { start: 0.00, end: 0.35, name: "Fin-de-Siècle & Secession" },
-            { start: 0.35, end: 0.72, name: "Avant-Garde & Industrial Grid" },
-            { start: 0.72, end: 1.00, name: "Interwar & Wartime Tension" }
-          ]
-        },
-        3: {
-          title: "VOLUME III",
-          subtitle: "Grid, Precision & Early Digital",
-          dates: "1949 — 1984",
-          startLabel: "1949",
-          endLabel: "1984",
-          eras: [
-            { start: 0.00, end: 0.42, name: "International Typographic Style" },
-            { start: 0.42, end: 0.76, name: "Pop & Postmodern Color" },
-            { start: 0.76, end: 1.00, name: "Late Modernism & Dawn of Computing" }
-          ]
-        }
+      const DRIFT_DURATION_SEC = 210; // ~3.5 minutes across each volume's eras
+      const CROSSFADE_SEC = 1.2;      // Smooth 1.2s fade-in / fade-out / crossfade
+
+      const VOLUME_ERAS = {
+        1: [
+          { start: 0.00, end: 0.25, label: "Antiquity · c. 15,000 BCE – 1275 BCE" },
+          { start: 0.25, end: 0.55, label: "Medieval Illumination · c. 390 – 1340 CE" },
+          { start: 0.55, end: 0.80, label: "Renaissance & Early Print · c. 1412 – 1800" },
+          { start: 0.80, end: 1.00, label: "Fin-de-Siècle Print · 1836 – 1894" }
+        ],
+        2: [
+          { start: 0.00, end: 0.30, label: "Art Nouveau & Secession · 1895 – 1914" },
+          { start: 0.30, end: 0.68, label: "Avant-Garde & Industrial Grid · 1919 – 1933" },
+          { start: 0.68, end: 1.00, label: "Mid-Century & Wartime Modernism · 1934 – 1946" }
+        ],
+        3: [
+          { start: 0.00, end: 0.33, label: "International Typographic Style · 1949 – 1963" },
+          { start: 0.33, end: 0.68, label: "Pop & Counterculture · 1964 – 1976" },
+          { start: 0.68, end: 1.00, label: "Postmodernism & Dawn of Computing · 1977 – 1984" }
+        ]
       };
 
-      const DRIFT_DURATION_SEC = 210; // 3.5 minutes autonomous drift from 0.0 to 1.0
-
       /* =======================================================================
-         2. STATE & DOM REFERENCES
+         2. APPLICATION STATE & DOM REFERENCES
          ======================================================================= */
-      let currentVol = 1;
-      let isLocked = false;
-      let isPlaying = false;
-      let position = 0.0; // 0.0 -> 1.0 along the accordion timeline
-      let isScrubbing = false;
-      let lastFrameTime = null;
+      let activeVol = null;          // null | 1 | 2 | 3
+      let audioInitialized = false;
+      let driftStartMs = 0;
+      let currentEraText = "";
       let rafId = null;
-
-      let audioReady = false;
-      let schedulerTimer = null;
-      let generationToken = 0; // Incremented on volume change/stop to invalidate stale callbacks
       let wakeLock = null;
+      let smoothedMeter = 0;
 
-      // Shared Spatial & Mastering Chain (Tone.js)
-      let masterBus = null;
-      let reverb = null;
-      let pingPong = null;
-      let limiter = null;
+      // Per-volume scheduler tokens & timers for leak-free cancellation
+      const volTimers = { 1: [], 2: [], 3: [] };
+      const volTokens = { 1: 0, 2: 0, 3: 0 };
 
-      // Reusable Voice Pool (all finite decaying envelopes — zero sustained drones)
-      let voices = null;
+      // Audio graph references
+      let masterMeter = null;
+      let volBuses = {};
+      let engines = {};
 
-      // Visual pulse state driven by triggered notes
-      let visualEnergy = 0;
-
-      const volMeta = document.getElementById("volMeta");
-      const volTitle = document.getElementById("volTitle");
-      const volSubtitle = document.getElementById("volSubtitle");
-      const volDates = document.getElementById("volDates");
-      const apertureBtn = document.getElementById("apertureBtn");
-      const apertureAura = document.getElementById("apertureAura");
-      const apertureCore = document.getElementById("apertureCore");
-      const eraReadout = document.getElementById("eraReadout");
-      const ribbonTrack = document.getElementById("ribbonTrack");
-      const ribbonProgress = document.getElementById("ribbonProgress");
-      const ribbonTicks = document.getElementById("ribbonTicks");
-      const ribbonNode = document.getElementById("ribbonNode");
-      const boundStart = document.getElementById("boundStart");
-      const boundEnd = document.getElementById("boundEnd");
-      const statusHint = document.getElementById("statusHint");
-      const volumeSwitcher = document.getElementById("volumeSwitcher");
-      const switchButtons = Array.from(document.querySelectorAll(".switch-btn"));
+      const cards = Array.from(document.querySelectorAll(".volume-card"));
+      const meterFills = {
+        1: document.querySelector('[data-meter="1"]'),
+        2: document.querySelector('[data-meter="2"]'),
+        3: document.querySelector('[data-meter="3"]')
+      };
+      const statusKicker = document.getElementById("statusKicker");
+      const statusEra = document.getElementById("statusEra");
+      const errorNote = document.getElementById("errorNote");
 
       /* =======================================================================
-         3. URL HASH ROUTING (#vol1, #vol2, #vol3, &lock)
+         3. UTILITY & PROBABILISTIC HELPERS
          ======================================================================= */
-      function parseHash() {
-        const hash = (window.location.hash || "").toLowerCase();
-        const match = hash.match(/vol([123])/);
-        const vol = match ? Number(match[1]) : currentVol;
-        const locked = hash.includes("lock");
-        return { vol, locked };
+      function rand(min, max) {
+        return min + Math.random() * (max - min);
       }
 
-      function syncRoute(fromEvent = false) {
-        const { vol, locked } = parseHash();
-        isLocked = locked;
-        volumeSwitcher.classList.toggle("is-locked", isLocked);
-        if (vol !== currentVol || !fromEvent) {
-          switchVolume(vol, false);
+      function pick(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function pickWeighted(items) {
+        const total = items.reduce((sum, item) => sum + item.w, 0);
+        let r = Math.random() * total;
+        for (const item of items) {
+          r -= item.w;
+          if (r <= 0) return item.v;
         }
+        return items[items.length - 1].v;
+      }
+
+      function getDriftProgress() {
+        if (!activeVol) return 0;
+        const elapsedSec = (performance.now() - driftStartMs) / 1000;
+        return (elapsedSec % DRIFT_DURATION_SEC) / DRIFT_DURATION_SEC;
+      }
+
+      function getEraLabel(vol, progress) {
+        const eras = VOLUME_ERAS[vol];
+        for (let i = eras.length - 1; i >= 0; i--) {
+          if (progress >= eras[i].start) return eras[i].label;
+        }
+        return eras[0].label;
+      }
+
+      function showError(msg) {
+        errorNote.textContent = msg;
+        errorNote.classList.add("is-visible");
+      }
+
+      function clearError() {
+        errorNote.textContent = "";
+        errorNote.classList.remove("is-visible");
       }
 
       /* =======================================================================
-         4. SCREEN WAKE LOCK
+         4. SCREEN WAKE LOCK (KEEPS PHONE AWAKE BESIDE THE BOOK)
          ======================================================================= */
       async function acquireWakeLock() {
         try {
@@ -575,649 +526,803 @@
       }
 
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && isPlaying) {
+        if (document.visibilityState === "visible" && activeVol !== null) {
           acquireWakeLock();
         }
       });
 
       /* =======================================================================
-         5. PURE TONE.JS SYNTHESIS ENGINE (ZERO DRONES, ZERO SUSTAINED NOISE)
+         5. TONE.JS MASTERING CHAIN & PER-VOLUME SYNTHESIS INSTRUMENTS
+         100% Pure Synthesis — Zero External Audio Files, Zero Static Drones
          ======================================================================= */
-      function initToneGraph() {
-        if (audioReady) return;
+      function initAudioGraph() {
+        if (audioInitialized) return;
 
-        limiter = new Tone.Limiter(-2).toDestination();
+        // Phone-speaker-optimized mastering chain:
+        // EQ3 (controlled bass, warm mids, smooth highs) -> Compressor -> Limiter -> Destination
+        const masterLimiter = new Tone.Limiter(-1.5).toDestination();
+        masterMeter = new Tone.Meter({ smoothing: 0.82 });
+        masterLimiter.connect(masterMeter);
 
-        reverb = new Tone.Reverb({
-          decay: 4.2,
-          preDelay: 0.02,
-          wet: 0.38
-        }).connect(limiter);
+        const masterComp = new Tone.Compressor({
+          threshold: -18,
+          ratio: 3,
+          attack: 0.03,
+          release: 0.25
+        }).connect(masterLimiter);
 
-        pingPong = new Tone.PingPongDelay({
-          delayTime: "4n.",
-          feedback: 0.26,
-          wet: 0.18
-        }).connect(reverb);
+        const masterEQ = new Tone.EQ3({
+          low: -2.5,
+          mid: 1.2,
+          high: -1.2,
+          lowFrequency: 180,
+          highFrequency: 4200
+        }).connect(masterComp);
 
-        masterBus = new Tone.Gain(0.0).connect(pingPong);
+        // Shared lush spatial reverb + warm filtered ping-pong delay
+        const sharedReverb = new Tone.Reverb({
+          decay: 4.8,
+          preDelay: 0.03,
+          wet: 0.42
+        }).connect(masterEQ);
 
-        // Lowpass filter for hollow earthen percussion
-        const stoneFilter = new Tone.Filter({
+        const delayFilter = new Tone.Filter({
           type: "lowpass",
-          frequency: 340,
+          frequency: 2400,
           rolloff: -12
-        }).connect(masterBus);
+        }).connect(sharedReverb);
 
-        // High-Q bandpass filter for 12ms mechanical press clicks (impulse only)
-        const clickFilter = new Tone.Filter({
-          type: "bandpass",
-          frequency: 3200,
-          Q: 4.8
-        }).connect(masterBus);
+        const sharedDelay = new Tone.PingPongDelay({
+          delayTime: "4n.",
+          feedback: 0.28,
+          wet: 0.24
+        }).connect(delayFilter);
 
-        // Per-voice stereo panners for spatial width
-        const panPluck = new Tone.Panner(0).connect(masterBus);
-        const panBell = new Tone.Panner(0).connect(masterBus);
-        const panKeys = new Tone.Panner(0).connect(masterBus);
-        const panAnalog = new Tone.Panner(0).connect(masterBus);
-        const panMetal = new Tone.Panner(0.18).connect(masterBus);
-        const panClick = new Tone.Panner(-0.15).connect(clickFilter);
+        // Dedicated Gain buses for click-free 1.2s crossfades
+        [1, 2, 3].forEach((v) => {
+          volBuses[v] = new Tone.Gain(0);
+          volBuses[v].connect(sharedReverb);
+          volBuses[v].connect(sharedDelay);
+        });
 
-        voices = {
-          panPluck,
-          panBell,
-          panKeys,
-          panAnalog,
-          panMetal,
-          panClick,
-          clickFilter,
-          stoneFilter,
+        /* ---------------------------------------------------------------------
+           VOLUME 1 INSTRUMENTS: Matter, Resonance & Handcraft
+           --------------------------------------------------------------------- */
+        const v1Bus = volBuses[1];
 
-          // 1) Hollow earthen & wooden percussion (Vol 1 Antiquity, Vol 1 Print, Vol 2 Pulse)
-          membrane: new Tone.MembraneSynth({
-            pitchDecay: 0.06,
-            octaves: 3.2,
-            oscillator: { type: "sine" },
-            envelope: { attack: 0.004, decay: 0.42, sustain: 0, release: 0.35 }
-          }).connect(stoneFilter),
+        const v1DrumFilter = new Tone.Filter({ type: "lowpass", frequency: 280 }).connect(v1Bus);
+        const v1Drum = new Tone.MembraneSynth({
+          pitchDecay: 0.08,
+          octaves: 3.4,
+          oscillator: { type: "sine" },
+          envelope: { attack: 0.006, decay: 0.65, sustain: 0, release: 0.5 }
+        }).connect(v1DrumFilter);
+        v1Drum.volume.value = -7;
 
-          // 2) Physically modeled plucked string (Antiquity, Medieval harp, Renaissance lute)
-          pluck: new Tone.PluckSynth({
-            attackNoise: 0.9,
-            dampening: 3200,
-            resonance: 0.96,
-            release: 1.4
-          }).connect(panPluck),
+        const v1TapFilter = new Tone.Filter({ type: "bandpass", frequency: 1450, Q: 3.5 }).connect(v1Bus);
+        const v1Tap = new Tone.NoiseSynth({
+          noise: { type: "pink" },
+          envelope: { attack: 0.002, decay: 0.032, sustain: 0, release: 0.015 }
+        }).connect(v1TapFilter);
+        v1Tap.volume.value = -16;
 
-          // 3) Warm modal bell / harmonic chime (Medieval illumination & 1984 FM chimes)
-          fmBell: new Tone.PolySynth(Tone.FMSynth, {
-            maxPolyphony: 6,
-            harmonicity: 2.5,
-            modulationIndex: 3.2,
-            oscillator: { type: "sine" },
-            modulation: { type: "sine" },
-            envelope: { attack: 0.02, decay: 2.4, sustain: 0, release: 1.8 },
-            modulationEnvelope: { attack: 0.01, decay: 0.8, sustain: 0, release: 0.5 }
-          }).connect(panBell),
+        const v1SwellFilter = new Tone.Filter({ type: "lowpass", frequency: 1100 }).connect(v1Bus);
+        const v1Swell = new Tone.PolySynth(Tone.Synth, {
+          maxPolyphony: 8,
+          oscillator: { type: "triangle" },
+          envelope: { attack: 1.6, decay: 2.2, sustain: 0.18, release: 3.6 }
+        }).connect(v1SwellFilter);
+        v1Swell.volume.value = -13;
 
-          // 4) Warm keys / vibraphone / Secession chords (19th c., Vol 2, Vol 3 Mid-century)
-          warmKeys: new Tone.PolySynth(Tone.FMSynth, {
-            maxPolyphony: 6,
-            harmonicity: 2.0,
-            modulationIndex: 1.4,
-            oscillator: { type: "sine" },
-            modulation: { type: "triangle" },
-            envelope: { attack: 0.04, decay: 2.1, sustain: 0.08, release: 2.2 },
-            modulationEnvelope: { attack: 0.02, decay: 0.6, sustain: 0, release: 0.6 }
-          }).connect(panKeys),
+        const v1BellPan = new Tone.Panner(0).connect(v1Bus);
+        const v1Bell = new Tone.PolySynth(Tone.FMSynth, {
+          maxPolyphony: 8,
+          harmonicity: 2.0,
+          modulationIndex: 1.6,
+          oscillator: { type: "sine" },
+          modulation: { type: "sine" },
+          envelope: { attack: 0.06, decay: 2.8, sustain: 0.05, release: 2.8 },
+          modulationEnvelope: { attack: 0.03, decay: 1.0, sustain: 0, release: 0.8 }
+        }).connect(v1BellPan);
+        v1Bell.volume.value = -11;
 
-          // 5) Analog poly-synth pluck (Vol 3 Pop & Postmodern Color)
-          analogPluck: new Tone.PolySynth(Tone.Synth, {
-            maxPolyphony: 6,
-            oscillator: { type: "triangle" },
-            envelope: { attack: 0.012, decay: 0.95, sustain: 0.04, release: 1.2 }
-          }).connect(panAnalog),
+        const v1PluckPan = new Tone.Panner(0).connect(v1Bus);
+        const v1PluckFilter = new Tone.Filter({ type: "lowpass", frequency: 2600 }).connect(v1PluckPan);
+        const v1Pluck = new Tone.PolySynth(Tone.Synth, {
+          maxPolyphony: 8,
+          oscillator: { type: "triangle" },
+          envelope: { attack: 0.005, decay: 0.85, sustain: 0, release: 0.7 }
+        }).connect(v1PluckFilter);
+        v1Pluck.volume.value = -9;
 
-          // 6) Muted metallic matrix accent (Vol 2 Industrial Grid)
-          metal: new Tone.MetalSynth({
-            frequency: 260,
-            envelope: { attack: 0.002, decay: 0.16, release: 0.12 },
-            harmonicity: 4.1,
-            modulationIndex: 18,
-            resonance: 2400,
-            octaves: 1.1
-          }).connect(panMetal),
-
-          // 7) 12ms mechanical impulse click (never sustained)
-          mechClick: new Tone.NoiseSynth({
-            noise: { type: "white" },
-            envelope: { attack: 0.001, decay: 0.011, sustain: 0, release: 0.002 }
-          }).connect(panClick)
+        engines[1] = {
+          drum: v1Drum,
+          drumFilter: v1DrumFilter,
+          tap: v1Tap,
+          tapFilter: v1TapFilter,
+          swell: v1Swell,
+          swellFilter: v1SwellFilter,
+          bell: v1Bell,
+          bellPan: v1BellPan,
+          pluck: v1Pluck,
+          pluckPan: v1PluckPan,
+          pluckFilter: v1PluckFilter
         };
 
-        voices.membrane.volume.value = -7;
-        voices.pluck.volume.value = -8;
-        voices.fmBell.volume.value = -11;
-        voices.warmKeys.volume.value = -11;
-        voices.analogPluck.volume.value = -10;
-        voices.metal.volume.value = -22;
-        voices.mechClick.volume.value = -16;
+        /* ---------------------------------------------------------------------
+           VOLUME 2 INSTRUMENTS: Rhythm, Geometry & Modernity
+           --------------------------------------------------------------------- */
+        const v2Bus = volBuses[2];
 
-        audioReady = true;
+        const v2KeysPan = new Tone.Panner(0).connect(v2Bus);
+        const v2KeysFilter = new Tone.Filter({ type: "lowpass", frequency: 1900 }).connect(v2KeysPan);
+        const v2Keys = new Tone.PolySynth(Tone.FMSynth, {
+          maxPolyphony: 8,
+          harmonicity: 2.0,
+          modulationIndex: 1.3,
+          oscillator: { type: "sine" },
+          modulation: { type: "triangle" },
+          envelope: { attack: 0.12, decay: 2.4, sustain: 0.14, release: 2.8 },
+          modulationEnvelope: { attack: 0.04, decay: 0.8, sustain: 0, release: 0.6 }
+        }).connect(v2KeysFilter);
+        v2Keys.volume.value = -11;
+
+        const v2ClickPan = new Tone.Panner(0).connect(v2Bus);
+        const v2ClickFilter = new Tone.Filter({ type: "bandpass", frequency: 3400, Q: 4.5 }).connect(v2ClickPan);
+        const v2Click = new Tone.NoiseSynth({
+          noise: { type: "white" },
+          envelope: { attack: 0.001, decay: 0.014, sustain: 0, release: 0.004 }
+        }).connect(v2ClickFilter);
+        v2Click.volume.value = -17;
+
+        const v2MalletPan = new Tone.Panner(0).connect(v2Bus);
+        const v2Mallet = new Tone.PolySynth(Tone.FMSynth, {
+          maxPolyphony: 6,
+          harmonicity: 3.0,
+          modulationIndex: 2.4,
+          oscillator: { type: "sine" },
+          modulation: { type: "sine" },
+          envelope: { attack: 0.004, decay: 0.48, sustain: 0, release: 0.4 },
+          modulationEnvelope: { attack: 0.002, decay: 0.12, sustain: 0, release: 0.1 }
+        }).connect(v2MalletPan);
+        v2Mallet.volume.value = -11;
+
+        const v2Bass = new Tone.MonoSynth({
+          oscillator: { type: "triangle" },
+          filter: { Q: 1.2, type: "lowpass", rolloff: -12 },
+          envelope: { attack: 0.015, decay: 0.85, sustain: 0.1, release: 0.9 },
+          filterEnvelope: { attack: 0.01, decay: 0.35, sustain: 0.1, release: 0.5, baseFrequency: 140, octaves: 2.2 }
+        }).connect(v2Bus);
+        v2Bass.volume.value = -8;
+
+        engines[2] = {
+          keys: v2Keys,
+          keysPan: v2KeysPan,
+          keysFilter: v2KeysFilter,
+          click: v2Click,
+          clickPan: v2ClickPan,
+          clickFilter: v2ClickFilter,
+          mallet: v2Mallet,
+          malletPan: v2MalletPan,
+          bass: v2Bass
+        };
+
+        /* ---------------------------------------------------------------------
+           VOLUME 3 INSTRUMENTS: System, Electronics & Early Digital (ZERO HUM)
+           --------------------------------------------------------------------- */
+        const v3Bus = volBuses[3];
+
+        const v3VibePan = new Tone.Panner(0).connect(v3Bus);
+        const v3Vibe = new Tone.PolySynth(Tone.FMSynth, {
+          maxPolyphony: 8,
+          harmonicity: 2.0,
+          modulationIndex: 1.2,
+          oscillator: { type: "sine" },
+          modulation: { type: "sine" },
+          envelope: { attack: 0.03, decay: 2.6, sustain: 0.08, release: 2.6 },
+          modulationEnvelope: { attack: 0.02, decay: 0.7, sustain: 0, release: 0.5 }
+        }).connect(v3VibePan);
+        v3Vibe.volume.value = -10;
+
+        const v3TickPan = new Tone.Panner(0).connect(v3Bus);
+        const v3TickFilter = new Tone.Filter({ type: "bandpass", frequency: 4600, Q: 6.0 }).connect(v3TickPan);
+        const v3Tick = new Tone.NoiseSynth({
+          noise: { type: "white" },
+          envelope: { attack: 0.001, decay: 0.008, sustain: 0, release: 0.002 }
+        }).connect(v3TickFilter);
+        v3Tick.volume.value = -20;
+
+        const v3AnalogFilter = new Tone.Filter({ type: "lowpass", frequency: 1400, Q: 1.8 }).connect(v3Bus);
+        const v3AnalogPad = new Tone.PolySynth(Tone.Synth, {
+          maxPolyphony: 8,
+          oscillator: { type: "sawtooth" },
+          envelope: { attack: 1.4, decay: 2.0, sustain: 0.2, release: 3.2 }
+        }).connect(v3AnalogFilter);
+        v3AnalogPad.volume.value = -16;
+
+        const v3PluckPan = new Tone.Panner(0).connect(v3Bus);
+        const v3PluckFilter = new Tone.Filter({ type: "lowpass", frequency: 2200 }).connect(v3PluckPan);
+        const v3AnalogPluck = new Tone.PolySynth(Tone.Synth, {
+          maxPolyphony: 6,
+          oscillator: { type: "triangle" },
+          envelope: { attack: 0.008, decay: 0.65, sustain: 0.02, release: 0.75 }
+        }).connect(v3PluckFilter);
+        v3AnalogPluck.volume.value = -10;
+
+        const v3GlassPan = new Tone.Panner(0).connect(v3Bus);
+        const v3Glass = new Tone.PolySynth(Tone.FMSynth, {
+          maxPolyphony: 8,
+          harmonicity: 3.5,
+          modulationIndex: 3.8,
+          oscillator: { type: "sine" },
+          modulation: { type: "sine" },
+          envelope: { attack: 0.01, decay: 2.8, sustain: 0, release: 2.4 },
+          modulationEnvelope: { attack: 0.005, decay: 0.6, sustain: 0, release: 0.4 }
+        }).connect(v3GlassPan);
+        v3Glass.volume.value = -12;
+
+        const v3BitPan = new Tone.Panner(0).connect(v3Bus);
+        const v3BitFilter = new Tone.Filter({ type: "lowpass", frequency: 1350 }).connect(v3BitPan);
+        const v3Bit = new Tone.PolySynth(Tone.Synth, {
+          maxPolyphony: 6,
+          oscillator: { type: "pulse", width: 0.25 },
+          envelope: { attack: 0.005, decay: 0.24, sustain: 0, release: 0.22 }
+        }).connect(v3BitFilter);
+        v3Bit.volume.value = -16;
+
+        engines[3] = {
+          vibe: v3Vibe,
+          vibePan: v3VibePan,
+          tick: v3Tick,
+          tickPan: v3TickPan,
+          analogPad: v3AnalogPad,
+          analogFilter: v3AnalogFilter,
+          analogPluck: v3AnalogPluck,
+          pluckPan: v3PluckPan,
+          glass: v3Glass,
+          glassPan: v3GlassPan,
+          bit: v3Bit,
+          bitPan: v3BitPan
+        };
+
+        audioInitialized = true;
       }
 
       /* =======================================================================
-         6. PROBABILISTIC HELPERS
+         6. GENERATIVE SCHEDULING PER VOLUME (3 OVERLAPPING LAYERS EACH)
+         Layer A: Harmonic Swells  |  Layer B: Tactile Pulse  |  Layer C: Motifs
          ======================================================================= */
-      function pickWeighted(items) {
-        const total = items.reduce((acc, item) => acc + item.w, 0);
-        let r = Math.random() * total;
-        for (const item of items) {
-          if ((r -= item.w) <= 0) return item.v;
+      function scheduleTask(vol, token, delayMs, fn) {
+        const id = window.setTimeout(() => {
+          if (volTokens[vol] !== token || activeVol !== vol) return;
+          fn();
+        }, Math.max(80, delayMs));
+        volTimers[vol].push(id);
+      }
+
+      function clearVolumeTimers(vol) {
+        volTokens[vol]++;
+        volTimers[vol].forEach((id) => clearTimeout(id));
+        volTimers[vol] = [];
+      }
+
+      /* --- VOLUME 1 GENERATIVE ENGINE ------------------------------------- */
+      function startVolume1Loops(token) {
+        const e = engines[1];
+
+        // Layer A: Breathing Harmonic Swells
+        const runSwell = () => {
+          const p = getDriftProgress();
+          const now = Tone.now() + 0.05;
+
+          if (p < 0.25) {
+            // Antiquity: D minor pentatonic breathy reed swells
+            e.swellFilter.frequency.rampTo(rand(700, 1150), 1.5);
+            const chords = [
+              ["D3", "A3", "F4"], ["G3", "D4", "A4"], ["C3", "G3", "D4"], ["D3", "F3", "C4"]
+            ];
+            e.swell.triggerAttackRelease(pick(chords), "2m", now, rand(0.28, 0.44));
+            scheduleTask(1, token, rand(4200, 6200), runSwell);
+          } else if (p < 0.55) {
+            // Medieval Illumination: Open-fifth & Dorian scriptorium swells
+            e.bell.set({ harmonicity: 2.0, modulationIndex: 1.4 });
+            e.bellPan.pan.rampTo(rand(-0.35, 0.35), 0.8);
+            const modal = [
+              ["D3", "A3", "E4"], ["G3", "D4", "A4"], ["C3", "G3", "D4"], ["F3", "C4", "G4"]
+            ];
+            e.bell.triggerAttackRelease(pick(modal), "1m", now, rand(0.3, 0.46));
+            scheduleTask(1, token, rand(3600, 5400), runSwell);
+          } else if (p < 0.80) {
+            // Renaissance & Early Print: Warm chamber Dorian harmonic bed
+            e.swellFilter.frequency.rampTo(rand(950, 1450), 1.2);
+            const ren = [
+              ["D3", "F3", "A3", "C4"], ["G3", "B3", "D4"], ["A3", "C4", "E4"], ["F3", "A3", "C4"]
+            ];
+            e.swell.triggerAttackRelease(pick(ren), "1m", now, rand(0.24, 0.38));
+            scheduleTask(1, token, rand(3400, 5000), runSwell);
+          } else {
+            // Fin-de-Siècle Print: Warm 3/4 swaying parlor voicings
+            e.bell.set({ harmonicity: 2.0, modulationIndex: 1.1 });
+            e.bellPan.pan.rampTo(rand(-0.3, 0.3), 0.6);
+            const parlor = [
+              ["D3", "A3", "E4", "F#4"],
+              ["B2", "F#3", "A3", "D4"],
+              ["G3", "D4", "F#4", "B4"],
+              ["A2", "E3", "F#3", "C#4"]
+            ];
+            const ch = pick(parlor);
+            e.bell.triggerAttackRelease(ch[0], "2n", now, 0.42);
+            e.bell.triggerAttackRelease([ch[1], ch[2]], "4n", now + 0.48, 0.34);
+            e.bell.triggerAttackRelease(ch[3], "4n", now + 0.96, 0.32);
+            scheduleTask(1, token, 1440, runSwell);
+          }
+        };
+
+        // Layer B: Tactile Organic Percussion
+        const runPulse = () => {
+          const p = getDriftProgress();
+          const now = Tone.now() + 0.05;
+
+          if (p < 0.25) {
+            // Hollow earthen drum & dry stone/bone tap
+            e.drumFilter.frequency.rampTo(260, 0.5);
+            if (Math.random() < 0.72) {
+              e.drum.triggerAttackRelease(pick(["D2", "A1", "G1"]), "4n", now, rand(0.42, 0.72));
+            }
+            if (Math.random() < 0.42) {
+              e.tapFilter.frequency.rampTo(rand(1200, 2100), 0.1);
+              e.tap.triggerAttackRelease("32n", now + rand(0.25, 0.6), rand(0.22, 0.42));
+            }
+            scheduleTask(1, token, rand(1600, 2900), runPulse);
+          } else if (p < 0.55) {
+            // Sparse meditative pulse
+            if (Math.random() < 0.35) {
+              e.drum.triggerAttackRelease("D2", "4n", now, rand(0.24, 0.38));
+            }
+            scheduleTask(1, token, rand(2400, 4000), runPulse);
+          } else if (p < 0.80) {
+            // Dry woodblock printing & hand-press taps
+            e.drumFilter.frequency.rampTo(620, 0.3);
+            e.tapFilter.frequency.rampTo(rand(950, 1550), 0.1);
+            e.tap.triggerAttackRelease("32n", now, rand(0.25, 0.46));
+            if (Math.random() < 0.45) {
+              e.drum.triggerAttackRelease("G2", "16n", now + 0.22, rand(0.24, 0.38));
+            }
+            scheduleTask(1, token, rand(1100, 2100), runPulse);
+          } else {
+            // Gentle muted 3/4 heartbeat
+            if (Math.random() < 0.5) {
+              e.drum.triggerAttackRelease("D2", "8n", now, 0.26);
+            }
+            scheduleTask(1, token, 1440, runPulse);
+          }
+        };
+
+        // Layer C: Probabilistic Foreground Motifs
+        const runMotif = () => {
+          const p = getDriftProgress();
+          const now = Tone.now() + 0.05;
+          e.pluckPan.pan.rampTo(rand(-0.55, 0.55), 0.25);
+
+          if (p < 0.25) {
+            e.pluckFilter.frequency.rampTo(1700, 0.4);
+            const notes = ["D3", "F3", "G3", "A3", "C4", "D4"];
+            e.pluck.triggerAttackRelease(pick(notes), "4n", now, rand(0.32, 0.56));
+            scheduleTask(1, token, rand(1400, 2600), runMotif);
+          } else if (p < 0.55) {
+            // Medieval harp + subtle Eastern pentatonic color around midpoint (0.40+)
+            e.pluckFilter.frequency.rampTo(2400, 0.4);
+            const pool = p >= 0.40
+              ? ["D4", "E4", "G4", "A4", "B4", "D5"]
+              : ["D4", "F4", "G4", "A4", "C5", "D5"];
+            const count = Math.random() < 0.5 ? 2 : 3;
+            for (let i = 0; i < count; i++) {
+              e.pluck.triggerAttackRelease(pick(pool), "8n", now + i * rand(0.26, 0.42), rand(0.28, 0.5));
+            }
+            scheduleTask(1, token, rand(1800, 3200), runMotif);
+          } else if (p < 0.80) {
+            // Renaissance lute/harpsichord counterpoint
+            e.pluckFilter.frequency.rampTo(3600, 0.3);
+            const scale = ["D4", "E4", "F4", "G4", "A4", "B4", "C5", "D5"];
+            const steps = pickWeighted([{ v: 2, w: 3 }, { v: 3, w: 4 }, { v: 4, w: 2 }]);
+            for (let i = 0; i < steps; i++) {
+              e.pluck.triggerAttackRelease(pick(scale), "8n", now + i * 0.24, rand(0.32, 0.54));
+            }
+            scheduleTask(1, token, rand(1200, 2200), runMotif);
+          } else {
+            // Delicate fin-de-siècle upper bell grace notes
+            e.pluckFilter.frequency.rampTo(2800, 0.4);
+            const notes = ["F#4", "A4", "B4", "D5", "E5"];
+            e.pluck.triggerAttackRelease(pick(notes), "4n", now, rand(0.24, 0.42));
+            scheduleTask(1, token, rand(1400, 2600), runMotif);
+          }
+        };
+
+        runSwell();
+        scheduleTask(1, token, 350, runPulse);
+        scheduleTask(1, token, 800, runMotif);
+      }
+
+      /* --- VOLUME 2 GENERATIVE ENGINE ------------------------------------- */
+      function startVolume2Loops(token) {
+        const e = engines[2];
+
+        // Layer A: Modernist Harmonic Swells
+        const runSwell = () => {
+          const p = getDriftProgress();
+          const now = Tone.now() + 0.05;
+          e.keysPan.pan.rampTo(rand(-0.35, 0.35), 0.7);
+
+          if (p < 0.30) {
+            // Art Nouveau & Secession: Debussy/Ravel impressionistic chords
+            e.keysFilter.frequency.rampTo(1750, 0.8);
+            const chords = [
+              ["C3", "E3", "G3", "B3", "D4"],
+              ["D3", "F#3", "A3", "C4", "E4"],
+              ["F#3", "A3", "C4", "E4"],
+              ["E3", "A3", "B3", "D4"]
+            ];
+            const ch = pick(chords);
+            ch.forEach((n, idx) => {
+              e.keys.triggerAttackRelease(n, "2n", now + idx * 0.09, rand(0.28, 0.44));
+            });
+            scheduleTask(2, token, rand(3200, 4800), runSwell);
+          } else if (p < 0.68) {
+            // Avant-Garde & Industrial Grid: Warm Bauhaus stacked fourths
+            e.keysFilter.frequency.rampTo(2300, 0.5);
+            const quartals = [
+              ["C4", "F4", "Bb4"],
+              ["D4", "G4", "C5"],
+              ["A3", "D4", "G4"],
+              ["G3", "C4", "F4"]
+            ];
+            e.keys.triggerAttackRelease(pick(quartals), "4n", now, rand(0.32, 0.48));
+            scheduleTask(2, token, rand(1900, 3100), runSwell);
+          } else {
+            // Mid-Century & Wartime Modernism: Rich minor-9th / minor-11th poise
+            e.keysFilter.frequency.rampTo(1650, 0.6);
+            const modern = [
+              ["C3", "Eb3", "G3", "Bb3", "D4"],
+              ["F3", "Ab3", "C4", "Eb4", "G4"],
+              ["Ab3", "C4", "Eb4", "G4"],
+              ["G3", "C4", "D4", "F4"]
+            ];
+            e.keys.triggerAttackRelease(pick(modern), "2n", now, rand(0.3, 0.46));
+            scheduleTask(2, token, rand(2800, 4200), runSwell);
+          }
+        };
+
+        // Layer B: Kinetic Pulse & Upright Bass
+        let stepIdx = 0;
+        const euclideanPattern = [1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0];
+
+        const runPulse = () => {
+          const p = getDriftProgress();
+          const now = Tone.now() + 0.05;
+
+          if (p < 0.30) {
+            // Delicate brushed-paper micro-pulse
+            e.clickFilter.frequency.rampTo(2400, 0.2);
+            e.clickPan.pan.rampTo(rand(-0.4, 0.4), 0.2);
+            if (Math.random() < 0.55) {
+              e.click.triggerAttackRelease("32n", now, rand(0.18, 0.32));
+            }
+            scheduleTask(2, token, rand(850, 1450), runPulse);
+          } else if (p < 0.68) {
+            // Refined Euclidean geometric typesetting clicks
+            const hit = euclideanPattern[stepIdx % euclideanPattern.length];
+            stepIdx++;
+            if (hit) {
+              e.clickFilter.frequency.rampTo(rand(2800, 4400), 0.05);
+              e.clickPan.pan.rampTo(stepIdx % 2 === 0 ? -0.38 : 0.38, 0.05);
+              e.click.triggerAttackRelease("32n", now, rand(0.32, 0.58));
+            }
+            scheduleTask(2, token, 260, runPulse);
+          } else {
+            // Grounded plucked upright-bass cadence (C2, G2, Bb2, F2)
+            const bassNotes = ["C2", "G2", "Bb2", "F2"];
+            e.bass.triggerAttackRelease(pick(bassNotes), "4n", now, rand(0.55, 0.78));
+            if (Math.random() < 0.45) {
+              e.clickFilter.frequency.rampTo(3600, 0.05);
+              e.click.triggerAttackRelease("64n", now + 0.34, 0.26);
+            }
+            scheduleTask(2, token, pickWeighted([{ v: 680, w: 4 }, { v: 1020, w: 3 }, { v: 1360, w: 2 }]), runPulse);
+          }
+        };
+
+        // Layer C: Geometric Mallet & Telegraph Motifs
+        const runMotif = () => {
+          const p = getDriftProgress();
+          const now = Tone.now() + 0.05;
+          e.malletPan.pan.rampTo(rand(-0.55, 0.55), 0.15);
+
+          if (p < 0.30) {
+            const notes = ["E5", "G5", "A5", "B5", "D5"];
+            e.mallet.triggerAttackRelease(pick(notes), "8n", now, rand(0.22, 0.36));
+            scheduleTask(2, token, rand(1800, 3200), runMotif);
+          } else if (p < 0.68) {
+            // Agile marimba/wood-mallet geometric motif
+            const geo = ["C4", "D4", "F4", "G4", "Bb4", "C5", "D5"];
+            const count = Math.random() < 0.55 ? 2 : 3;
+            for (let i = 0; i < count; i++) {
+              e.mallet.triggerAttackRelease(pick(geo), "16n", now + i * 0.26, rand(0.34, 0.56));
+            }
+            scheduleTask(2, token, rand(1300, 2300), runMotif);
+          } else {
+            // Subtle syncopated telegraph-like key motifs
+            const tele = ["G4", "Bb4", "C5", "D5", "Eb5"];
+            const note = pick(tele);
+            const reps = Math.random() < 0.5 ? 2 : 3;
+            for (let i = 0; i < reps; i++) {
+              e.mallet.triggerAttackRelease(note, "32n", now + i * 0.17, rand(0.26, 0.42));
+            }
+            scheduleTask(2, token, rand(1700, 3000), runMotif);
+          }
+        };
+
+        runSwell();
+        scheduleTask(2, token, 300, runPulse);
+        scheduleTask(2, token, 750, runMotif);
+      }
+
+      /* --- VOLUME 3 GENERATIVE ENGINE (ZERO HUM) -------------------------- */
+      function startVolume3Loops(token) {
+        const e = engines[3];
+
+        // Layer A: Vibraphone / Analog Pad / FM Glass Swells
+        const runSwell = () => {
+          const p = getDriftProgress();
+          const now = Tone.now() + 0.05;
+
+          if (p < 0.33) {
+            // International Typographic Style: Cool jazz/modernist vibraphone chords
+            e.vibePan.pan.rampTo(rand(-0.35, 0.35), 0.5);
+            const swiss = [
+              ["F3", "A3", "C4", "E4", "G4"],
+              ["E3", "G3", "B3", "D4"],
+              ["D3", "F3", "A3", "C4", "E4"],
+              ["C3", "E3", "G3", "B3", "D4"],
+              ["Bb2", "D3", "F3", "A3", "E4"]
+            ];
+            e.vibe.triggerAttackRelease(pick(swiss), "2n", now, rand(0.32, 0.48));
+            scheduleTask(3, token, rand(2600, 4000), runSwell);
+          } else if (p < 0.68) {
+            // Pop & Counterculture: Lush filter-swept warm analog pad swells
+            e.analogFilter.frequency.rampTo(rand(900, 1850), 2.2);
+            const lydian = [
+              ["C3", "G3", "B3", "D4", "F#4"],
+              ["D3", "A3", "C#4", "E4"],
+              ["G3", "D4", "F#4", "A4"],
+              ["F3", "C4", "E4", "G4"]
+            ];
+            e.analogPad.triggerAttackRelease(pick(lydian), "2m", now, rand(0.24, 0.38));
+            scheduleTask(3, token, rand(4000, 5800), runSwell);
+          } else {
+            // Postmodernism & Dawn of Computing: DX7-inspired pure FM glass bells
+            e.glassPan.pan.rampTo(rand(-0.55, 0.55), 0.4);
+            const bells = [
+              ["C4", "G4", "D5"],
+              ["F4", "C5", "E5"],
+              ["G4", "D5", "A5"],
+              ["A3", "E4", "B4", "C#5"]
+            ];
+            const ch = pick(bells);
+            ch.forEach((n, idx) => {
+              e.glass.triggerAttackRelease(n, "2n", now + idx * 0.11, rand(0.26, 0.42));
+            });
+            scheduleTask(3, token, rand(2800, 4200), runSwell);
+          }
+        };
+
+        // Layer B: Swiss Grid Ticks & Gentle Electronic Pulse
+        const runPulse = () => {
+          const p = getDriftProgress();
+          const now = Tone.now() + 0.05;
+
+          if (p < 0.33) {
+            // Whisper-soft Swiss clockwork ticks dropping in/out probabilistically
+            if (Math.random() < 0.62) {
+              e.tickPan.pan.rampTo(rand(-0.3, 0.3), 0.05);
+              e.tick.triggerAttackRelease("64n", now, rand(0.24, 0.45));
+            }
+            scheduleTask(3, token, 500, runPulse); // Strict 120 BPM grid
+          } else if (p < 0.68) {
+            if (Math.random() < 0.4) {
+              e.tickPan.pan.rampTo(rand(-0.45, 0.45), 0.05);
+              e.tick.triggerAttackRelease("64n", now, 0.25);
+            }
+            scheduleTask(3, token, 375, runPulse);
+          } else {
+            if (Math.random() < 0.35) {
+              e.tick.triggerAttackRelease("64n", now, 0.22);
+            }
+            scheduleTask(3, token, 500, runPulse);
+          }
+        };
+
+        // Layer C: Analog Plucks & 1984 Velvety Bitmap Arpeggios
+        const runMotif = () => {
+          const p = getDriftProgress();
+          const now = Tone.now() + 0.05;
+
+          if (p < 0.33) {
+            e.vibePan.pan.rampTo(rand(-0.5, 0.5), 0.2);
+            const notes = ["G4", "A4", "C5", "D5", "E5"];
+            e.vibe.triggerAttackRelease(pick(notes), "4n", now, rand(0.22, 0.38));
+            scheduleTask(3, token, rand(1500, 2700), runMotif);
+          } else if (p < 0.68) {
+            // Syncopated analog poly-synth plucks across ping-pong delay
+            e.pluckPan.pan.rampTo(rand(-0.65, 0.65), 0.12);
+            const scale = ["C4", "D4", "E4", "F#4", "G4", "A4", "B4", "D5"];
+            e.analogPluck.triggerAttackRelease(pick(scale), "8n", now, rand(0.38, 0.62));
+            if (Math.random() < 0.48) {
+              e.analogPluck.triggerAttackRelease(pick(scale), "8n", now + 0.1875, rand(0.26, 0.45));
+            }
+            scheduleTask(3, token, pickWeighted([{ v: 375, w: 3 }, { v: 500, w: 3 }, { v: 750, w: 4 }]), runMotif);
+          } else {
+            // Velvety heavily-filtered micro-arpeggiated 1984 bitmap pulse motifs
+            e.bitPan.pan.rampTo(rand(-0.6, 0.6), 0.15);
+            const arp = ["C5", "E5", "G5", "B5", "D6", "G4", "A4"];
+            const count = pickWeighted([{ v: 3, w: 4 }, { v: 4, w: 3 }]);
+            for (let i = 0; i < count; i++) {
+              e.bit.triggerAttackRelease(pick(arp), "16n", now + i * 0.14, rand(0.24, 0.42));
+            }
+            scheduleTask(3, token, rand(1400, 2500), runMotif);
+          }
+        };
+
+        runSwell();
+        scheduleTask(3, token, 250, runPulse);
+        scheduleTask(3, token, 700, runMotif);
+      }
+
+      /* =======================================================================
+         7. VOLUME PLAYBACK CONTROL & SMOOTH 1.2s CROSSFADES
+         ======================================================================= */
+      async function selectVolume(vol) {
+        clearError();
+
+        try {
+          await Tone.start();
+          initAudioGraph();
+          if (Tone.context.state !== "running") {
+            await Tone.context.resume();
+          }
+        } catch (err) {
+          showError("Audio could not start. Please tap again.");
+          return;
         }
-        return items[items.length - 1].v;
-      }
-
-      function randRange(min, max) {
-        return min + Math.random() * (max - min);
-      }
-
-      function pulseVisual(strength = 0.7) {
-        visualEnergy = Math.min(1, Math.max(visualEnergy, strength));
-      }
-
-      /* =======================================================================
-         7. ERA-MAPPED GENERATIVE PHRASE COMPOSERS (PER VOLUME)
-         ======================================================================= */
-      function triggerGenerativeStep() {
-        if (!isPlaying || !audioReady) return 0.9;
 
         const now = Tone.now();
-        const p = position;
 
-        if (currentVol === 1) return composeVolume1(now, p);
-        if (currentVol === 2) return composeVolume2(now, p);
-        return composeVolume3(now, p);
-      }
+        // Tapping the currently active volume stops it with a 1.2s fade-out
+        if (activeVol === vol) {
+          clearVolumeTimers(vol);
+          volBuses[vol].gain.cancelScheduledValues(now);
+          volBuses[vol].gain.setValueAtTime(volBuses[vol].gain.value, now);
+          volBuses[vol].gain.linearRampToValueAtTime(0, now + CROSSFADE_SEC);
 
-      /* --- VOLUME I: c. 15,000 BCE — 1894 --------------------------------- */
-      function composeVolume1(now, p) {
-        // Era 1 (0.00 - 0.16): Antiquity · Stone & Papyrus
-        if (p < 0.16) {
-          voices.stoneFilter.frequency.rampTo(300, 0.4);
-          voices.pluck.dampening = 1900;
-          voices.panPluck.pan.rampTo(randRange(-0.55, 0.55), 0.2);
-
-          if (Math.random() < 0.56) {
-            const pitch = pickWeighted([
-              { v: "D2", w: 4 }, { v: "A1", w: 3 }, { v: "G1", w: 2 }, { v: "E2", w: 2 }
-            ]);
-            voices.membrane.triggerAttackRelease(pitch, "4n", now, randRange(0.45, 0.8));
-            pulseVisual(0.75);
-          }
-          if (Math.random() < 0.72) {
-            const note = pickWeighted([
-              { v: "D3", w: 4 }, { v: "F3", w: 3 }, { v: "G3", w: 3 }, { v: "A3", w: 4 }, { v: "C4", w: 2 }
-            ]);
-            voices.pluck.triggerAttack(note, now + randRange(0.05, 0.35));
-            pulseVisual(0.6);
-          }
-          return randRange(1.1, 2.2);
+          activeVol = null;
+          updateUI();
+          releaseWakeLock();
+          return;
         }
 
-        // Era 2 (0.16 - 0.52): Medieval & Sacred Illumination (Eastern shift at 0.36+)
-        if (p < 0.52) {
-          const isSilkRoad = p >= 0.36;
-          voices.fmBell.set({ harmonicity: isSilkRoad ? 3.0 : 2.0, modulationIndex: 2.2 });
-          voices.pluck.dampening = 2900;
-          voices.panBell.pan.rampTo(randRange(-0.6, 0.6), 0.25);
-          voices.panPluck.pan.rampTo(randRange(-0.5, 0.5), 0.25);
-
-          const pool = isSilkRoad
-            ? [{ v: "D4", w: 4 }, { v: "E4", w: 3 }, { v: "G4", w: 4 }, { v: "A4", w: 4 }, { v: "B4", w: 2 }, { v: "D5", w: 3 }]
-            : [{ v: "D3", w: 3 }, { v: "A3", w: 5 }, { v: "D4", w: 4 }, { v: "E4", w: 2 }, { v: "G4", w: 3 }, { v: "A4", w: 4 }];
-
-          const primary = pickWeighted(pool);
-          voices.fmBell.triggerAttackRelease(primary, "2n", now, randRange(0.35, 0.62));
-          pulseVisual(0.7);
-
-          if (Math.random() < 0.68) {
-            const companion = pickWeighted(pool);
-            voices.pluck.triggerAttack(companion, now + randRange(0.28, 0.65));
-          }
-          return randRange(1.2, 2.1);
+        // Crossfade out any previously active volume
+        if (activeVol !== null) {
+          const prev = activeVol;
+          clearVolumeTimers(prev);
+          volBuses[prev].gain.cancelScheduledValues(now);
+          volBuses[prev].gain.setValueAtTime(volBuses[prev].gain.value, now);
+          volBuses[prev].gain.linearRampToValueAtTime(0, now + CROSSFADE_SEC);
         }
 
-        // Era 3 (0.52 - 0.80): Renaissance & Early Print (Lute + Woodblock taps)
-        if (p < 0.80) {
-          voices.pluck.dampening = 4600;
-          voices.stoneFilter.frequency.rampTo(780, 0.3);
-          voices.panPluck.pan.rampTo(randRange(-0.45, 0.45), 0.15);
+        // Start newly selected volume with a 1.2s fade-in
+        activeVol = vol;
+        driftStartMs = performance.now();
+        clearVolumeTimers(vol);
+        const token = volTokens[vol];
 
-          // Lydian/Dorian plucked 2- or 3-note figure
-          const luteNotes = ["D4", "E4", "F#4", "G4", "A4", "B4", "C5", "D5"];
-          const steps = Math.random() < 0.55 ? 2 : 3;
-          for (let i = 0; i < steps; i++) {
-            const n = luteNotes[Math.floor(Math.random() * luteNotes.length)];
-            voices.pluck.triggerAttack(n, now + i * randRange(0.22, 0.34));
-          }
-          pulseVisual(0.68);
+        volBuses[vol].gain.cancelScheduledValues(now);
+        volBuses[vol].gain.setValueAtTime(volBuses[vol].gain.value, now);
+        volBuses[vol].gain.linearRampToValueAtTime(0.95, now + CROSSFADE_SEC);
 
-          // Subtle dry wooden press/block tap
-          if (Math.random() < 0.48) {
-            voices.membrane.triggerAttackRelease("G3", "32n", now + 0.14, randRange(0.25, 0.42));
-          }
-          return randRange(0.85, 1.55);
-        }
+        if (vol === 1) startVolume1Loops(token);
+        else if (vol === 2) startVolume2Loops(token);
+        else startVolume3Loops(token);
 
-        // Era 4 (0.80 - 1.00): 19th-Century Print & Fin-de-Siècle (Swaying 3/4 parlor harmony)
-        voices.warmKeys.set({ harmonicity: 2.0, modulationIndex: 1.3 });
-        voices.panKeys.pan.rampTo(randRange(-0.35, 0.35), 0.3);
-        const waltzVoicings = [
-          ["D3", "A3", "F#4"],
-          ["G3", "D4", "B4"],
-          ["E3", "B3", "G4"],
-          ["A3", "E4", "C#5"]
-        ];
-        const chord = waltzVoicings[Math.floor(Math.random() * waltzVoicings.length)];
-        // Gentle 3/4 arpeggiated sway
-        voices.warmKeys.triggerAttackRelease(chord[0], "2n", now, 0.45);
-        voices.warmKeys.triggerAttackRelease(chord[1], "4n", now + 0.42, 0.34);
-        voices.warmKeys.triggerAttackRelease(chord[2], "4n", now + 0.84, 0.36);
-        pulseVisual(0.65);
-        return 1.32;
-      }
-
-      /* --- VOLUME II: 1895 — 1944 ----------------------------------------- */
-      function composeVolume2(now, p) {
-        // Era 1 (0.00 - 0.35): Fin-de-Siècle & Secession (Fluid whole-tone / lush 7th chords)
-        if (p < 0.35) {
-          voices.warmKeys.set({ harmonicity: 2.0, modulationIndex: 1.6 });
-          voices.panKeys.pan.rampTo(randRange(-0.5, 0.5), 0.35);
-          const impressionistChords = [
-            ["C3", "E3", "G#3", "D4"],
-            ["D3", "F#3", "A#3", "E4"],
-            ["F3", "A3", "C4", "E4"],
-            ["Eb3", "G3", "B3", "F4"]
-          ];
-          const ch = impressionistChords[Math.floor(Math.random() * impressionistChords.length)];
-          ch.forEach((note, idx) => {
-            voices.warmKeys.triggerAttackRelease(note, "2n", now + idx * 0.14, randRange(0.32, 0.48));
-          });
-          pulseVisual(0.66);
-          return randRange(1.3, 2.0);
-        }
-
-        // Era 2 (0.35 - 0.72): Avant-Garde & Industrial Grid (Clicks, metal matrix, quartal intervals)
-        if (p < 0.72) {
-          voices.clickFilter.frequency.rampTo(randRange(2400, 4600), 0.08);
-          voices.panClick.pan.rampTo(randRange(-0.6, 0.6), 0.08);
-          voices.panKeys.pan.rampTo(randRange(-0.4, 0.4), 0.15);
-
-          // Crisp 12ms mechanical press impulse (never sustained)
-          voices.mechClick.triggerAttackRelease("32n", now, randRange(0.45, 0.85));
-          if (Math.random() < 0.55) {
-            voices.mechClick.triggerAttackRelease("32n", now + 0.19, randRange(0.3, 0.6));
-          }
-          pulseVisual(0.75);
-
-          // Occasional muted metallic Linotype matrix strike
-          if (Math.random() < 0.36) {
-            voices.metal.triggerAttackRelease("C4", "32n", now + 0.09, randRange(0.2, 0.38));
-          }
-
-          // Angular quartal modernist dyad
-          if (Math.random() < 0.62) {
-            const quartals = [
-              ["C4", "F4"], ["D4", "G4"], ["Eb4", "Ab4"], ["G3", "C4", "F4"], ["A3", "D4", "G4"]
-            ];
-            const dyad = quartals[Math.floor(Math.random() * quartals.length)];
-            voices.warmKeys.triggerAttackRelease(dyad, "8n", now + 0.05, randRange(0.36, 0.55));
-          }
-          return pickWeighted([{ v: 0.38, w: 4 }, { v: 0.57, w: 4 }, { v: 0.76, w: 3 }]);
-        }
-
-        // Era 3 (0.72 - 1.00): Interwar & Wartime Tension (Grounded pulse, telegraph motifs, minor harmony)
-        voices.stoneFilter.frequency.rampTo(420, 0.2);
-        voices.membrane.triggerAttackRelease("C2", "8n", now, randRange(0.55, 0.8));
-        pulseVisual(0.82);
-
-        // Telegraph-like staccato high motif
-        if (Math.random() < 0.65) {
-          const morseNotes = ["G4", "Ab4", "C5", "D5", "Eb5"];
-          const pick = morseNotes[Math.floor(Math.random() * morseNotes.length)];
-          const count = Math.random() < 0.5 ? 2 : 3;
-          for (let i = 0; i < count; i++) {
-            voices.fmBell.triggerAttackRelease(pick, "32n", now + 0.12 + i * 0.14, 0.32);
-          }
-        }
-
-        if (Math.random() < 0.5) {
-          const minorChords = [["C3", "Eb3", "G3", "B3"], ["F3", "Ab3", "C4", "Eb4"], ["D3", "F3", "Ab3", "C4"]];
-          const mc = minorChords[Math.floor(Math.random() * minorChords.length)];
-          voices.warmKeys.triggerAttackRelease(mc, "4n", now + 0.2, 0.42);
-        }
-        return pickWeighted([{ v: 0.55, w: 4 }, { v: 0.82, w: 3 }, { v: 1.1, w: 2 }]);
-      }
-
-      /* --- VOLUME III: 1949 — 1984 (ZERO HUM) --------------------------- */
-      function composeVolume3(now, p) {
-        // Era 1 (0.00 - 0.42): International Typographic Style (Swiss grid ticks + warm vibraphone chords)
-        if (p < 0.42) {
-          voices.clickFilter.frequency.rampTo(4200, 0.05);
-          voices.warmKeys.set({ harmonicity: 3.0, modulationIndex: 1.1 });
-          voices.panKeys.pan.rampTo(randRange(-0.35, 0.35), 0.2);
-
-          // Crisp Swiss-grid clockwork micro-tick
-          voices.mechClick.triggerAttackRelease("64n", now, 0.34);
-
-          if (Math.random() < 0.58) {
-            const vibeChords = [
-              ["F3", "A3", "C4", "E4", "G4"],
-              ["G3", "B3", "D4", "F#4", "A4"],
-              ["Eb3", "G3", "Bb3", "D4", "F4"],
-              ["C3", "G3", "B3", "D4", "E4"]
-            ];
-            const vc = vibeChords[Math.floor(Math.random() * vibeChords.length)];
-            voices.warmKeys.triggerAttackRelease(vc, "2n", now + 0.02, randRange(0.34, 0.48));
-            pulseVisual(0.65);
-          } else {
-            pulseVisual(0.35);
-          }
-          return 0.5; // Strict 120 BPM quarter-note grid subdivision
-        }
-
-        // Era 2 (0.42 - 0.76): Pop & Postmodern Color (Syncopated analog poly-synth plucks)
-        if (p < 0.76) {
-          voices.panAnalog.pan.rampTo(randRange(-0.65, 0.65), 0.12);
-          const popScale = ["C4", "D4", "E4", "G4", "A4", "Bb4", "C5", "D5", "E5"];
-          const note = popScale[Math.floor(Math.random() * popScale.length)];
-          voices.analogPluck.triggerAttackRelease(note, "8n", now, randRange(0.45, 0.72));
-          pulseVisual(0.72);
-
-          if (Math.random() < 0.45) {
-            const harmony = popScale[Math.floor(Math.random() * popScale.length)];
-            voices.analogPluck.triggerAttackRelease(harmony, "8n", now + 0.1875, randRange(0.3, 0.52));
-          }
-          return pickWeighted([{ v: 0.375, w: 4 }, { v: 0.5, w: 3 }, { v: 0.75, w: 3 }]);
-        }
-
-        // Era 3 (0.76 - 1.00): Late Modernism & Dawn of Computing (1984 crystalline FM chimes)
-        voices.fmBell.set({ harmonicity: 3.5, modulationIndex: 4.5 });
-        voices.panBell.pan.rampTo(randRange(-0.7, 0.7), 0.1);
-        const digitalNotes = ["C5", "D5", "E5", "G5", "A5", "B5", "D6"];
-        const chime = digitalNotes[Math.floor(Math.random() * digitalNotes.length)];
-        voices.fmBell.triggerAttackRelease(chime, "4n", now, randRange(0.36, 0.6));
-        pulseVisual(0.74);
-
-        if (Math.random() < 0.5) {
-          const second = digitalNotes[Math.floor(Math.random() * digitalNotes.length)];
-          voices.fmBell.triggerAttackRelease(second, "8n", now + 0.125, randRange(0.28, 0.48));
-        }
-        return pickWeighted([{ v: 0.25, w: 3 }, { v: 0.375, w: 4 }, { v: 0.625, w: 3 }]);
-      }
-
-      /* =======================================================================
-         8. RECURSIVE SCHEDULER & PLAYBACK CONTROL
-         ======================================================================= */
-      function scheduleLoop(token) {
-        if (!isPlaying || token !== generationToken) return;
-        const nextDelaySec = triggerGenerativeStep();
-        schedulerTimer = window.setTimeout(() => {
-          scheduleLoop(token);
-        }, Math.max(120, nextDelaySec * 1000));
-      }
-
-      function clearScheduler() {
-        generationToken++;
-        if (schedulerTimer) {
-          clearTimeout(schedulerTimer);
-          schedulerTimer = null;
-        }
-      }
-
-      async function startPlayback() {
-        await Tone.start();
-        initToneGraph();
-
-        if (Tone.context.state !== "running") {
-          await Tone.context.resume();
-        }
-
-        clearScheduler();
-        isPlaying = true;
-        lastFrameTime = performance.now();
-
-        masterBus.gain.cancelScheduledValues(Tone.now());
-        masterBus.gain.rampTo(0.92, 0.9);
-
-        updatePlaybackUI();
+        updateUI();
         acquireWakeLock();
-        scheduleLoop(generationToken);
-        startAnimationLoop();
+        startVisualLoop();
       }
 
-      function stopPlayback() {
-        clearScheduler();
-        isPlaying = false;
-
-        if (audioReady && masterBus) {
-          masterBus.gain.cancelScheduledValues(Tone.now());
-          masterBus.gain.rampTo(0.0, 1.1);
+      /* =======================================================================
+         8. UI SYNCHRONIZATION & LIVE AUDIO-REACTIVE HAIRLINE PULSE
+         ======================================================================= */
+      function setEraText(nextText, isIdle = false) {
+        if (nextText === currentEraText && statusEra.classList.contains("is-idle") === isIdle) {
+          return;
         }
+        currentEraText = nextText;
+        statusEra.classList.add("is-fading");
 
-        updatePlaybackUI();
-        releaseWakeLock();
-        stopAnimationLoop();
+        window.setTimeout(() => {
+          statusEra.textContent = nextText;
+          statusEra.classList.toggle("is-idle", isIdle);
+          statusEra.classList.remove("is-fading");
+        }, 260);
       }
 
-      function togglePlayback() {
-        if (isPlaying) stopPlayback();
-        else startPlayback();
-      }
-
-      function switchVolume(vol, updateUrl = true) {
-        const clamped = [1, 2, 3].includes(vol) ? vol : 1;
-        const changed = clamped !== currentVol;
-        currentVol = clamped;
-
-        switchButtons.forEach((btn) => {
-          btn.classList.toggle("is-active", Number(btn.dataset.vol) === currentVol);
+      function updateUI() {
+        cards.forEach((card) => {
+          const v = Number(card.dataset.vol);
+          const isActive = v === activeVol;
+          card.classList.toggle("is-active", isActive);
+          card.setAttribute("aria-pressed", String(isActive));
+          if (!isActive && meterFills[v]) {
+            meterFills[v].style.transform = "scaleX(0)";
+          }
         });
 
-        if (changed) {
-          volMeta.classList.add("is-fading");
-          window.setTimeout(() => {
-            renderVolumeHeader();
-            volMeta.classList.remove("is-fading");
-          }, 180);
+        if (activeVol === null) {
+          statusKicker.textContent = "AUDIO COMPANION";
+          statusKicker.classList.remove("is-live");
+          setEraText("Select a volume to begin", true);
         } else {
-          renderVolumeHeader();
-        }
-
-        renderRibbonTicks();
-        updateRibbonUI();
-
-        if (updateUrl && !isLocked) {
-          const nextHash = `#vol${currentVol}`;
-          if (window.location.hash !== nextHash) {
-            history.replaceState(null, "", nextHash);
-          }
-        }
-
-        // Smoothly transition active generative phrases to new volume without audio glitches
-        if (changed && isPlaying && audioReady) {
-          clearScheduler();
-          const now = Tone.now();
-          masterBus.gain.cancelScheduledValues(now);
-          masterBus.gain.rampTo(0.25, 0.25);
-          window.setTimeout(() => {
-            if (!isPlaying) return;
-            masterBus.gain.rampTo(0.92, 0.65);
-            scheduleLoop(generationToken);
-          }, 260);
+          statusKicker.textContent = `NOW PLAYING — VOLUME ${activeVol}`;
+          statusKicker.classList.add("is-live");
+          setEraText(getEraLabel(activeVol, getDriftProgress()), false);
         }
       }
 
-      /* =======================================================================
-         9. UI & ACCORDION POSITION RIBBON INTERACTION
-         ======================================================================= */
-      function renderVolumeHeader() {
-        const v = VOLUMES[currentVol];
-        volTitle.textContent = v.title;
-        volSubtitle.textContent = v.subtitle;
-        volDates.textContent = v.dates;
-        boundStart.textContent = v.startLabel;
-        boundEnd.textContent = v.endLabel;
-      }
+      function startVisualLoop() {
+        if (rafId !== null) return;
 
-      function renderRibbonTicks() {
-        const eras = VOLUMES[currentVol].eras;
-        ribbonTicks.innerHTML = "";
-        eras.forEach((era, idx) => {
-          if (idx === 0) return;
-          const tick = document.createElement("span");
-          tick.className = "ribbon-tick";
-          tick.style.left = `${(era.start * 100).toFixed(2)}%`;
-          ribbonTicks.appendChild(tick);
-        });
-      }
+        const frame = () => {
+          if (activeVol === null) {
+            smoothedMeter *= 0.85;
+            if (smoothedMeter < 0.005) {
+              rafId = null;
+              return;
+            }
+          } else {
+            // Update era readout smoothly when crossing era boundaries
+            const era = getEraLabel(activeVol, getDriftProgress());
+            if (era !== currentEraText) {
+              setEraText(era, false);
+            }
 
-      function getActiveEraName(pos) {
-        const eras = VOLUMES[currentVol].eras;
-        for (let i = eras.length - 1; i >= 0; i--) {
-          if (pos >= eras[i].start) return eras[i].name;
-        }
-        return eras[0].name;
-      }
+            // Read live audio level from Tone.Meter (-60 dB to 0 dB -> 0.0 to 1.0)
+            let db = -60;
+            if (masterMeter) {
+              const val = masterMeter.getValue();
+              db = typeof val === "number" ? val : -60;
+            }
+            const normalized = Math.max(0, Math.min(1, (db + 52) / 40));
+            smoothedMeter = smoothedMeter * 0.82 + normalized * 0.18;
 
-      function updateRibbonUI() {
-        const pct = Math.max(0, Math.min(100, position * 100));
-        ribbonProgress.style.width = `${pct.toFixed(3)}%`;
-        ribbonNode.style.left = `${pct.toFixed(3)}%`;
-        ribbonTrack.setAttribute("aria-valuenow", String(Math.round(pct)));
-        eraReadout.textContent = getActiveEraName(position);
-      }
-
-      function updatePlaybackUI() {
-        apertureBtn.classList.toggle("is-playing", isPlaying);
-        apertureBtn.setAttribute("aria-pressed", String(isPlaying));
-        statusHint.textContent = isPlaying
-          ? "Sounding · Slide ribbon to sync fold"
-          : "Tap aperture · Slide ribbon to sync fold";
-      }
-
-      function setPositionFromClientX(clientX) {
-        const rect = ribbonTrack.getBoundingClientRect();
-        if (rect.width <= 0) return;
-        const ratio = (clientX - rect.left) / rect.width;
-        position = Math.max(0, Math.min(1, ratio));
-        updateRibbonUI();
-      }
-
-      // Pointer drag scrubbing on Accordion Position Ribbon
-      ribbonTrack.addEventListener("pointerdown", (e) => {
-        isScrubbing = true;
-        ribbonTrack.classList.add("is-scrubbing");
-        ribbonTrack.setPointerCapture(e.pointerId);
-        setPositionFromClientX(e.clientX);
-
-        // Immediately trigger a phrase from the newly scrubbed era if playing
-        if (isPlaying && audioReady) {
-          clearScheduler();
-          scheduleLoop(generationToken);
-        }
-      });
-
-      ribbonTrack.addEventListener("pointermove", (e) => {
-        if (!isScrubbing) return;
-        setPositionFromClientX(e.clientX);
-      });
-
-      const endScrub = (e) => {
-        if (!isScrubbing) return;
-        isScrubbing = false;
-        ribbonTrack.classList.remove("is-scrubbing");
-        try { ribbonTrack.releasePointerCapture(e.pointerId); } catch (_) {}
-        lastFrameTime = performance.now();
-      };
-
-      ribbonTrack.addEventListener("pointerup", endScrub);
-      ribbonTrack.addEventListener("pointercancel", endScrub);
-
-      // Keyboard accessibility for the timeline slider
-      ribbonTrack.addEventListener("keydown", (e) => {
-        if (e.key === "ArrowRight" || e.key === "ArrowUp") {
-          e.preventDefault();
-          position = Math.min(1, position + 0.04);
-          updateRibbonUI();
-        } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
-          e.preventDefault();
-          position = Math.max(0, position - 0.04);
-          updateRibbonUI();
-        }
-      });
-
-      /* =======================================================================
-         10. AUTONOMOUS DRIFT & ORGANIC APERTURE BREATHING LOOP
-         ======================================================================= */
-      function startAnimationLoop() {
-        if (rafId) return;
-        const tick = (nowMs) => {
-          if (!isPlaying) {
-            rafId = null;
-            return;
+            const fill = meterFills[activeVol];
+            if (fill) {
+              const scale = 0.12 + smoothedMeter * 0.88;
+              fill.style.transform = `scaleX(${scale.toFixed(3)})`;
+            }
           }
 
-          if (lastFrameTime !== null && !isScrubbing) {
-            const dtSec = (nowMs - lastFrameTime) / 1000;
-            position = (position + dtSec / DRIFT_DURATION_SEC) % 1.0;
-            updateRibbonUI();
-          }
-          lastFrameTime = nowMs;
-
-          // Smooth decay of visual note energy for subtle aperture breathing
-          visualEnergy *= 0.92;
-          const auraScale = 0.98 + visualEnergy * 0.14;
-          const auraOpacity = 0.08 + visualEnergy * 0.42;
-          const coreScale = 0.8 + visualEnergy * 0.7;
-
-          apertureAura.style.transform = `scale(${auraScale.toFixed(3)})`;
-          apertureAura.style.opacity = auraOpacity.toFixed(3);
-          apertureCore.style.transform = `scale(${coreScale.toFixed(3)})`;
-
-          rafId = requestAnimationFrame(tick);
+          rafId = requestAnimationFrame(frame);
         };
-        rafId = requestAnimationFrame(tick);
-      }
 
-      function stopAnimationLoop() {
-        if (rafId) {
-          cancelAnimationFrame(rafId);
-          rafId = null;
-        }
-        visualEnergy = 0;
-        apertureAura.style.transform = "scale(0.96)";
-        apertureAura.style.opacity = "0";
-        apertureCore.style.transform = "scale(0.6)";
+        rafId = requestAnimationFrame(frame);
       }
 
       /* =======================================================================
-         11. EVENT WIRING & BOOTSTRAP
+         9. EVENT BINDING
          ======================================================================= */
-      apertureBtn.addEventListener("click", togglePlayback);
-
-      switchButtons.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          switchVolume(Number(btn.dataset.vol), true);
+      cards.forEach((card) => {
+        card.addEventListener("click", () => {
+          const vol = Number(card.dataset.vol);
+          selectVolume(vol);
         });
       });
-
-      window.addEventListener("hashchange", () => syncRoute(true));
-
-      syncRoute(false);
-      updatePlaybackUI();
     })();
   </script>
 </body>
