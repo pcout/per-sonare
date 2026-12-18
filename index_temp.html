@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#F6F4EE" />
+  <meta name="apple-mobile-web-app-title" content="Visual Timeline" />
+  <title>Visual Timeline</title>
+
+  <!-- Inline Web App Manifest placeholder (populated dynamically via Blob URL) -->
+  <link rel="manifest" id="pwaManifest" href="" />
+
+  <!-- Google Font: Archivo Variable Bold Grotesque (graceful Helvetica Neue fallback) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet" />
+
+  <!-- Tone.js v14.7.77 -->
+  <script src="https://cdn.jsdelivr.net/npm/tone@14.7.77/build/Tone.js"></script>
+
+  <style>
+    /* =========================================================================
+       Visual Timeline of the History of Graphic Design — Pedro Coutinho, 2026
+       Locked Visual Identity: 03. Poster (Exhibition Flip)
+       Audio Engine: Tone.js v14.7.77 (Warm, Organic, Spacious Generative Engine)
+       ========================================================================= */
+    :root {
+      --paper: #F6F4EE;
+      --hairline: rgba(28, 25, 23, 0.10);
+      --header-ink: #24211E;
+      --word-rest: #3A3631;
+      --word-dim: #A29D94;
+      --era-active: #1F1D1B;
+      --era-muted: #969188;
+      --vermilion: #C82E25;
+      --font-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+      --font-ui: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--paper);
+      color: var(--header-ink);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .app-shell {
+      position: relative;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      background-color: var(--paper);
+      overflow: hidden;
+    }
+
+    /* =========================================================================
+       1. MINIMAL CENTERED HEADER
+       ========================================================================= */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(env(safe-area-inset-top, 0px) + 1rem) 1rem 0.95rem;
+      border-bottom: 1px solid var(--hairline);
+      background-color: var(--paper);
+      z-index: 10;
+    }
+
+    .header-title {
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--header-ink);
+      line-height: 1;
+      padding-left: 0.28em; /* Optical centering for tracked uppercase */
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       2. THREE EQUAL VERTICAL COLUMNS (03. Poster Flip)
+       ========================================================================= */
+    .columns-stage {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      position: relative;
+    }
+
+    .vol-col {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background-color: transparent;
+      border: none;
+      cursor: pointer;
+      outline: none;
+      overflow: hidden;
+      padding: 0;
+      touch-action: manipulation;
+      transition: background-color 0.45s ease;
+    }
+
+    .vol-col + .vol-col {
+      border-left: 1px solid var(--hairline);
+    }
+
+    .vol-col.is-active {
+      background-color: var(--vermilion);
+    }
+
+    .vol-col:focus-visible::after {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border: 1px solid var(--vermilion);
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    /* Heavily damped ink-tide warm light drift behind inverted white typography */
+    .ink-tide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(circle at 50% 50%, rgba(246, 244, 238, 0.22) 0%, rgba(200, 46, 37, 0) 70%);
+      transition: opacity 0.8s ease;
+      will-change: opacity, transform;
+    }
+
+    /* Rigid rotated bottom-to-top display typography (ZERO motion/wobble/jitter) */
+    .word {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-90deg);
+      transform-origin: center center;
+      white-space: nowrap;
+      z-index: 2;
+      pointer-events: none;
+      font-family: var(--font-display);
+      font-size: 64px; /* Dynamically sized uniformly via ResizeObserver */
+      font-weight: 860;
+      font-variation-settings: "wght" 860, "wdth" 102;
+      line-height: 0.9;
+      letter-spacing: -0.015em;
+      text-transform: uppercase;
+      color: var(--word-rest);
+      transition: color 0.45s ease;
+    }
+
+    .vol-col.is-dim .word {
+      color: var(--word-dim);
+    }
+
+    .vol-col.is-active .word {
+      color: var(--paper);
+    }
+
+    /* =========================================================================
+       3. BOTTOM BORDERLESS ERA BAR
+       ========================================================================= */
+    .era-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+      padding: 0.85rem 1rem max(14px, env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--hairline);
+      background-color: var(--paper);
+      z-index: 10;
+    }
+
+    .era-prompt {
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: var(--era-muted);
+    }
+
+    .era-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      column-gap: clamp(0.9rem, 3.2vw, 1.85rem);
+      row-gap: 0.45rem;
+      max-width: 100%;
+    }
+
+    .era-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 0.16rem 0.08rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      line-height: 1.25;
+      color: var(--era-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.25s ease, opacity 0.25s ease;
+    }
+
+    .era-btn:hover {
+      opacity: 0.72;
+      color: var(--era-active);
+    }
+
+    .era-btn.is-active {
+      color: var(--era-active);
+      font-weight: 600;
+    }
+
+    .era-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--vermilion);
+      flex-shrink: 0;
+      display: none;
+    }
+
+    .era-btn.is-active .era-dot {
+      display: inline-block;
+    }
+
+    /* Subtle offline notice (only shown if Tone.js CDN fails to load) */
+    .offline-note {
+      font-size: 11.5px;
+      color: var(--era-muted);
+      letter-spacing: 0.03em;
+    }
+
+    @media (max-width: 359px) {
+      .era-list {
+        display: grid;
+        grid-template-columns: repeat(2, auto);
+        justify-content: center;
+        column-gap: 1.2rem;
+        row-gap: 0.4rem;
+      }
+    }
+
+    /* =========================================================================
+       4. HIDDEN EXHIBITION-SAFE DEBUG PANEL (?debug=1 ONLY)
+       ========================================================================= */
+    .debug-panel {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 8px);
+      right: 8px;
+      z-index: 90;
+      background: rgba(36, 33, 30, 0.84);
+      color: #F6F4EE;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+      line-height: 1.45;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 8px;
+      max-width: calc(100vw - 16px);
+    }
+
+    .debug-btn {
+      appearance: none;
+      border: 1px solid rgba(246, 244, 238, 0.3);
+      background: rgba(246, 244, 238, 0.12);
+      color: #F6F4EE;
+      border-radius: 3px;
+      padding: 2px 6px;
+      font-family: inherit;
+      font-size: 9.5px;
+      cursor: pointer;
+    }
+
+    .debug-btn:hover {
+      background: rgba(246, 244, 238, 0.24);
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell" id="appShell">
+    <header class="header">
+      <h1 class="header-title">VISUAL TIMELINE</h1>
+    </header>
+
+    <section class="columns-stage" id="columnsStage" aria-label="Select a volume">
+      <button type="button" class="vol-col" data-vol="1" aria-label="Volume 1: GRAPHIC" aria-pressed="false">
+        <div class="ink-tide" aria-hidden="true"></div>
+        <span class="word">GRAPHIC</span>
+      </button>
+
+      <button type="button" class="vol-col" data-vol="2" aria-label="Volume 2: DESIGN" aria-pressed="false">
+        <div class="ink-tide" aria-hidden="true"></div>
+        <span class="word">DESIGN</span>
+      </button>
+
+      <button type="button" class="vol-col" data-vol="3" aria-label="Volume 3: HISTORY" aria-pressed="false">
+        <div class="ink-tide" aria-hidden="true"></div>
+        <span class="word">HISTORY</span>
+      </button>
+    </section>
+
+    <footer class="era-footer" id="eraFooter" aria-live="polite">
+      <span class="era-prompt">Select a volume</span>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =======================================================================
+         1. EXHIBITION DATA & HELPERS
+         ======================================================================= */
+      const VOLUMES = {
+        1: {
+          word: 'GRAPHIC',
+          range: 'c. 15,000 BCE – 1894',
+          eras: [
+            { id: 'antiquity',     label: 'Antiquity' },
+            { id: 'medieval',      label: 'Medieval' },
+            { id: 'early-print',   label: 'Early Print' },
+            { id: 'fin-de-siecle', label: 'Fin-de-Siècle' }
+          ]
+        },
+        2: {
+          word: 'DESIGN',
+          range: '1895 – 1946',
+          eras: [
+            { id: 'art-nouveau',   label: 'Art Nouveau' },
+            { id: 'dada',          label: 'Dada' },
+            { id: 'bauhaus',       label: 'Bauhaus' },
+            { id: 'art-deco',      label: 'Art Deco & War' }
+          ]
+        },
+        3: {
+          word: 'HISTORY',
+          range: '1949 – 1984',
+          eras: [
+            { id: 'intl-style',    label: "Int'l Style" },
+            { id: 'psychedelia',   label: 'Psychedelia' },
+            { id: 'postmodern',    label: 'Postmodern' },
+            { id: 'early-digital', label: 'Early Digital' }
+          ]
+        }
+      };
+
+      const DEBUG_ENABLED = new URLSearchParams(window.location.search).get('debug') === '1';
+
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const rand = (lo, hi) => lo + Math.random() * (hi - lo);
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      const safe = (time) => time + Math.random() * 0.045;
+
+      /* =======================================================================
+         2. INLINE PWA MANIFEST, FULLSCREEN & WAKE LOCK
+         ======================================================================= */
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">` +
+          `<rect width="64" height="192" x="0" fill="#F6F4EE"/>` +
+          `<rect width="64" height="192" x="64" fill="#C82E25"/>` +
+          `<rect width="64" height="192" x="128" fill="#F6F4EE"/>` +
+          `<line x1="64" y1="0" x2="64" y2="192" stroke="#1C1917" stroke-opacity="0.12" stroke-width="2"/>` +
+          `<line x1="128" y1="0" x2="128" y2="192" stroke="#1C1917" stroke-opacity="0.12" stroke-width="2"/>` +
+          `</svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+        const manifest = {
+          name: 'Visual Timeline',
+          short_name: 'Visual Timeline',
+          display: 'fullscreen',
+          orientation: 'portrait',
+          background_color: '#F6F4EE',
+          theme_color: '#C82E25',
+          start_url: '.',
+          icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const link = document.getElementById('pwaManifest');
+        if (link) link.href = URL.createObjectURL(blob);
+      } catch (_) {}
+
+      let wakeLock = null;
+
+      function enterFullscreenSync() {
+        const el = document.documentElement;
+        if (document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement) return;
+        const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+        if (!req) return;
+        try {
+          const p = req.call(el, { navigationUI: 'hide' });
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (_) {
+          try {
+            const p = req.call(el);
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          } catch (_) {}
+        }
+      }
+
+      async function acquireWakeLock() {
+        try {
+          if ('wakeLock' in navigator && !wakeLock && document.visibilityState === 'visible') {
+            wakeLock = await navigator.wakeLock.request('screen');
+            wakeLock.addEventListener('release', () => { wakeLock = null; });
+          }
+        } catch (_) {}
+      }
+
+      async function releaseWakeLock() {
+        try {
+          if (wakeLock) {
+            await wakeLock.release();
+            wakeLock = null;
+          }
+        } catch (_) {
+          wakeLock = null;
+        }
+      }
+
+      /* =======================================================================
+         3. TYPOGRAPHY SIZING (RESIZE OBSERVER)
+         ======================================================================= */
+      const columnsStage = document.getElementById('columnsStage');
+      const volCols = Array.from(document.querySelectorAll('.vol-col'));
+      const eraFooter = document.getElementById('eraFooter');
+
+      const colMap = {};
+      volCols.forEach((col) => {
+        const v = Number(col.dataset.vol);
+        colMap[v] = {
+          col,
+          word: col.querySelector('.word'),
+          inkTide: col.querySelector('.ink-tide')
+        };
+      });
+
+      function fitTypography() {
+        const rect = columnsStage.getBoundingClientRect();
+        if (rect.width < 20 || rect.height < 20) return;
+
+        const colW = rect.width / 3;
+        const colH = rect.height;
+
+        // Measure against longest word ("HISTORY") so all 3 columns share exact visual weight
+        const ref = 100;
+        const probe = colMap[3].word;
+        probe.style.fontSize = ref + 'px';
+        const measured = probe.scrollWidth || 500;
+
+        const byHeight = (colH * 0.72) * (ref / measured);
+        const byWidth = (colW * 0.68) / 0.74;
+        const finalSize = clamp(Math.min(byHeight, byWidth), 24, 220);
+
+        [1, 2, 3].forEach((v) => {
+          colMap[v].word.style.fontSize = finalSize.toFixed(2) + 'px';
+        });
+      }
+
+      if (window.ResizeObserver) {
+        new ResizeObserver(fitTypography).observe(columnsStage);
+      }
+      window.addEventListener('resize', fitTypography, { passive: true });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(fitTypography);
+      }
+
+      /* =======================================================================
+         4. TONE.JS v14.7.77 MASTER & SHARED FX ENGINE
+         ======================================================================= */
+      const audio = {
+        initialized: false,
+        initializing: null,
+        masterGain: null,
+        masterEQ: null,
+        masterComp: null,
+        masterLimiter: null,
+        meter: null,
+        hallReverb: null,
+        roomReverb: null,
+        tapeDelay: null,
+        pingPong: null,
+        activeSession: null,
+        generation: 0,
+
+        async ensureReady() {
+          if (typeof Tone === 'undefined') return false;
+
+          await Tone.start();
+
+          if (this.initialized) return true;
+          if (this.initializing) return this.initializing;
+
+          this.initializing = (async () => {
+            // Master chain warmed for phone speakers & headphones
+            this.masterGain = new Tone.Gain(0.85);
+            this.masterEQ = new Tone.EQ3({
+              low: 1.5,
+              mid: 1.2,
+              high: -2.2,
+              lowFrequency: 210,
+              highFrequency: 3100
+            });
+            this.masterComp = new Tone.Compressor({
+              threshold: -18,
+              ratio: 2.8,
+              attack: 0.04,
+              release: 0.28
+            });
+            this.masterLimiter = new Tone.Limiter(-2);
+            this.meter = new Tone.Meter({ smoothing: 0.94 });
+
+            this.masterGain.connect(this.masterEQ);
+            this.masterEQ.connect(this.masterComp);
+            this.masterComp.connect(this.masterLimiter);
+            this.masterLimiter.toDestination();
+            this.masterEQ.connect(this.meter);
+
+            // Shared FX buses routed into masterGain
+            this.hallReverb = new Tone.Reverb({ decay: 5.5, preDelay: 0.045, wet: 1 });
+            this.roomReverb = new Tone.Reverb({ decay: 2.1, preDelay: 0.02, wet: 1 });
+
+            this.tapeDelay = new Tone.FeedbackDelay({ delayTime: 0.48, feedback: 0.32, wet: 1 });
+            this.tapeDelayFilter = new Tone.Filter(1150, 'lowpass');
+            this.tapeDelay.connect(this.tapeDelayFilter);
+            this.tapeDelayFilter.connect(this.masterGain);
+
+            this.pingPong = new Tone.PingPongDelay({ delayTime: 0.36, feedback: 0.30, wet: 1 });
+            this.pingPongFilter = new Tone.Filter(1550, 'lowpass');
+            this.pingPong.connect(this.pingPongFilter);
+            this.pingPongFilter.connect(this.masterGain);
+
+            this.hallReverb.connect(this.masterGain);
+            this.roomReverb.connect(this.masterGain);
+
+            await Promise.all([this.hallReverb.ready, this.roomReverb.ready]);
+
+            if (Tone.Transport.state !== 'started') {
+              Tone.Transport.start();
+            }
+
+            this.initialized = true;
+            return true;
+          })();
+
+          return this.initializing;
+        },
+
+        stopCurrent(fadeSec = 1.1) {
+          this.generation++;
+          if (this.activeSession) {
+            const prev = this.activeSession;
+            this.activeSession = null;
+            prev.dispose(fadeSec);
+          }
+        },
+
+        async playEra(eraId) {
+          if (typeof Tone === 'undefined') return false;
+          const gen = ++this.generation;
+          const ok = await this.ensureReady();
+          if (!ok || gen !== this.generation) return false;
+
+          if (this.activeSession) {
+            const prev = this.activeSession;
+            this.activeSession = null;
+            prev.dispose(1.3);
+          }
+
+          this.activeSession = buildEraSoundscape(eraId, this);
+          return true;
+        },
+
+        getMeterLevel() {
+          if (!this.meter || typeof Tone === 'undefined') return 0;
+          try {
+            const db = this.meter.getValue();
+            if (typeof db !== 'number' || !isFinite(db)) return 0;
+            // Map roughly -55 dB .. -8 dB to 0 .. 1
+            return clamp((db + 55) / 47, 0, 1);
+          } catch (_) {
+            return 0;
+          }
+        }
+      };
+
+      /* =======================================================================
+         5. ALL 12 ERAS — TONE.JS v14.7.77 COMPOSERS
+         ======================================================================= */
+      function buildEraSoundscape(eraId, engine) {
+        const eraBus = new Tone.Gain(0);
+        const nodes = [eraBus];
+        const loops = [];
+        let disposed = false;
+
+        const track = (node) => {
+          nodes.push(node);
+          return node;
+        };
+
+        const addLoop = (interval, fn) => {
+          const loop = new Tone.Loop((time) => {
+            if (disposed) return;
+            try {
+              fn(time);
+            } catch (_) {}
+          }, interval);
+          loop.start('+0.08');
+          loops.push(loop);
+          return loop;
+        };
+
+        // Utility sends routed from eraBus
+        const sendDry = (level = 0.72) => {
+          const g = track(new Tone.Gain(level));
+          eraBus.connect(g);
+          g.connect(engine.masterGain);
+        };
+        const sendHall = (level = 0.35) => {
+          const g = track(new Tone.Gain(level));
+          eraBus.connect(g);
+          g.connect(engine.hallReverb);
+        };
+        const sendRoom = (level = 0.25) => {
+          const g = track(new Tone.Gain(level));
+          eraBus.connect(g);
+          g.connect(engine.roomReverb);
+        };
+        const sendTape = (level = 0.22) => {
+          const g = track(new Tone.Gain(level));
+          eraBus.connect(g);
+          g.connect(engine.tapeDelay);
+        };
+        const sendPP = (level = 0.24) => {
+          const g = track(new Tone.Gain(level));
+          eraBus.connect(g);
+          g.connect(engine.pingPong);
+        };
+
+        const addAirBed = (cutoffHz, dbLevel) => {
+          const noise = track(new Tone.Noise('pink'));
+          const filter = track(new Tone.Filter(cutoffHz, 'lowpass'));
+          const g = track(new Tone.Volume(dbLevel));
+          noise.connect(filter);
+          filter.connect(g);
+          g.connect(eraBus);
+          noise.start();
+        };
+
+        const rollChord = (synth, notes, dur, baseTime, vel = 0.28, spread = 0.055) => {
+          const t0 = safe(baseTime);
+          notes.forEach((n, idx) => {
+            const offset = idx * (spread + Math.random() * 0.03);
+            synth.triggerAttackRelease(n, dur, t0 + offset, clamp(vel + rand(-0.04, 0.04), 0.12, 0.65));
+          });
+        };
+
+        switch (eraId) {
+          /* -------------------------------------------------------------------
+             VOL. 1 — GRAPHIC (c. 15,000 BCE – 1894)
+             ------------------------------------------------------------------- */
+          case 'antiquity': {
+            Tone.Transport.bpm.rampTo(58, 0.8);
+            sendDry(0.55);
+            sendHall(0.52);
+            addAirBed(320, -40);
+
+            // Warm low open-fifth drone pad with slow Vibrato
+            const droneLP = track(new Tone.Filter(460, 'lowpass'));
+            const droneVib = track(new Tone.Vibrato({ frequency: 0.18, depth: 0.08 }).start());
+            const drone = track(new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 2.8, decay: 1.5, sustain: 0.72, release: 4.5 },
+              volume: -19
+            }));
+            drone.maxPolyphony = 4;
+            drone.connect(droneLP);
+            droneLP.connect(droneVib);
+            droneVib.connect(eraBus);
+
+            // Ancient gut-string lyre
+            const lyre = track(new Tone.PluckSynth({
+              attackNoise: 0.65,
+              dampening: 1700,
+              resonance: 0.94,
+              volume: -11
+            }));
+            lyre.connect(eraBus);
+
+            // Muffled earth drum
+            const drum = track(new Tone.MembraneSynth({
+              pitchDecay: 0.09,
+              octaves: 2.5,
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.012, decay: 0.45, sustain: 0, release: 0.5 },
+              volume: -13
+            }));
+            drum.connect(eraBus);
+
+            addLoop('2m', (time) => {
+              const pair = pick([['D2', 'A2'], ['D2', 'A2', 'E3'], ['D2', 'G2']]);
+              drone.triggerAttackRelease(pair, '1m', safe(time), 0.32);
+            });
+            addLoop('2n', (time) => {
+              if (Math.random() < 0.46) {
+                const n = pick(['D3', 'F3', 'G3', 'A3', 'C4', 'D4']);
+                lyre.triggerAttack(n, safe(time));
+              }
+            });
+            addLoop('1m', (time) => {
+              if (Math.random() < 0.36) {
+                drum.triggerAttackRelease(pick(['D1', 'E1', 'G1']), '4n', safe(time), rand(0.24, 0.40));
+              }
+            });
+            break;
+          }
+
+          case 'medieval': {
+            Tone.Transport.bpm.rampTo(54, 0.8);
+            sendDry(0.50);
+            sendHall(0.58);
+            addAirBed(280, -45);
+
+            // Serene abbey organum choir swells
+            const choirLP = track(new Tone.Filter(950, 'lowpass'));
+            const choirChorus = track(new Tone.Chorus({ frequency: 0.45, delayTime: 3.5, depth: 0.45, wet: 0.45 }).start());
+            const choir = track(new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 2.0, decay: 1.2, sustain: 0.78, release: 3.5 },
+              volume: -17
+            }));
+            choir.maxPolyphony = 5;
+            choir.connect(choirLP);
+            choirLP.connect(choirChorus);
+            choirChorus.connect(eraBus);
+
+            // Distant bronze bell harmonics
+            const bellLP = track(new Tone.Filter(2100, 'lowpass'));
+            const bell = track(new Tone.FMSynth({
+              harmonicity: 3.01,
+              modulationIndex: 1.5,
+              oscillator: { type: 'sine' },
+              modulation: { type: 'sine' },
+              envelope: { attack: 0.02, decay: 3.6, sustain: 0, release: 3.2 },
+              modulationEnvelope: { attack: 0.01, decay: 1.2, sustain: 0, release: 1.0 },
+              volume: -20
+            }));
+            bell.connect(bellLP);
+            bellLP.connect(eraBus);
+
+            const chords = [
+              ['F2', 'C3', 'G3'],
+              ['F2', 'C3', 'A3'],
+              ['G2', 'D3', 'A3'],
+              ['C3', 'G3', 'B3']
+            ];
+            let ci = 0;
+
+            addLoop('2m', (time) => {
+              const chord = chords[ci % chords.length];
+              rollChord(choir, chord, '1m', time, 0.34, 0.08);
+              ci++;
+            });
+            addLoop('1m', (time) => {
+              if (Math.random() < 0.32) {
+                bell.triggerAttackRelease(pick(['F4', 'G4', 'A4', 'C5']), '2n', safe(time), rand(0.22, 0.36));
+              }
+            });
+            break;
+          }
+
+          case 'early-print': {
+            Tone.Transport.bpm.rampTo(78, 0.8);
+            sendDry(0.66);
+            sendRoom(0.32);
+            sendHall(0.28);
+
+            // Rolled lute arpeggios
+            const lute = track(new Tone.PluckSynth({
+              attackNoise: 0.72,
+              dampening: 2200,
+              resonance: 0.92,
+              volume: -10
+            }));
+            lute.connect(eraBus);
+
+            // Bowed-cello pedal
+            const celloLP = track(new Tone.Filter(620, 'lowpass'));
+            const cello = track(new Tone.MonoSynth({
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 1.6, decay: 0.8, sustain: 0.7, release: 2.2 },
+              volume: -18
+            }));
+            cello.connect(celloLP);
+            celloLP.connect(eraBus);
+
+            // Tactile wood/paper press tick
+            const tickBP = track(new Tone.Filter({ frequency: 850, type: 'bandpass', Q: 1.8 }));
+            const pressTick = track(new Tone.NoiseSynth({
+              noise: { type: 'pink' },
+              envelope: { attack: 0.004, decay: 0.045, sustain: 0, release: 0.03 },
+              volume: -30
+            }));
+            pressTick.connect(tickBP);
+            tickBP.connect(eraBus);
+
+            const phrases = [
+              ['G3', 'Bb3', 'D4', 'F4'],
+              ['D3', 'F3', 'A3', 'C4'],
+              ['C3', 'Eb3', 'G3', 'Bb3']
+            ];
+            let pIdx = 0;
+
+            addLoop('2m', (time) => {
+              cello.triggerAttackRelease(pick(['G2', 'D2', 'C2']), '1m', safe(time), 0.34);
+            });
+            addLoop('4n', (time) => {
+              const phrase = phrases[pIdx % phrases.length];
+              if (Math.random() < 0.72) {
+                lute.triggerAttack(pick(phrase), safe(time));
+              }
+              if (Math.random() < 0.25) {
+                pIdx++;
+              }
+            });
+            addLoop('2n', (time) => {
+              if (Math.random() < 0.52) {
+                pressTick.triggerAttackRelease('16n', safe(time), rand(0.22, 0.38));
+              }
+            });
+            break;
+          }
+
+          case 'fin-de-siecle': {
+            Tone.Transport.bpm.rampTo(66, 0.8);
+            sendDry(0.62);
+            sendHall(0.42);
+            sendTape(0.18);
+
+            // Warm felt piano (Ab Major / Lydian Belle Époque salon)
+            const pianoLP = track(new Tone.Filter(1450, 'lowpass'));
+            const piano = track(new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.03, decay: 1.4, sustain: 0.25, release: 2.4 },
+              volume: -14
+            }));
+            piano.maxPolyphony = 6;
+            piano.connect(pianoLP);
+            pianoLP.connect(eraBus);
+
+            // Tender lyrical top-line motif
+            const leadLP = track(new Tone.Filter(1900, 'lowpass'));
+            const lead = track(new Tone.FMSynth({
+              harmonicity: 1,
+              modulationIndex: 0.7,
+              oscillator: { type: 'sine' },
+              modulation: { type: 'sine' },
+              envelope: { attack: 0.08, decay: 1.5, sustain: 0.15, release: 2.6 },
+              volume: -19
+            }));
+            lead.connect(leadLP);
+            leadLP.connect(eraBus);
+
+            const chords = [
+              ['Ab2', 'Eb3', 'G3', 'C4'],
+              ['Db3', 'Ab3', 'C4', 'F4'],
+              ['Eb3', 'Bb3', 'D4', 'G4'],
+              ['C3', 'G3', 'Bb3', 'Eb4']
+            ];
+            let ci = 0;
+
+            addLoop('1m', (time) => {
+              rollChord(piano, chords[ci % chords.length], '2n.', time, 0.34, 0.065);
+              ci++;
+            });
+            addLoop('2n', (time) => {
+              if (Math.random() < 0.48) {
+                lead.triggerAttackRelease(pick(['Eb4', 'G4', 'Ab4', 'C5', 'D5']), '2n', safe(time), rand(0.24, 0.38));
+              }
+            });
+            break;
+          }
+
+          /* -------------------------------------------------------------------
+             VOL. 2 — DESIGN (1895 – 1946)
+             ------------------------------------------------------------------- */
+          case 'art-nouveau': {
+            Tone.Transport.bpm.rampTo(68, 0.8);
+            sendDry(0.58);
+            sendHall(0.48);
+            sendTape(0.18);
+
+            // Sinuous undulating harp motifs
+            const harp = track(new Tone.PluckSynth({
+              attackNoise: 0.55,
+              dampening: 2300,
+              resonance: 0.94,
+              volume: -12
+            }));
+            harp.connect(eraBus);
+
+            const shimmer = track(new Tone.FMSynth({
+              harmonicity: 2,
+              modulationIndex: 0.9,
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.04, decay: 2.2, sustain: 0, release: 2.2 },
+              volume: -22
+            }));
+            shimmer.connect(eraBus);
+
+            // Velvety breathing pad with slow AutoFilter
+            const autoFilt = track(new Tone.AutoFilter({
+              frequency: 0.11,
+              baseFrequency: 340,
+              octaves: 2.1,
+              depth: 0.72
+            }).start());
+            const pad = track(new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 1.8, decay: 1.2, sustain: 0.65, release: 3.2 },
+              volume: -18
+            }));
+            pad.maxPolyphony = 5;
+            pad.connect(autoFilt);
+            autoFilt.connect(eraBus);
+
+            const arp = ['E3', 'F#3', 'G#3', 'B3', 'C#4', 'E4', 'F#4'];
+            addLoop('2m', (time) => {
+              rollChord(pad, ['E2', 'B2', 'F#3', 'G#3'], '1m', time, 0.30, 0.07);
+            });
+            addLoop('4n', (time) => {
+              if (Math.random() < 0.68) {
+                const note = pick(arp);
+                harp.triggerAttack(note, safe(time));
+                if (Math.random() < 0.32) {
+                  shimmer.triggerAttackRelease(note, '2n', safe(time) + 0.03, 0.22);
+                }
+              }
+            });
+            break;
+          }
+
+          case 'dada': {
+            Tone.Transport.bpm.rampTo(88, 0.8);
+            sendDry(0.76);
+            sendRoom(0.30);
+
+            // Muted prepared-piano clusters
+            const prepLP = track(new Tone.Filter(1850, 'lowpass'));
+            const prep = track(new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.008, decay: 0.26, sustain: 0, release: 0.18 },
+              volume: -13
+            }));
+            prep.maxPolyphony = 5;
+            prep.connect(prepLP);
+            prepLP.connect(eraBus);
+
+            // Paper/typewriter foley flicks
+            const flickBP = track(new Tone.Filter({ frequency: 1400, type: 'bandpass', Q: 2.2 }));
+            const flick = track(new Tone.NoiseSynth({
+              noise: { type: 'white' },
+              envelope: { attack: 0.002, decay: 0.055, sustain: 0, release: 0.03 },
+              volume: -24
+            }));
+            flick.connect(flickBP);
+            flickBP.connect(eraBus);
+
+            // Eccentric wood/pop knock
+            const knock = track(new Tone.MembraneSynth({
+              pitchDecay: 0.03,
+              octaves: 3,
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.004, decay: 0.14, sustain: 0, release: 0.12 },
+              volume: -15
+            }));
+            knock.connect(eraBus);
+
+            const clusters = [
+              ['C4', 'Db4', 'F#4'],
+              ['E3', 'Bb3', 'B3'],
+              ['G3', 'Ab3', 'D4'],
+              ['A3', 'Eb4']
+            ];
+
+            addLoop('4n', (time) => {
+              const r = Math.random();
+              if (r < 0.28) {
+                rollChord(prep, pick(clusters), '8n', time, rand(0.24, 0.44), 0.035);
+              } else if (r < 0.50) {
+                flickBP.frequency.value = rand(900, 3200);
+                flick.triggerAttackRelease('16n', safe(time), rand(0.22, 0.42));
+              } else if (r < 0.68) {
+                knock.triggerAttackRelease(pick(['G2', 'B2', 'D3', 'F3']), '16n', safe(time), rand(0.28, 0.48));
+              }
+              // Otherwise intentional Dada silence
+            });
+            break;
+          }
+
+          case 'bauhaus': {
+            Tone.Transport.bpm.rampTo(96, 0.8);
+            sendDry(0.76);
+            sendRoom(0.26);
+
+            // Clean interlocking marimba / wood-key ostinatos
+            const keysLP = track(new Tone.Filter(1950, 'lowpass'));
+            const keys = track(new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.008, decay: 0.34, sustain: 0.05, release: 0.32 },
+              volume: -13
+            }));
+            keys.maxPolyphony = 6;
+            keys.connect(keysLP);
+            keysLP.connect(eraBus);
+
+            // Steady geometric sub pulse
+            const sub = track(new Tone.MonoSynth({
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.02, decay: 0.45, sustain: 0.12, release: 0.4 },
+              filterEnvelope: { attack: 0.02, decay: 0.2, sustain: 0.2, baseFrequency: 120, octaves: 1.5 },
+              volume: -16
+            }));
+            sub.connect(eraBus);
+
+            // Faint hushed shaker pulse
+            const shakerBP = track(new Tone.Filter({ frequency: 3400, type: 'bandpass', Q: 1.4 }));
+            const shaker = track(new Tone.NoiseSynth({
+              noise: { type: 'pink' },
+              envelope: { attack: 0.005, decay: 0.04, sustain: 0, release: 0.02 },
+              volume: -34
+            }));
+            shaker.connect(shakerBP);
+            shakerBP.connect(eraBus);
+
+            const patA = ['C4', 'Eb4', 'G4'];
+            const patB = ['G3', 'Bb3', 'C4', 'D4'];
+            let iA = 0, iB = 0, sIdx = 0;
+
+            addLoop('4n', (time) => {
+              if (Math.random() < 0.82) keys.triggerAttackRelease(patA[iA % patA.length], '8n', safe(time), 0.34);
+              iA++;
+              shaker.triggerAttackRelease('32n', safe(time), 0.24);
+            });
+            addLoop('4n.', (time) => {
+              if (Math.random() < 0.72) keys.triggerAttackRelease(patB[iB % patB.length], '8n', safe(time), 0.28);
+              iB++;
+            });
+            addLoop('2n', (time) => {
+              sub.triggerAttackRelease(['C2', 'G2', 'Eb2', 'G2'][sIdx % 4], '4n', safe(time), 0.42);
+              sIdx++;
+            });
+            break;
+          }
+
+          case 'art-deco': {
+            Tone.Transport.bpm.rampTo(72, 0.8);
+            sendDry(0.62);
+            sendHall(0.40);
+            sendTape(0.24);
+            addAirBed(900, -44);
+
+            // Vintage narrow-band smoky salon chords
+            const hp = track(new Tone.Filter(150, 'highpass'));
+            const lp = track(new Tone.Filter(1100, 'lowpass'));
+            const chorus = track(new Tone.Chorus({ frequency: 0.5, delayTime: 3.0, depth: 0.35, wet: 0.38 }).start());
+            const keys = track(new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.06, decay: 1.6, sustain: 0.45, release: 2.2 },
+              volume: -14
+            }));
+            keys.maxPolyphony = 6;
+            keys.connect(hp);
+            hp.connect(lp);
+            lp.connect(chorus);
+            chorus.connect(eraBus);
+
+            // Slow walking muted bass
+            const bass = track(new Tone.MonoSynth({
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.025, decay: 0.55, sustain: 0.2, release: 0.45 },
+              volume: -13
+            }));
+            bass.connect(eraBus);
+
+            // Whisper-soft brushed snare air
+            const brushBP = track(new Tone.Filter({ frequency: 2200, type: 'bandpass', Q: 1.1 }));
+            const brush = track(new Tone.NoiseSynth({
+              noise: { type: 'pink' },
+              envelope: { attack: 0.02, decay: 0.16, sustain: 0, release: 0.12 },
+              volume: -30
+            }));
+            brush.connect(brushBP);
+            brushBP.connect(eraBus);
+
+            const chords = [
+              ['Bb2', 'Db3', 'F3', 'Ab3', 'C4'],
+              ['Eb3', 'G3', 'Bb3', 'Db4', 'F4'],
+              ['F3', 'Ab3', 'C4', 'Eb4']
+            ];
+            const walk = ['Bb1', 'C2', 'Db2', 'Eb2', 'F2', 'Ab2'];
+            let ci = 0, wi = 0;
+
+            addLoop('1m', (time) => {
+              rollChord(keys, chords[ci % chords.length], '2n.', time, 0.32, 0.06);
+              ci++;
+            });
+            addLoop('2n', (time) => {
+              bass.triggerAttackRelease(walk[wi % walk.length], '4n.', safe(time), 0.38);
+              wi++;
+              if (Math.random() < 0.6) brush.triggerAttackRelease('8n', safe(time), rand(0.20, 0.34));
+            });
+            break;
+          }
+
+          /* -------------------------------------------------------------------
+             VOL. 3 — HISTORY (1949 – 1984)
+             ------------------------------------------------------------------- */
+          case 'intl-style': {
+            Tone.Transport.bpm.rampTo(100, 0.8);
+            sendDry(0.70);
+            sendRoom(0.28);
+            sendPP(0.32);
+
+            // Pristine phasing vibraphone
+            const vibeLP = track(new Tone.Filter(2400, 'lowpass'));
+            const vibe = track(new Tone.FMSynth({
+              harmonicity: 2.0,
+              modulationIndex: 1.0,
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.015, decay: 1.4, sustain: 0.1, release: 1.6 },
+              volume: -14
+            }));
+            vibe.connect(vibeLP);
+            vibeLP.connect(eraBus);
+
+            // Calm sustained fifth/ninth pad
+            const padLP = track(new Tone.Filter(900, 'lowpass'));
+            const pad = track(new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 2.2, decay: 1.2, sustain: 0.72, release: 3.0 },
+              volume: -20
+            }));
+            pad.maxPolyphony = 4;
+            pad.connect(padLP);
+            padLP.connect(eraBus);
+
+            const pat = ['D4', 'E4', 'F#4', 'A4', 'C#5'];
+            let i = 0;
+
+            addLoop('2m', (time) => {
+              rollChord(pad, ['D3', 'A3', 'E4'], '1m', time, 0.28, 0.075);
+            });
+            addLoop('4n', (time) => {
+              if (Math.random() < 0.74) {
+                vibe.triggerAttackRelease(pat[i % pat.length], '4n', safe(time), rand(0.26, 0.42));
+              }
+              i++;
+            });
+            break;
+          }
+
+          case 'psychedelia': {
+            Tone.Transport.bpm.rampTo(74, 0.8);
+            sendDry(0.55);
+            sendHall(0.52);
+            sendPP(0.34);
+
+            // Dreamy AutoFilter + Vibrato pad
+            const af = track(new Tone.AutoFilter({ frequency: 0.16, baseFrequency: 300, octaves: 2.5, depth: 0.8 }).start());
+            const vib = track(new Tone.Vibrato({ frequency: 0.65, depth: 0.14 }).start());
+            const pad = track(new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 2.0, decay: 1.4, sustain: 0.72, release: 3.4 },
+              volume: -16
+            }));
+            pad.maxPolyphony = 5;
+            pad.connect(af);
+            af.connect(vib);
+            vib.connect(eraBus);
+
+            // Floating shimmering melodic notes
+            const floatTone = track(new Tone.FMSynth({
+              harmonicity: 1.5,
+              modulationIndex: 1.1,
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.22, decay: 1.8, sustain: 0.15, release: 2.6 },
+              volume: -18
+            }));
+            floatTone.connect(eraBus);
+
+            // Soft hypnotic deep tom heartbeat
+            const tom = track(new Tone.MembraneSynth({
+              pitchDecay: 0.08,
+              octaves: 2.8,
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.015, decay: 0.48, sustain: 0, release: 0.5 },
+              volume: -15
+            }));
+            tom.connect(eraBus);
+
+            const chords = [
+              ['A2', 'E3', 'G3', 'C#4'],
+              ['D3', 'A3', 'C4', 'F#4'],
+              ['G2', 'D3', 'F#3', 'B3']
+            ];
+            let ci = 0;
+
+            addLoop('2m', (time) => {
+              rollChord(pad, chords[ci % chords.length], '1m', time, 0.34, 0.085);
+              ci++;
+            });
+            addLoop('2n', (time) => {
+              if (Math.random() < 0.54) {
+                floatTone.triggerAttackRelease(pick(['A4', 'B4', 'C#5', 'E5', 'G5']), '2n', safe(time), rand(0.24, 0.38));
+              }
+              if (Math.random() < 0.48) {
+                tom.triggerAttackRelease(pick(['A1', 'E1']), '4n', safe(time), rand(0.24, 0.36));
+              }
+            });
+            break;
+          }
+
+          case 'postmodern': {
+            Tone.Transport.bpm.rampTo(108, 0.8);
+            sendDry(0.78);
+            sendRoom(0.26);
+            sendTape(0.18);
+
+            // Taut rounded muted bass ostinato
+            const bassLP = track(new Tone.Filter(620, 'lowpass'));
+            const bass = track(new Tone.MonoSynth({
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.012, decay: 0.28, sustain: 0.14, release: 0.18 },
+              volume: -12
+            }));
+            bass.connect(bassLP);
+            bassLP.connect(eraBus);
+
+            // Sparse angular dry electric-piano chords
+            const ep = track(new Tone.FMSynth({
+              harmonicity: 2,
+              modulationIndex: 1.6,
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.008, decay: 0.32, sustain: 0.05, release: 0.22 },
+              volume: -15
+            }));
+            ep.connect(eraBus);
+
+            // Tight rim / brush pulse
+            const rimBP = track(new Tone.Filter({ frequency: 1900, type: 'bandpass', Q: 2.0 }));
+            const rim = track(new Tone.NoiseSynth({
+              noise: { type: 'pink' },
+              envelope: { attack: 0.002, decay: 0.048, sustain: 0, release: 0.03 },
+              volume: -25
+            }));
+            rim.connect(rimBP);
+            rimBP.connect(eraBus);
+
+            const bassLine = ['E2', 'E2', 'G2', 'F2', 'A2', 'G2', 'B2', 'E2'];
+            let bi = 0;
+
+            addLoop('4n', (time) => {
+              if (Math.random() < 0.86) {
+                bass.triggerAttackRelease(bassLine[bi % bassLine.length], '8n', safe(time), 0.42);
+              }
+              if (bi % 2 === 1 && Math.random() < 0.78) {
+                rim.triggerAttackRelease('16n', safe(time), rand(0.24, 0.38));
+              }
+              if (Math.random() < 0.32) {
+                ep.triggerAttackRelease(pick(['E4', 'F4', 'B4', 'C5', 'G4']), '16n', safe(time), rand(0.28, 0.44));
+              }
+              bi++;
+            });
+            break;
+          }
+
+          case 'early-digital': {
+            Tone.Transport.bpm.rampTo(96, 0.8);
+            sendDry(0.68);
+            sendHall(0.42);
+            sendPP(0.36);
+
+            // Luminous 1984 ambient sine/triangle chime arpeggios
+            const chimeLP = track(new Tone.Filter(3200, 'lowpass'));
+            const chime = track(new Tone.FMSynth({
+              harmonicity: 2.0,
+              modulationIndex: 0.85,
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.01, decay: 1.5, sustain: 0.08, release: 1.8 },
+              volume: -15
+            }));
+            chime.connect(chimeLP);
+            chimeLP.connect(eraBus);
+
+            // Serene suspended pad bed
+            const padLP = track(new Tone.Filter(1050, 'lowpass'));
+            const pad = track(new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 2.4, decay: 1.2, sustain: 0.72, release: 3.4 },
+              volume: -21
+            }));
+            pad.maxPolyphony = 4;
+            pad.connect(padLP);
+            padLP.connect(eraBus);
+
+            // Sparse micro-tick clock pulse
+            const tickBP = track(new Tone.Filter({ frequency: 4200, type: 'bandpass', Q: 2.4 }));
+            const clockTick = track(new Tone.NoiseSynth({
+              noise: { type: 'white' },
+              envelope: { attack: 0.001, decay: 0.022, sustain: 0, release: 0.015 },
+              volume: -36
+            }));
+            clockTick.connect(tickBP);
+            tickBP.connect(eraBus);
+
+            const notes = ['C4', 'D4', 'E4', 'G4', 'B4', 'D5', 'F#5'];
+            let idx = 0;
+
+            addLoop('2m', (time) => {
+              rollChord(pad, ['C3', 'G3', 'D4'], '1m', time, 0.28, 0.08);
+            });
+            addLoop('4n', (time) => {
+              if (Math.random() < 0.68) {
+                chime.triggerAttackRelease(notes[idx % notes.length], '4n', safe(time), rand(0.24, 0.40));
+              }
+              if (Math.random() < 0.35) {
+                clockTick.triggerAttackRelease('32n', safe(time), 0.22);
+              }
+              idx++;
+            });
+            break;
+          }
+        }
+
+        // Smooth fade-in on eraBus
+        eraBus.gain.rampTo(1, 1.4);
+
+        return {
+          dispose(fadeSec = 1.3) {
+            if (disposed) return;
+            disposed = true;
+
+            try {
+              eraBus.gain.cancelScheduledValues(Tone.now());
+              eraBus.gain.rampTo(0, fadeSec);
+            } catch (_) {}
+
+            loops.forEach((loop) => {
+              try { loop.stop(); } catch (_) {}
+            });
+
+            window.setTimeout(() => {
+              loops.forEach((loop) => {
+                try { loop.dispose(); } catch (_) {}
+              });
+              nodes.forEach((node) => {
+                try { node.dispose(); } catch (_) {}
+              });
+            }, 2400);
+          }
+        };
+      }
+
+      /* =======================================================================
+         6. INTERACTION, RANDOM ERA JUMPS & DAMPED INK-TIDE LOOP
+         ======================================================================= */
+      let activeVol = null;
+      let activeEraIdx = 0;
+      let jumpTimer = null;
+      let nextJumpAtMs = 0;
+      let offlineNoticeActive = false;
+
+      function updateColumnsUI() {
+        volCols.forEach((col) => {
+          const v = Number(col.dataset.vol);
+          const isAct = activeVol === v;
+          const isDim = activeVol !== null && activeVol !== v;
+          col.classList.toggle('is-active', isAct);
+          col.classList.toggle('is-dim', isDim);
+          col.setAttribute('aria-pressed', String(isAct));
+        });
+      }
+
+      function renderEraFooter() {
+        if (offlineNoticeActive) {
+          eraFooter.innerHTML = `<span class="offline-note">Audio engine unavailable offline</span>`;
+          return;
+        }
+        if (activeVol === null) {
+          eraFooter.innerHTML = `<span class="era-prompt">Select a volume</span>`;
+          return;
+        }
+        const list = document.createElement('div');
+        list.className = 'era-list';
+        VOLUMES[activeVol].eras.forEach((era, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'era-btn' + (idx === activeEraIdx ? ' is-active' : '');
+          btn.innerHTML = `<span class="era-dot" aria-hidden="true"></span><span>${era.label}</span>`;
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (idx === activeEraIdx) return;
+            activeEraIdx = idx;
+            audio.playEra(VOLUMES[activeVol].eras[activeEraIdx].id);
+            renderEraFooter();
+            scheduleNextEraJump();
+          });
+          list.appendChild(btn);
+        });
+        eraFooter.innerHTML = '';
+        eraFooter.appendChild(list);
+      }
+
+      function jumpToNextRandomEra() {
+        if (activeVol === null) return;
+        const choices = [0, 1, 2, 3].filter((i) => i !== activeEraIdx);
+        activeEraIdx = pick(choices);
+        audio.playEra(VOLUMES[activeVol].eras[activeEraIdx].id);
+        renderEraFooter();
+        scheduleNextEraJump();
+      }
+
+      function scheduleNextEraJump() {
+        clearTimeout(jumpTimer);
+        if (activeVol === null) {
+          nextJumpAtMs = 0;
+          return;
+        }
+        const delayMs = rand(36000, 46000);
+        nextJumpAtMs = performance.now() + delayMs;
+        jumpTimer = window.setTimeout(jumpToNextRandomEra, delayMs);
+      }
+
+      volCols.forEach((col) => {
+        col.addEventListener('click', () => {
+          const vol = Number(col.dataset.vol);
+
+          // Inline fallback if Tone.js CDN could not be reached
+          if (typeof Tone === 'undefined') {
+            offlineNoticeActive = true;
+            renderEraFooter();
+            return;
+          }
+          offlineNoticeActive = false;
+
+          if (activeVol === vol) {
+            clearTimeout(jumpTimer);
+            nextJumpAtMs = 0;
+            activeVol = null;
+            audio.stopCurrent(1.1);
+            updateColumnsUI();
+            renderEraFooter();
+            releaseWakeLock();
+            return;
+          }
+
+          // Synchronous fullscreen request before any async Tone calls
+          enterFullscreenSync();
+
+          activeVol = vol;
+          activeEraIdx = Math.floor(Math.random() * 4);
+          updateColumnsUI();
+          renderEraFooter();
+          scheduleNextEraJump();
+          acquireWakeLock();
+
+          audio.playEra(VOLUMES[activeVol].eras[activeEraIdx].id);
+        });
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && activeVol !== null) {
+          if (typeof Tone !== 'undefined' && Tone.context && Tone.context.state === 'suspended') {
+            Tone.context.resume().catch(() => {});
+          }
+          acquireWakeLock();
+        }
+      });
+
+      // Heavily damped ink-tide background drift (~14s cycle) driven by Tone.Meter
+      let smoothLevel = 0;
+      let debugRefs = null;
+
+      function tick(nowMs) {
+        const raw = activeVol !== null ? audio.getMeterLevel() : 0;
+        smoothLevel += (raw - smoothLevel) * 0.035;
+
+        [1, 2, 3].forEach((v) => {
+          const tide = colMap[v].inkTide;
+          if (activeVol === v) {
+            const driftY = Math.sin((nowMs * 0.001 * 2 * Math.PI) / 14) * 18;
+            const opacity = clamp(0.06 + smoothLevel * 0.18, 0, 0.24);
+            tide.style.opacity = opacity.toFixed(3);
+            tide.style.transform = `translate3d(0, ${driftY.toFixed(1)}%, 0)`;
+          } else {
+            tide.style.opacity = '0';
+          }
+        });
+
+        if (DEBUG_ENABLED && debugRefs) {
+          debugRefs.vol.textContent = activeVol ? `V${activeVol} ${VOLUMES[activeVol].word}` : 'idle';
+          debugRefs.era.textContent = activeVol ? VOLUMES[activeVol].eras[activeEraIdx].label : '—';
+          debugRefs.state.textContent = typeof Tone !== 'undefined' && Tone.context ? Tone.context.state : 'offline';
+          debugRefs.next.textContent = activeVol && nextJumpAtMs > nowMs ? `${Math.ceil((nextJumpAtMs - nowMs) / 1000)}s` : '—';
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      /* =======================================================================
+         7. OPTIONAL HIDDEN ?debug=1 AUDITION PANEL
+         ======================================================================= */
+      if (DEBUG_ENABLED) {
+        const panel = document.createElement('div');
+        panel.className = 'debug-panel';
+        panel.innerHTML = `
+          <span id="dbgVol">idle</span>
+          <span>/</span>
+          <span id="dbgEra">—</span>
+          <span>·</span>
+          <span id="dbgState">—</span>
+          <span>·</span>
+          <span>Next: <strong id="dbgNext">—</strong></span>
+          <button type="button" class="debug-btn" id="dbgPrevVol">Prev Vol</button>
+          <button type="button" class="debug-btn" id="dbgNextVol">Next Vol</button>
+          <button type="button" class="debug-btn" id="dbgNextEra">Next Era</button>
+        `;
+        document.body.appendChild(panel);
+        debugRefs = {
+          vol: document.getElementById('dbgVol'),
+          era: document.getElementById('dbgEra'),
+          state: document.getElementById('dbgState'),
+          next: document.getElementById('dbgNext')
+        };
+
+        document.getElementById('dbgNextEra').addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (activeVol !== null) jumpToNextRandomEra();
+        });
+        document.getElementById('dbgPrevVol').addEventListener('click', (e) => {
+          e.stopPropagation();
+          const nextV = activeVol ? ((activeVol + 1) % 3) + 1 : 3;
+          colMap[nextV].col.click();
+        });
+        document.getElementById('dbgNextVol').addEventListener('click', (e) => {
+          e.stopPropagation();
+          const nextV = activeVol ? (activeVol % 3) + 1 : 1;
+          colMap[nextV].col.click();
+        });
+      }
+
+      window.onload = () => {
+        fitTypography();
+        requestAnimationFrame(tick);
+      };
+    })();
+  </script>
+</body>
+</html>
