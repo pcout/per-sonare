@@ -3,29 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0B0B0C" />
+  <meta name="theme-color" content="#F6F4EE" />
   <title>Visual Timeline of the History of Graphic Design</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Roboto+Flex:opsz,slnt,wdth,wght,GRAD@8..144,-10..0,25..151,100..1000,-200..150&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <style>
     /* =========================================================================
-       Visual Timeline of the History of Graphic Design — Acoustic Companion
-       Minimalist, mobile-first museum interface for single-NFC-tag access
+       Visual Timeline of the History of Graphic Design — Interactive Prototype
+       3 Artistic Audio-Reactive Modes + 12-Era Non-Linear Tone.js Soundscape
        ========================================================================= */
     :root {
-      --bg: #0B0B0C;
-      --surface: #111113;
-      --surface-active: #141212;
-      --fg: #F2F1EE;
-      --muted: #7A7975;
-      --hairline: #222225;
-      --hairline-hover: #333338;
-      --accent: #C83228;
-      --accent-soft: rgba(200, 50, 40, 0.16);
-      --accent-glow: rgba(200, 50, 40, 0.35);
-      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --paper: #F6F4EE;
+      --ink-idle: #5A5751;
+      --ink-recessed: #C6C3BC;
+      --ink-dark: #1D1C1A;
+      --ink-muted: #9B978F;
+      --hairline: #E3DFD6;
+      --vermilion: #C82E25;
+      --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-display: "Roboto Flex", "Inter", sans-serif;
     }
 
     *, *::before, *::after {
@@ -39,362 +37,347 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      background-color: var(--bg);
-      color: var(--fg);
-      font-family: var(--font-sans);
-      font-variant-numeric: tabular-nums;
+      background-color: var(--paper);
+      color: var(--ink-dark);
+      font-family: var(--font-ui);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       user-select: none;
       -webkit-user-select: none;
     }
 
-    /* Full-viewport container fitting mobile screens cleanly without scrolling */
-    .app-shell {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      width: 100%;
-      height: 100dvh;
-      max-width: 28rem;
-      margin: 0 auto;
-      padding: max(1.75rem, env(safe-area-inset-top) + 1.1rem) 1.35rem max(1.75rem, env(safe-area-inset-bottom) + 1.1rem);
+    /* Subtle archival paper grain overlay */
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
-    /* Top understated editorial header */
-    .editorial-header {
+    /* Main museum exhibition shell */
+    .app-shell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
       width: 100%;
+      height: 100dvh;
+      max-width: 34rem;
+      margin: 0 auto;
+      padding:
+        max(0.85rem, env(safe-area-inset-top) + 0.5rem)
+        0
+        max(1rem, env(safe-area-inset-bottom) + 0.5rem);
+    }
+
+    /* Understated editorial header */
+    .top-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0 1.25rem 0.75rem;
+      border-bottom: 1px solid var(--hairline);
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .editorial-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.15rem;
       text-align: center;
-      padding-bottom: 0.5rem;
     }
 
     .editorial-title {
-      font-size: 0.6875rem;
-      font-weight: 400;
-      letter-spacing: 0.22em;
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
-      color: var(--muted);
-      line-height: 1.6;
+      color: var(--ink-dark);
+      line-height: 1.4;
     }
 
-    /* Center stack: three generous, tactile volume triggers */
-    .volume-list {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 0.85rem;
-      margin: auto 0;
+    .editorial-author {
+      font-size: 0.625rem;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
     }
 
-    .volume-card {
-      position: relative;
-      width: 100%;
-      display: flex;
+    /* Discreet Prototype Mode Switcher */
+    .mode-switcher {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 1.35rem 1.25rem;
-      background-color: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 6px;
-      color: var(--fg);
-      text-align: left;
+      gap: 0.15rem;
+      padding: 0.18rem;
+      border-radius: 999px;
+      background: rgba(29, 28, 26, 0.045);
+      border: 1px solid rgba(29, 28, 26, 0.06);
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-ui);
+      font-size: 0.625rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      padding: 0.34rem 0.65rem;
+      border-radius: 999px;
       cursor: pointer;
-      outline: none;
-      overflow: hidden;
-      transition:
-        background-color 0.35s ease,
-        border-color 0.35s ease,
-        transform 0.15s ease;
+      transition: color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+      white-space: nowrap;
       touch-action: manipulation;
     }
 
-    .volume-card:hover {
-      border-color: var(--hairline-hover);
+    .mode-btn:hover {
+      color: var(--ink-dark);
     }
 
-    .volume-card:active {
-      transform: scale(0.988);
+    .mode-btn.is-active {
+      background: #FFFFFF;
+      color: var(--ink-dark);
+      box-shadow: 0 1px 3px rgba(29, 28, 26, 0.08);
     }
 
-    .volume-card:focus-visible {
-      border-color: var(--fg);
-    }
-
-    .volume-card.is-active {
-      background-color: var(--surface-active);
-      border-color: var(--accent);
-      box-shadow: 0 0 28px rgba(200, 50, 40, 0.08);
-    }
-
-    .volume-left {
-      display: flex;
-      align-items: baseline;
-      gap: 1.1rem;
-      min-width: 0;
-    }
-
-    .volume-num {
-      font-size: 0.8125rem;
-      font-weight: 500;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      transition: color 0.35s ease;
-      flex-shrink: 0;
-    }
-
-    .volume-card.is-active .volume-num {
-      color: var(--accent);
-    }
-
-    .volume-info {
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-      min-width: 0;
-    }
-
-    .volume-name {
-      font-size: 1.0625rem;
-      font-weight: 400;
-      letter-spacing: 0.01em;
-      color: var(--fg);
-      line-height: 1.2;
-    }
-
-    .volume-dates {
-      font-size: 0.78125rem;
-      font-weight: 300;
-      letter-spacing: 0.03em;
-      color: var(--muted);
-      line-height: 1.3;
-      transition: color 0.35s ease;
-    }
-
-    .volume-card.is-active .volume-dates {
-      color: #B4B2AC;
-    }
-
-    /* Minimal Play / Stop icon container */
-    .state-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid var(--hairline);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      color: var(--muted);
-      transition:
-        border-color 0.35s ease,
-        color 0.35s ease,
-        background-color 0.35s ease;
-    }
-
-    .volume-card:hover .state-icon {
-      border-color: var(--hairline-hover);
-      color: var(--fg);
-    }
-
-    .volume-card.is-active .state-icon {
-      border-color: var(--accent);
-      background-color: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .icon-play {
-      display: block;
-      margin-left: 2px;
-    }
-
-    .icon-stop {
-      display: none;
-    }
-
-    .volume-card.is-active .icon-play {
-      display: none;
-    }
-
-    .volume-card.is-active .icon-stop {
-      display: block;
-    }
-
-    /* Ultra-subtle live audio-reactive hairline at bottom edge of active card */
-    .card-meter-track {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 2px;
-      background: transparent;
-      pointer-events: none;
+    /* =========================================================================
+       3-COLUMN STAGE (MIRRORING THE ACRYLIC SLIPCASE)
+       ========================================================================= */
+    .stage-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
       overflow: hidden;
     }
 
-    .card-meter-fill {
+    /* WebGL Canvas Layer (used by Mode 2: Acoustic Ink & Mode 3: Paper Relief) */
+    .webgl-canvas {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
-      background: linear-gradient(90deg, transparent 0%, var(--accent) 50%, transparent 100%);
-      transform-origin: center center;
-      transform: scaleX(0);
+      display: block;
+      pointer-events: none;
       opacity: 0;
-      will-change: transform, opacity;
-      transition: opacity 0.5s ease;
+      transition: opacity 0.35s ease;
+      z-index: 2;
     }
 
-    .volume-card.is-active .card-meter-fill {
-      opacity: 0.85;
+    .webgl-canvas.is-visible {
+      opacity: 1;
     }
 
-    /* Bottom status area: active volume & drifting historical era */
-    .status-footer {
+    /* Interactive 3-column grid (always handles clicks/taps; renders Mode 1 Kinetic Type) */
+    .columns-grid {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       width: 100%;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--hairline);
+      height: 100%;
+    }
+
+    .vol-col {
+      position: relative;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 4.4rem;
-      text-align: center;
-      gap: 0.35rem;
+      height: 100%;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      outline: none;
+      touch-action: manipulation;
+      overflow: hidden;
     }
 
-    .status-kicker {
-      font-size: 0.65625rem;
-      font-weight: 500;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--muted);
-      transition: color 0.4s ease, opacity 0.4s ease;
+    .vol-col + .vol-col {
+      border-left: 1px solid var(--hairline);
     }
 
-    .status-kicker.is-live {
-      color: var(--accent);
+    .vol-col:focus-visible::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px solid var(--vermilion);
+      pointer-events: none;
     }
 
-    .status-era {
-      font-size: 0.84375rem;
-      font-weight: 300;
-      letter-spacing: 0.02em;
-      color: var(--fg);
-      min-height: 1.25em;
-      transition: opacity 0.55s ease;
+    /* Mode 1: Kinetic Type (Vertical bottom-to-top, top of letters facing LEFT) */
+    .kinetic-word {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-family: var(--font-display);
+      font-size: clamp(2.85rem, 11.8vw, 4.7rem);
+      line-height: 1;
+      letter-spacing: 0.04em;
+      color: var(--ink-idle);
+      transition: color 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+      will-change: color;
     }
 
-    .status-era.is-idle {
-      color: var(--muted);
-    }
-
-    .status-era.is-fading {
+    /* Hide DOM letters when WebGL modes 2 or 3 are active */
+    .stage-wrap.mode-webgl .kinetic-word {
       opacity: 0;
+      pointer-events: none;
     }
 
-    .error-note {
+    .vol-col.is-active .kinetic-word {
+      color: var(--vermilion);
+    }
+
+    .vol-col.is-recessed .kinetic-word {
+      color: var(--ink-recessed);
+    }
+
+    .k-char {
+      display: inline-block;
+      font-variation-settings: "wght" 620, "wdth" 100, "slnt" 0, "GRAD" 0;
+      will-change: font-variation-settings, transform;
+      transform-origin: center center;
+    }
+
+    /* =========================================================================
+       BOTTOM BORDERLESS ERA STRIP
+       ========================================================================= */
+    .era-footer {
+      flex-shrink: 0;
+      width: 100%;
+      min-height: 3.4rem;
+      padding: 0.75rem 1.25rem 0.25rem;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .era-idle-msg {
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      opacity: 0.75;
+      transition: opacity 0.4s ease;
+    }
+
+    .era-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      column-gap: 1.15rem;
+      row-gap: 0.45rem;
+      width: 100%;
+    }
+
+    .era-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 0.25rem 0.1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      font-family: var(--font-ui);
       font-size: 0.75rem;
-      color: var(--accent);
-      display: none;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: color 0.35s ease;
+      touch-action: manipulation;
     }
 
-    .error-note.is-visible {
-      display: block;
+    .era-btn:hover {
+      color: var(--ink-dark);
     }
 
-    /* Compact viewport adjustment for smaller phones */
-    @media (max-height: 600px) {
-      .app-shell {
-        padding-top: 1.15rem;
-        padding-bottom: 1.15rem;
+    .era-btn.is-active {
+      color: var(--ink-dark);
+      font-weight: 500;
+    }
+
+    .era-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: var(--vermilion);
+      opacity: 0;
+      transform: scale(0.4);
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      flex-shrink: 0;
+    }
+
+    .era-btn.is-active .era-dot {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Compact screens */
+    @media (max-height: 620px) {
+      .kinetic-word {
+        font-size: clamp(2.35rem, 10.2vw, 3.6rem);
       }
-      .volume-card {
-        padding: 1.05rem 1.1rem;
+      .top-bar {
+        padding-bottom: 0.55rem;
+        gap: 0.4rem;
       }
-      .volume-list {
-        gap: 0.65rem;
+      .era-footer {
+        min-height: 2.9rem;
+        padding-top: 0.55rem;
       }
     }
   </style>
 </head>
 <body>
+  <div class="paper-grain" aria-hidden="true"></div>
+
   <main class="app-shell">
-    <!-- Subtle editorial header -->
-    <header class="editorial-header">
-      <h1 class="editorial-title">Visual Timeline of the History of Graphic Design</h1>
+    <!-- Minimal Editorial Header + Prototype Switcher -->
+    <header class="top-bar">
+      <div class="editorial-meta">
+        <h1 class="editorial-title">Visual Timeline of the History of Graphic Design</h1>
+        <span class="editorial-author">Pedro Coutinho, 2026</span>
+      </div>
+
+      <nav class="mode-switcher" aria-label="Visual interaction prototype mode">
+        <button type="button" class="mode-btn is-active" data-mode="1" aria-pressed="true">01 Kinetic Type</button>
+        <button type="button" class="mode-btn" data-mode="2" aria-pressed="false">02 Acoustic Ink</button>
+        <button type="button" class="mode-btn" data-mode="3" aria-pressed="false">03 Paper Relief</button>
+      </nav>
     </header>
 
-    <!-- Three numbered & dated volume triggers -->
-    <section class="volume-list" aria-label="Select a volume soundscape">
-      <button type="button" class="volume-card" data-vol="1" aria-pressed="false">
-        <div class="volume-left">
-          <span class="volume-num">01</span>
-          <div class="volume-info">
-            <span class="volume-name">Volume 1</span>
-            <span class="volume-dates">c. 15,000 BCE – 1894</span>
-          </div>
-        </div>
-        <span class="state-icon" aria-hidden="true">
-          <svg class="icon-play" width="11" height="12" viewBox="0 0 11 12" fill="currentColor">
-            <path d="M1 1.2L10 6L1 10.8V1.2Z" />
-          </svg>
-          <svg class="icon-stop" width="10" height="10" viewBox="0 0 10 10" fill="currentColor">
-            <rect x="1" y="1" width="8" height="8" rx="1" />
-          </svg>
-        </span>
-        <div class="card-meter-track" aria-hidden="true">
-          <div class="card-meter-fill" data-meter="1"></div>
-        </div>
-      </button>
+    <!-- 3-Column Interactive Stage -->
+    <section class="stage-wrap" id="stageWrap" aria-label="Select a volume">
+      <canvas class="webgl-canvas" id="glCanvas" aria-hidden="true"></canvas>
 
-      <button type="button" class="volume-card" data-vol="2" aria-pressed="false">
-        <div class="volume-left">
-          <span class="volume-num">02</span>
-          <div class="volume-info">
-            <span class="volume-name">Volume 2</span>
-            <span class="volume-dates">1895 – 1946</span>
-          </div>
-        </div>
-        <span class="state-icon" aria-hidden="true">
-          <svg class="icon-play" width="11" height="12" viewBox="0 0 11 12" fill="currentColor">
-            <path d="M1 1.2L10 6L1 10.8V1.2Z" />
-          </svg>
-          <svg class="icon-stop" width="10" height="10" viewBox="0 0 10 10" fill="currentColor">
-            <rect x="1" y="1" width="8" height="8" rx="1" />
-          </svg>
-        </span>
-        <div class="card-meter-track" aria-hidden="true">
-          <div class="card-meter-fill" data-meter="2"></div>
-        </div>
-      </button>
-
-      <button type="button" class="volume-card" data-vol="3" aria-pressed="false">
-        <div class="volume-left">
-          <span class="volume-num">03</span>
-          <div class="volume-info">
-            <span class="volume-name">Volume 3</span>
-            <span class="volume-dates">1949 – 1984</span>
-          </div>
-        </div>
-        <span class="state-icon" aria-hidden="true">
-          <svg class="icon-play" width="11" height="12" viewBox="0 0 11 12" fill="currentColor">
-            <path d="M1 1.2L10 6L1 10.8V1.2Z" />
-          </svg>
-          <svg class="icon-stop" width="10" height="10" viewBox="0 0 10 10" fill="currentColor">
-            <rect x="1" y="1" width="8" height="8" rx="1" />
-          </svg>
-        </span>
-        <div class="card-meter-track" aria-hidden="true">
-          <div class="card-meter-fill" data-meter="3"></div>
-        </div>
-      </button>
+      <div class="columns-grid" id="columnsGrid">
+        <button type="button" class="vol-col" data-vol="1" aria-label="Volume 1: GRAPHIC" aria-pressed="false">
+          <span class="kinetic-word" data-word="GRAPHIC"></span>
+        </button>
+        <button type="button" class="vol-col" data-vol="2" aria-label="Volume 2: DESIGN" aria-pressed="false">
+          <span class="kinetic-word" data-word="DESIGN"></span>
+        </button>
+        <button type="button" class="vol-col" data-vol="3" aria-label="Volume 3: HISTORY" aria-pressed="false">
+          <span class="kinetic-word" data-word="HISTORY"></span>
+        </button>
+      </div>
     </section>
 
-    <!-- Bottom live status & drifting historical era readout -->
-    <footer class="status-footer" aria-live="polite">
-      <div class="status-kicker" id="statusKicker">AUDIO COMPANION</div>
-      <div class="status-era is-idle" id="statusEra">Select a volume to begin</div>
-      <div class="error-note" id="errorNote" role="alert"></div>
+    <!-- Bottom Borderless Clickable Era Strip -->
+    <footer class="era-footer" id="eraFooter" aria-live="polite">
+      <span class="era-idle-msg">Select a volume</span>
     </footer>
   </main>
 
@@ -403,108 +386,96 @@
       "use strict";
 
       /* =======================================================================
-         1. HISTORICAL ERA DEFINITIONS (AUTONOMOUS ~3.5-MIN DRIFT PER VOLUME)
+         1. DATA & ERA DEFINITIONS (12 DISTINCT ERAS ACROSS 3 VOLUMES)
          ======================================================================= */
-      const DRIFT_DURATION_SEC = 210; // ~3.5 minutes across each volume's eras
-      const CROSSFADE_SEC = 1.2;      // Smooth 1.2s fade-in / fade-out / crossfade
-
-      const VOLUME_ERAS = {
-        1: [
-          { start: 0.00, end: 0.25, label: "Antiquity · c. 15,000 BCE – 1275 BCE" },
-          { start: 0.25, end: 0.55, label: "Medieval Illumination · c. 390 – 1340 CE" },
-          { start: 0.55, end: 0.80, label: "Renaissance & Early Print · c. 1412 – 1800" },
-          { start: 0.80, end: 1.00, label: "Fin-de-Siècle Print · 1836 – 1894" }
-        ],
-        2: [
-          { start: 0.00, end: 0.30, label: "Art Nouveau & Secession · 1895 – 1914" },
-          { start: 0.30, end: 0.68, label: "Avant-Garde & Industrial Grid · 1919 – 1933" },
-          { start: 0.68, end: 1.00, label: "Mid-Century & Wartime Modernism · 1934 – 1946" }
-        ],
-        3: [
-          { start: 0.00, end: 0.33, label: "International Typographic Style · 1949 – 1963" },
-          { start: 0.33, end: 0.68, label: "Pop & Counterculture · 1964 – 1976" },
-          { start: 0.68, end: 1.00, label: "Postmodernism & Dawn of Computing · 1977 – 1984" }
-        ]
+      const VOLUMES = {
+        1: {
+          word: "GRAPHIC",
+          eras: [
+            { id: "antiquity", label: "Antiquity", physics: { viscosity: 0.90, sharpness: 0.30, tempoFeel: 0.55 } },
+            { id: "medieval", label: "Medieval", physics: { viscosity: 0.78, sharpness: 0.45, tempoFeel: 0.72 } },
+            { id: "early-print", label: "Early Print", physics: { viscosity: 0.55, sharpness: 0.72, tempoFeel: 0.95 } },
+            { id: "fin-de-siecle", label: "Fin-de-Siècle", physics: { viscosity: 0.72, sharpness: 0.48, tempoFeel: 0.85 } }
+          ]
+        },
+        2: {
+          word: "DESIGN",
+          eras: [
+            { id: "art-nouveau", label: "Art Nouveau", physics: { viscosity: 0.84, sharpness: 0.35, tempoFeel: 0.75 } },
+            { id: "dada", label: "Dada", physics: { viscosity: 0.30, sharpness: 0.95, tempoFeel: 1.25 } },
+            { id: "bauhaus", label: "Bauhaus & Industrial", physics: { viscosity: 0.38, sharpness: 0.88, tempoFeel: 1.18 } },
+            { id: "art-deco", label: "Art Deco & War", physics: { viscosity: 0.58, sharpness: 0.65, tempoFeel: 1.02 } }
+          ]
+        },
+        3: {
+          word: "HISTORY",
+          eras: [
+            { id: "international", label: "International Style", physics: { viscosity: 0.44, sharpness: 0.82, tempoFeel: 1.12 } },
+            { id: "psychedelia", label: "Psychedelia & Pop", physics: { viscosity: 0.74, sharpness: 0.52, tempoFeel: 1.06 } },
+            { id: "postmodern", label: "Postmodern & DIY", physics: { viscosity: 0.28, sharpness: 0.94, tempoFeel: 1.28 } },
+            { id: "early-digital", label: "Early Digital", physics: { viscosity: 0.50, sharpness: 0.78, tempoFeel: 1.10 } }
+          ]
+        }
       };
 
       /* =======================================================================
-         2. APPLICATION STATE & DOM REFERENCES
+         2. APPLICATION STATE & TELEMETRY
          ======================================================================= */
-      let activeVol = null;          // null | 1 | 2 | 3
-      let audioInitialized = false;
-      let driftStartMs = 0;
-      let currentEraText = "";
-      let rafId = null;
+      let visualMode = 1;           // 1: Kinetic Type | 2: Acoustic Ink | 3: Paper Relief
+      let activeVol = null;         // null | 1 | 2 | 3
+      let activeEraIdx = 0;         // 0..3
+      let hasInteracted = false;    // Controls subtle pre-interaction breathing invitation
+      let audioReady = false;
+      let autoJumpTimer = null;
       let wakeLock = null;
-      let smoothedMeter = 0;
 
-      // Per-volume scheduler tokens & timers for leak-free cancellation
-      const volTimers = { 1: [], 2: [], 3: [] };
-      const volTokens = { 1: 0, 2: 0, 3: 0 };
-
-      // Audio graph references
-      let masterMeter = null;
-      let volBuses = {};
-      let engines = {};
-
-      const cards = Array.from(document.querySelectorAll(".volume-card"));
-      const meterFills = {
-        1: document.querySelector('[data-meter="1"]'),
-        2: document.querySelector('[data-meter="2"]'),
-        3: document.querySelector('[data-meter="3"]')
+      // Smoothed real-time audio telemetry shared by all 3 visual modes
+      const telemetry = {
+        bass: 0,
+        mid: 0,
+        treble: 0,
+        rms: 0,
+        transient: 0,
+        prevRms: 0,
+        colEnergy: [0, 0, 0],       // 0..1 smooth activation per column
+        viscosity: 0.65,
+        sharpness: 0.50,
+        tempoFeel: 0.85,
+        touchPos: [0.5, 0.5],
+        touchCol: -1,
+        rippleTime: 10.0            // Seconds since last touch ripple
       };
-      const statusKicker = document.getElementById("statusKicker");
-      const statusEra = document.getElementById("statusEra");
-      const errorNote = document.getElementById("errorNote");
+
+      // DOM References
+      const stageWrap = document.getElementById("stageWrap");
+      const glCanvas = document.getElementById("glCanvas");
+      const modeBtns = Array.from(document.querySelectorAll(".mode-btn"));
+      const volCols = Array.from(document.querySelectorAll(".vol-col"));
+      const eraFooter = document.getElementById("eraFooter");
+
+      // Populate Mode 1 individual letter spans
+      const kineticChars = { 1: [], 2: [], 3: [] };
+      volCols.forEach((col) => {
+        const v = Number(col.dataset.vol);
+        const wordEl = col.querySelector(".kinetic-word");
+        const word = wordEl.dataset.word;
+        wordEl.innerHTML = "";
+        for (let i = 0; i < word.length; i++) {
+          const span = document.createElement("span");
+          span.className = "k-char";
+          span.textContent = word[i];
+          wordEl.appendChild(span);
+          kineticChars[v].push(span);
+        }
+      });
 
       /* =======================================================================
-         3. UTILITY & PROBABILISTIC HELPERS
+         3. HELPERS & WAKE LOCK
          ======================================================================= */
-      function rand(min, max) {
-        return min + Math.random() * (max - min);
-      }
+      const rand = (min, max) => min + Math.random() * (max - min);
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-      function pick(arr) {
-        return arr[Math.floor(Math.random() * arr.length)];
-      }
-
-      function pickWeighted(items) {
-        const total = items.reduce((sum, item) => sum + item.w, 0);
-        let r = Math.random() * total;
-        for (const item of items) {
-          r -= item.w;
-          if (r <= 0) return item.v;
-        }
-        return items[items.length - 1].v;
-      }
-
-      function getDriftProgress() {
-        if (!activeVol) return 0;
-        const elapsedSec = (performance.now() - driftStartMs) / 1000;
-        return (elapsedSec % DRIFT_DURATION_SEC) / DRIFT_DURATION_SEC;
-      }
-
-      function getEraLabel(vol, progress) {
-        const eras = VOLUME_ERAS[vol];
-        for (let i = eras.length - 1; i >= 0; i--) {
-          if (progress >= eras[i].start) return eras[i].label;
-        }
-        return eras[0].label;
-      }
-
-      function showError(msg) {
-        errorNote.textContent = msg;
-        errorNote.classList.add("is-visible");
-      }
-
-      function clearError() {
-        errorNote.textContent = "";
-        errorNote.classList.remove("is-visible");
-      }
-
-      /* =======================================================================
-         4. SCREEN WAKE LOCK (KEEPS PHONE AWAKE BESIDE THE BOOK)
-         ======================================================================= */
       async function acquireWakeLock() {
         try {
           if ("wakeLock" in navigator && !wakeLock) {
@@ -532,797 +503,1234 @@
       });
 
       /* =======================================================================
-         5. TONE.JS MASTERING CHAIN & PER-VOLUME SYNTHESIS INSTRUMENTS
-         100% Pure Synthesis — Zero External Audio Files, Zero Static Drones
+         4. LIVELY, EXPRESSIVE TONE.JS GENERATIVE ENGINE (12 ERAS)
          ======================================================================= */
-      function initAudioGraph() {
-        if (audioInitialized) return;
+      let fftAnalyser = null;
+      let levelMeter = null;
+      let masterGain = null;
+      let eraBus = null;
+      let inst = {};
+      let schedulerToken = 0;
+      let activeTimers = [];
 
-        // Phone-speaker-optimized mastering chain:
-        // EQ3 (controlled bass, warm mids, smooth highs) -> Compressor -> Limiter -> Destination
-        const masterLimiter = new Tone.Limiter(-1.5).toDestination();
-        masterMeter = new Tone.Meter({ smoothing: 0.82 });
-        masterLimiter.connect(masterMeter);
+      function initAudio() {
+        if (audioReady) return;
 
-        const masterComp = new Tone.Compressor({
-          threshold: -18,
-          ratio: 3,
-          attack: 0.03,
-          release: 0.25
-        }).connect(masterLimiter);
+        // Mobile-optimized mastering chain
+        const limiter = new Tone.Limiter(-2).toDestination();
+        fftAnalyser = new Tone.Analyser("fft", 64);
+        levelMeter = new Tone.Meter({ smoothing: 0.72 });
+        limiter.connect(fftAnalyser);
+        limiter.connect(levelMeter);
 
-        const masterEQ = new Tone.EQ3({
-          low: -2.5,
-          mid: 1.2,
-          high: -1.2,
-          lowFrequency: 180,
-          highFrequency: 4200
-        }).connect(masterComp);
+        const comp = new Tone.Compressor({
+          threshold: -16,
+          ratio: 3.2,
+          attack: 0.015,
+          release: 0.18
+        }).connect(limiter);
 
-        // Shared lush spatial reverb + warm filtered ping-pong delay
-        const sharedReverb = new Tone.Reverb({
-          decay: 4.8,
-          preDelay: 0.03,
-          wet: 0.42
-        }).connect(masterEQ);
+        const eq = new Tone.EQ3({
+          low: -3.0,
+          mid: 1.5,
+          high: -1.0,
+          lowFrequency: 110,
+          highFrequency: 4800
+        }).connect(comp);
 
-        const delayFilter = new Tone.Filter({
-          type: "lowpass",
-          frequency: 2400,
-          rolloff: -12
-        }).connect(sharedReverb);
-
-        const sharedDelay = new Tone.PingPongDelay({
-          delayTime: "4n.",
-          feedback: 0.28,
+        // Controlled Reverb (crisp attacks) + subtle Stereo PingPongDelay
+        const reverb = new Tone.Reverb({
+          decay: 2.6,
+          preDelay: 0.02,
           wet: 0.24
+        }).connect(eq);
+
+        const delayFilter = new Tone.Filter({ type: "lowpass", frequency: 2800 }).connect(reverb);
+        const delay = new Tone.PingPongDelay({
+          delayTime: "8n.",
+          feedback: 0.24,
+          wet: 0.18
         }).connect(delayFilter);
 
-        // Dedicated Gain buses for click-free 1.2s crossfades
-        [1, 2, 3].forEach((v) => {
-          volBuses[v] = new Tone.Gain(0);
-          volBuses[v].connect(sharedReverb);
-          volBuses[v].connect(sharedDelay);
-        });
+        masterGain = new Tone.Gain(0).connect(reverb);
+        masterGain.connect(delay);
 
-        /* ---------------------------------------------------------------------
-           VOLUME 1 INSTRUMENTS: Matter, Resonance & Handcraft
-           --------------------------------------------------------------------- */
-        const v1Bus = volBuses[1];
+        eraBus = new Tone.Gain(1).connect(masterGain);
 
-        const v1DrumFilter = new Tone.Filter({ type: "lowpass", frequency: 280 }).connect(v1Bus);
-        const v1Drum = new Tone.MembraneSynth({
-          pitchDecay: 0.08,
-          octaves: 3.4,
+        // --- Shared Expressive Instrument Palette ---
+        // 1. Frame Drum / Kick (Earthy & Punchy)
+        const drumFilter = new Tone.Filter({ type: "lowpass", frequency: 380 }).connect(eraBus);
+        const drum = new Tone.MembraneSynth({
+          pitchDecay: 0.055,
+          octaves: 3.8,
           oscillator: { type: "sine" },
-          envelope: { attack: 0.006, decay: 0.65, sustain: 0, release: 0.5 }
-        }).connect(v1DrumFilter);
-        v1Drum.volume.value = -7;
+          envelope: { attack: 0.003, decay: 0.42, sustain: 0, release: 0.25 }
+        }).connect(drumFilter);
+        drum.volume.value = -5;
 
-        const v1TapFilter = new Tone.Filter({ type: "bandpass", frequency: 1450, Q: 3.5 }).connect(v1Bus);
-        const v1Tap = new Tone.NoiseSynth({
-          noise: { type: "pink" },
-          envelope: { attack: 0.002, decay: 0.032, sustain: 0, release: 0.015 }
-        }).connect(v1TapFilter);
-        v1Tap.volume.value = -16;
+        // 2. Crisp Percussion / Woodblock / Rim / Snare
+        const percPan = new Tone.Panner(0).connect(eraBus);
+        const percFilter = new Tone.Filter({ type: "bandpass", frequency: 1900, Q: 2.5 }).connect(percPan);
+        const perc = new Tone.NoiseSynth({
+          noise: { type: "white" },
+          envelope: { attack: 0.001, decay: 0.045, sustain: 0, release: 0.02 }
+        }).connect(percFilter);
+        perc.volume.value = -11;
 
-        const v1SwellFilter = new Tone.Filter({ type: "lowpass", frequency: 1100 }).connect(v1Bus);
-        const v1Swell = new Tone.PolySynth(Tone.Synth, {
+        // 3. Hi-hat / Clockwork / Metal Tick
+        const tickPan = new Tone.Panner(0).connect(eraBus);
+        const tickFilter = new Tone.Filter({ type: "highpass", frequency: 5200 }).connect(tickPan);
+        const tick = new Tone.NoiseSynth({
+          noise: { type: "white" },
+          envelope: { attack: 0.001, decay: 0.018, sustain: 0, release: 0.006 }
+        }).connect(tickFilter);
+        tick.volume.value = -16;
+
+        // 4. Punchy Round Synth / Upright / Post-Punk Bass
+        const bass = new Tone.MonoSynth({
+          oscillator: { type: "triangle" },
+          filter: { Q: 1.5, type: "lowpass", rolloff: -12 },
+          envelope: { attack: 0.006, decay: 0.35, sustain: 0.12, release: 0.25 },
+          filterEnvelope: { attack: 0.005, decay: 0.22, sustain: 0.1, release: 0.2, baseFrequency: 130, octaves: 2.6 }
+        }).connect(eraBus);
+        bass.volume.value = -6;
+
+        // 5. Plucked Lute / Harpsichord / Marimba / Geometric Lead
+        const pluckPan = new Tone.Panner(0).connect(eraBus);
+        const pluckFilter = new Tone.Filter({ type: "lowpass", frequency: 3400 }).connect(pluckPan);
+        const pluck = new Tone.PolySynth(Tone.Synth, {
           maxPolyphony: 8,
           oscillator: { type: "triangle" },
-          envelope: { attack: 1.6, decay: 2.2, sustain: 0.18, release: 3.6 }
-        }).connect(v1SwellFilter);
-        v1Swell.volume.value = -13;
+          envelope: { attack: 0.004, decay: 0.48, sustain: 0.02, release: 0.38 }
+        }).connect(pluckFilter);
+        pluck.volume.value = -7;
 
-        const v1BellPan = new Tone.Panner(0).connect(v1Bus);
-        const v1Bell = new Tone.PolySynth(Tone.FMSynth, {
+        // 6. Warm Rhodes / Vibraphone / Salon Piano / FM Bells
+        const keysPan = new Tone.Panner(0).connect(eraBus);
+        const keys = new Tone.PolySynth(Tone.FMSynth, {
           maxPolyphony: 8,
           harmonicity: 2.0,
           modulationIndex: 1.6,
           oscillator: { type: "sine" },
-          modulation: { type: "sine" },
-          envelope: { attack: 0.06, decay: 2.8, sustain: 0.05, release: 2.8 },
-          modulationEnvelope: { attack: 0.03, decay: 1.0, sustain: 0, release: 0.8 }
-        }).connect(v1BellPan);
-        v1Bell.volume.value = -11;
-
-        const v1PluckPan = new Tone.Panner(0).connect(v1Bus);
-        const v1PluckFilter = new Tone.Filter({ type: "lowpass", frequency: 2600 }).connect(v1PluckPan);
-        const v1Pluck = new Tone.PolySynth(Tone.Synth, {
-          maxPolyphony: 8,
-          oscillator: { type: "triangle" },
-          envelope: { attack: 0.005, decay: 0.85, sustain: 0, release: 0.7 }
-        }).connect(v1PluckFilter);
-        v1Pluck.volume.value = -9;
-
-        engines[1] = {
-          drum: v1Drum,
-          drumFilter: v1DrumFilter,
-          tap: v1Tap,
-          tapFilter: v1TapFilter,
-          swell: v1Swell,
-          swellFilter: v1SwellFilter,
-          bell: v1Bell,
-          bellPan: v1BellPan,
-          pluck: v1Pluck,
-          pluckPan: v1PluckPan,
-          pluckFilter: v1PluckFilter
-        };
-
-        /* ---------------------------------------------------------------------
-           VOLUME 2 INSTRUMENTS: Rhythm, Geometry & Modernity
-           --------------------------------------------------------------------- */
-        const v2Bus = volBuses[2];
-
-        const v2KeysPan = new Tone.Panner(0).connect(v2Bus);
-        const v2KeysFilter = new Tone.Filter({ type: "lowpass", frequency: 1900 }).connect(v2KeysPan);
-        const v2Keys = new Tone.PolySynth(Tone.FMSynth, {
-          maxPolyphony: 8,
-          harmonicity: 2.0,
-          modulationIndex: 1.3,
-          oscillator: { type: "sine" },
           modulation: { type: "triangle" },
-          envelope: { attack: 0.12, decay: 2.4, sustain: 0.14, release: 2.8 },
-          modulationEnvelope: { attack: 0.04, decay: 0.8, sustain: 0, release: 0.6 }
-        }).connect(v2KeysFilter);
-        v2Keys.volume.value = -11;
+          envelope: { attack: 0.012, decay: 1.5, sustain: 0.12, release: 1.4 },
+          modulationEnvelope: { attack: 0.008, decay: 0.45, sustain: 0, release: 0.35 }
+        }).connect(keysPan);
+        keys.volume.value = -8;
 
-        const v2ClickPan = new Tone.Panner(0).connect(v2Bus);
-        const v2ClickFilter = new Tone.Filter({ type: "bandpass", frequency: 3400, Q: 4.5 }).connect(v2ClickPan);
-        const v2Click = new Tone.NoiseSynth({
-          noise: { type: "white" },
-          envelope: { attack: 0.001, decay: 0.014, sustain: 0, release: 0.004 }
-        }).connect(v2ClickFilter);
-        v2Click.volume.value = -17;
-
-        const v2MalletPan = new Tone.Panner(0).connect(v2Bus);
-        const v2Mallet = new Tone.PolySynth(Tone.FMSynth, {
-          maxPolyphony: 6,
-          harmonicity: 3.0,
-          modulationIndex: 2.4,
-          oscillator: { type: "sine" },
-          modulation: { type: "sine" },
-          envelope: { attack: 0.004, decay: 0.48, sustain: 0, release: 0.4 },
-          modulationEnvelope: { attack: 0.002, decay: 0.12, sustain: 0, release: 0.1 }
-        }).connect(v2MalletPan);
-        v2Mallet.volume.value = -11;
-
-        const v2Bass = new Tone.MonoSynth({
-          oscillator: { type: "triangle" },
-          filter: { Q: 1.2, type: "lowpass", rolloff: -12 },
-          envelope: { attack: 0.015, decay: 0.85, sustain: 0.1, release: 0.9 },
-          filterEnvelope: { attack: 0.01, decay: 0.35, sustain: 0.1, release: 0.5, baseFrequency: 140, octaves: 2.2 }
-        }).connect(v2Bus);
-        v2Bass.volume.value = -8;
-
-        engines[2] = {
-          keys: v2Keys,
-          keysPan: v2KeysPan,
-          keysFilter: v2KeysFilter,
-          click: v2Click,
-          clickPan: v2ClickPan,
-          clickFilter: v2ClickFilter,
-          mallet: v2Mallet,
-          malletPan: v2MalletPan,
-          bass: v2Bass
-        };
-
-        /* ---------------------------------------------------------------------
-           VOLUME 3 INSTRUMENTS: System, Electronics & Early Digital (ZERO HUM)
-           --------------------------------------------------------------------- */
-        const v3Bus = volBuses[3];
-
-        const v3VibePan = new Tone.Panner(0).connect(v3Bus);
-        const v3Vibe = new Tone.PolySynth(Tone.FMSynth, {
-          maxPolyphony: 8,
-          harmonicity: 2.0,
-          modulationIndex: 1.2,
-          oscillator: { type: "sine" },
-          modulation: { type: "sine" },
-          envelope: { attack: 0.03, decay: 2.6, sustain: 0.08, release: 2.6 },
-          modulationEnvelope: { attack: 0.02, decay: 0.7, sustain: 0, release: 0.5 }
-        }).connect(v3VibePan);
-        v3Vibe.volume.value = -10;
-
-        const v3TickPan = new Tone.Panner(0).connect(v3Bus);
-        const v3TickFilter = new Tone.Filter({ type: "bandpass", frequency: 4600, Q: 6.0 }).connect(v3TickPan);
-        const v3Tick = new Tone.NoiseSynth({
-          noise: { type: "white" },
-          envelope: { attack: 0.001, decay: 0.008, sustain: 0, release: 0.002 }
-        }).connect(v3TickFilter);
-        v3Tick.volume.value = -20;
-
-        const v3AnalogFilter = new Tone.Filter({ type: "lowpass", frequency: 1400, Q: 1.8 }).connect(v3Bus);
-        const v3AnalogPad = new Tone.PolySynth(Tone.Synth, {
+        // 7. Analog Wah / Cinema Poly-Synth Pad
+        const padFilter = new Tone.Filter({ type: "lowpass", frequency: 1350, Q: 2.2 }).connect(eraBus);
+        const pad = new Tone.PolySynth(Tone.Synth, {
           maxPolyphony: 8,
           oscillator: { type: "sawtooth" },
-          envelope: { attack: 1.4, decay: 2.0, sustain: 0.2, release: 3.2 }
-        }).connect(v3AnalogFilter);
-        v3AnalogPad.volume.value = -16;
+          envelope: { attack: 0.55, decay: 1.4, sustain: 0.25, release: 1.8 }
+        }).connect(padFilter);
+        pad.volume.value = -14;
 
-        const v3PluckPan = new Tone.Panner(0).connect(v3Bus);
-        const v3PluckFilter = new Tone.Filter({ type: "lowpass", frequency: 2200 }).connect(v3PluckPan);
-        const v3AnalogPluck = new Tone.PolySynth(Tone.Synth, {
+        // 8. Crisp 8-bit / Pulse / Post-Punk Angular Synth
+        const pulsePan = new Tone.Panner(0).connect(eraBus);
+        const pulseFilter = new Tone.Filter({ type: "lowpass", frequency: 2400 }).connect(pulsePan);
+        const pulseSynth = new Tone.PolySynth(Tone.Synth, {
           maxPolyphony: 6,
-          oscillator: { type: "triangle" },
-          envelope: { attack: 0.008, decay: 0.65, sustain: 0.02, release: 0.75 }
-        }).connect(v3PluckFilter);
-        v3AnalogPluck.volume.value = -10;
+          oscillator: { type: "pulse", width: 0.28 },
+          envelope: { attack: 0.004, decay: 0.22, sustain: 0.02, release: 0.18 }
+        }).connect(pulseFilter);
+        pulseSynth.volume.value = -12;
 
-        const v3GlassPan = new Tone.Panner(0).connect(v3Bus);
-        const v3Glass = new Tone.PolySynth(Tone.FMSynth, {
-          maxPolyphony: 8,
-          harmonicity: 3.5,
-          modulationIndex: 3.8,
-          oscillator: { type: "sine" },
-          modulation: { type: "sine" },
-          envelope: { attack: 0.01, decay: 2.8, sustain: 0, release: 2.4 },
-          modulationEnvelope: { attack: 0.005, decay: 0.6, sustain: 0, release: 0.4 }
-        }).connect(v3GlassPan);
-        v3Glass.volume.value = -12;
-
-        const v3BitPan = new Tone.Panner(0).connect(v3Bus);
-        const v3BitFilter = new Tone.Filter({ type: "lowpass", frequency: 1350 }).connect(v3BitPan);
-        const v3Bit = new Tone.PolySynth(Tone.Synth, {
-          maxPolyphony: 6,
-          oscillator: { type: "pulse", width: 0.25 },
-          envelope: { attack: 0.005, decay: 0.24, sustain: 0, release: 0.22 }
-        }).connect(v3BitFilter);
-        v3Bit.volume.value = -16;
-
-        engines[3] = {
-          vibe: v3Vibe,
-          vibePan: v3VibePan,
-          tick: v3Tick,
-          tickPan: v3TickPan,
-          analogPad: v3AnalogPad,
-          analogFilter: v3AnalogFilter,
-          analogPluck: v3AnalogPluck,
-          pluckPan: v3PluckPan,
-          glass: v3Glass,
-          glassPan: v3GlassPan,
-          bit: v3Bit,
-          bitPan: v3BitPan
+        inst = {
+          drum, drumFilter, perc, percPan, percFilter, tick, tickPan,
+          bass, pluck, pluckPan, pluckFilter, keys, keysPan,
+          pad, padFilter, pulseSynth, pulsePan, pulseFilter
         };
 
-        audioInitialized = true;
+        audioReady = true;
       }
 
-      /* =======================================================================
-         6. GENERATIVE SCHEDULING PER VOLUME (3 OVERLAPPING LAYERS EACH)
-         Layer A: Harmonic Swells  |  Layer B: Tactile Pulse  |  Layer C: Motifs
-         ======================================================================= */
-      function scheduleTask(vol, token, delayMs, fn) {
+      function clearTimers() {
+        schedulerToken++;
+        activeTimers.forEach((id) => clearTimeout(id));
+        activeTimers = [];
+      }
+
+      function later(token, ms, fn) {
         const id = window.setTimeout(() => {
-          if (volTokens[vol] !== token || activeVol !== vol) return;
+          if (token !== schedulerToken || activeVol === null) return;
           fn();
-        }, Math.max(80, delayMs));
-        volTimers[vol].push(id);
+        }, Math.max(45, ms));
+        activeTimers.push(id);
       }
 
-      function clearVolumeTimers(vol) {
-        volTokens[vol]++;
-        volTimers[vol].forEach((id) => clearTimeout(id));
-        volTimers[vol] = [];
-      }
+      /* -----------------------------------------------------------------------
+         12 DISTINCT, ALIVE GENERATIVE ERA ENGINES
+         ----------------------------------------------------------------------- */
+      function runEraEngine(eraId, token) {
+        let step = 0;
 
-      /* --- VOLUME 1 GENERATIVE ENGINE ------------------------------------- */
-      function startVolume1Loops(token) {
-        const e = engines[1];
+        switch (eraId) {
+          /* ================= VOLUME 1: GRAPHIC ================= */
+          case "antiquity": {
+            // Earthy organic frame-drum + dry chisel ticks + pentatonic woody plucks + hollow flute sighs
+            const drumLoop = () => {
+              const t = Tone.now() + 0.04;
+              const pat = [1, 0, 0, 1, 0, 1, 0];
+              if (pat[step % pat.length]) {
+                inst.drumFilter.frequency.rampTo(290, 0.1);
+                inst.drum.triggerAttackRelease(step % 7 === 0 ? "D2" : "A1", "8n", t, rand(0.55, 0.85));
+              }
+              if (Math.random() < 0.42) {
+                inst.percFilter.frequency.rampTo(rand(1500, 2600), 0.05);
+                inst.percPan.pan.rampTo(rand(-0.5, 0.5), 0.05);
+                inst.perc.triggerAttackRelease("32n", t + 0.14, rand(0.25, 0.5));
+              }
+              step++;
+              later(token, rand(290, 345), drumLoop);
+            };
+            const pluckLoop = () => {
+              const t = Tone.now() + 0.04;
+              const scale = ["D3", "F3", "G3", "A3", "C4", "D4", "F4"];
+              inst.pluckFilter.frequency.rampTo(1900, 0.2);
+              inst.pluckPan.pan.rampTo(rand(-0.55, 0.55), 0.1);
+              const n = Math.random() < 0.5 ? 2 : 3;
+              for (let i = 0; i < n; i++) {
+                inst.pluck.triggerAttackRelease(pick(scale), "8n", t + i * rand(0.18, 0.28), rand(0.45, 0.72));
+              }
+              later(token, rand(1100, 2200), pluckLoop);
+            };
+            const gesture = () => {
+              // Hollow flute-like open-fifth harmonic sigh
+              const t = Tone.now() + 0.05;
+              inst.keys.set({ harmonicity: 1.5, modulationIndex: 0.8 });
+              inst.keysPan.pan.rampTo(rand(-0.4, 0.4), 0.4);
+              inst.keys.triggerAttackRelease(pick([["D4", "A4"], ["G4", "D5"], ["A3", "E4"]]), "2n", t, 0.45);
+              later(token, rand(5500, 9500), gesture);
+            };
+            drumLoop();
+            later(token, 400, pluckLoop);
+            later(token, 2200, gesture);
+            break;
+          }
 
-        // Layer A: Breathing Harmonic Swells
-        const runSwell = () => {
-          const p = getDriftProgress();
-          const now = Tone.now() + 0.05;
+          case "medieval": {
+            // Crisp Dorian plucked lute/harp arpeggios + monastic bell overtones + choral fifths
+            const harpLoop = () => {
+              const t = Tone.now() + 0.04;
+              const dorian = ["D4", "E4", "F4", "G4", "A4", "B4", "C5", "D5"];
+              inst.pluckFilter.frequency.rampTo(2900, 0.2);
+              inst.pluckPan.pan.rampTo(rand(-0.45, 0.45), 0.1);
+              const notes = [pick(dorian), pick(dorian), pick(dorian)];
+              notes.forEach((n, i) => {
+                inst.pluck.triggerAttackRelease(n, "8n", t + i * 0.22, rand(0.42, 0.68));
+              });
+              later(token, rand(880, 1450), harpLoop);
+            };
+            const swellLoop = () => {
+              const t = Tone.now() + 0.05;
+              inst.padFilter.frequency.rampTo(950, 0.6);
+              inst.pad.triggerAttackRelease(pick([["D3", "A3"], ["G3", "D4"], ["C3", "G3"]]), "1m", t, 0.28);
+              later(token, rand(3400, 5000), swellLoop);
+            };
+            const bellGesture = () => {
+              const t = Tone.now() + 0.05;
+              inst.keys.set({ harmonicity: 3.0, modulationIndex: 2.6 });
+              inst.keysPan.pan.rampTo(rand(-0.5, 0.5), 0.2);
+              inst.keys.triggerAttackRelease(pick(["D5", "A4", "F5", "G4"]), "2n", t, 0.5);
+              later(token, rand(4200, 8000), bellGesture);
+            };
+            harpLoop();
+            later(token, 250, swellLoop);
+            later(token, 1600, bellGesture);
+            break;
+          }
 
-          if (p < 0.25) {
-            // Antiquity: D minor pentatonic breathy reed swells
-            e.swellFilter.frequency.rampTo(rand(700, 1150), 1.5);
+          case "early-print": {
+            // Lively woodblock / letterpress cadence (~96 BPM, 312ms 8th) + harpsichord counterpoint
+            const beatMs = 312;
+            const pressLoop = () => {
+              const t = Tone.now() + 0.03;
+              const s = step % 8;
+              if (s === 0 || s === 3 || s === 5) {
+                inst.percFilter.frequency.rampTo(s === 0 ? 1150 : 1750, 0.02);
+                inst.percPan.pan.rampTo(s === 3 ? -0.35 : 0.35, 0.02);
+                inst.perc.triggerAttackRelease("32n", t, s === 0 ? 0.65 : 0.42);
+              }
+              if (s === 0 || s === 4) {
+                inst.drumFilter.frequency.rampTo(340, 0.05);
+                inst.drum.triggerAttackRelease(s === 0 ? "G2" : "D2", "16n", t, 0.42);
+              }
+              step++;
+              later(token, beatMs, pressLoop);
+            };
+            const harpsichordLoop = () => {
+              const t = Tone.now() + 0.04;
+              const scale = ["D4", "E4", "F#4", "G4", "A4", "B4", "C#5", "D5"];
+              inst.pulseFilter.frequency.rampTo(3000, 0.1);
+              inst.pulsePan.pan.rampTo(rand(-0.4, 0.4), 0.1);
+              const count = Math.random() < 0.5 ? 4 : 3;
+              for (let i = 0; i < count; i++) {
+                inst.pulseSynth.triggerAttackRelease(pick(scale), "16n", t + i * 0.156, rand(0.32, 0.52));
+              }
+              later(token, beatMs * 4, harpsichordLoop);
+            };
+            pressLoop();
+            later(token, 312, harpsichordLoop);
+            break;
+          }
+
+          case "fin-de-siecle": {
+            // Expressive Parisian 3/4 salon waltz feel (Satie / Debussy flavor)
+            const waltzMs = 460;
             const chords = [
-              ["D3", "A3", "F4"], ["G3", "D4", "A4"], ["C3", "G3", "D4"], ["D3", "F3", "C4"]
+              ["D3", "F#3", "A3", "C#4"],
+              ["G3", "B3", "D4", "F#4"],
+              ["B2", "D3", "F#3", "A3"],
+              ["E3", "G3", "B3", "D4"]
             ];
-            e.swell.triggerAttackRelease(pick(chords), "2m", now, rand(0.28, 0.44));
-            scheduleTask(1, token, rand(4200, 6200), runSwell);
-          } else if (p < 0.55) {
-            // Medieval Illumination: Open-fifth & Dorian scriptorium swells
-            e.bell.set({ harmonicity: 2.0, modulationIndex: 1.4 });
-            e.bellPan.pan.rampTo(rand(-0.35, 0.35), 0.8);
-            const modal = [
-              ["D3", "A3", "E4"], ["G3", "D4", "A4"], ["C3", "G3", "D4"], ["F3", "C4", "G4"]
-            ];
-            e.bell.triggerAttackRelease(pick(modal), "1m", now, rand(0.3, 0.46));
-            scheduleTask(1, token, rand(3600, 5400), runSwell);
-          } else if (p < 0.80) {
-            // Renaissance & Early Print: Warm chamber Dorian harmonic bed
-            e.swellFilter.frequency.rampTo(rand(950, 1450), 1.2);
-            const ren = [
-              ["D3", "F3", "A3", "C4"], ["G3", "B3", "D4"], ["A3", "C4", "E4"], ["F3", "A3", "C4"]
-            ];
-            e.swell.triggerAttackRelease(pick(ren), "1m", now, rand(0.24, 0.38));
-            scheduleTask(1, token, rand(3400, 5000), runSwell);
-          } else {
-            // Fin-de-Siècle Print: Warm 3/4 swaying parlor voicings
-            e.bell.set({ harmonicity: 2.0, modulationIndex: 1.1 });
-            e.bellPan.pan.rampTo(rand(-0.3, 0.3), 0.6);
-            const parlor = [
-              ["D3", "A3", "E4", "F#4"],
-              ["B2", "F#3", "A3", "D4"],
-              ["G3", "D4", "F#4", "B4"],
-              ["A2", "E3", "F#3", "C#4"]
-            ];
-            const ch = pick(parlor);
-            e.bell.triggerAttackRelease(ch[0], "2n", now, 0.42);
-            e.bell.triggerAttackRelease([ch[1], ch[2]], "4n", now + 0.48, 0.34);
-            e.bell.triggerAttackRelease(ch[3], "4n", now + 0.96, 0.32);
-            scheduleTask(1, token, 1440, runSwell);
+            let chIdx = 0;
+            const waltzLoop = () => {
+              const t = Tone.now() + 0.04;
+              const beat = step % 3;
+              const ch = chords[chIdx % chords.length];
+              inst.keys.set({ harmonicity: 2.0, modulationIndex: 1.1 });
+              if (beat === 0) {
+                inst.bass.triggerAttackRelease(ch[0], "4n", t, 0.62);
+              } else {
+                inst.keysPan.pan.rampTo(beat === 1 ? -0.25 : 0.25, 0.08);
+                inst.keys.triggerAttackRelease([ch[1], ch[2], ch[3]], "8n", t, beat === 1 ? 0.42 : 0.3);
+              }
+              if (beat === 2) chIdx++;
+              step++;
+              later(token, waltzMs, waltzLoop);
+            };
+            const flourish = () => {
+              const t = Tone.now() + 0.05;
+              const hi = ["F#5", "E5", "D5", "C#5", "A4", "B4"];
+              inst.pluckFilter.frequency.rampTo(3200, 0.1);
+              for (let i = 0; i < 3; i++) {
+                inst.pluck.triggerAttackRelease(pick(hi), "8n", t + i * 0.23, rand(0.32, 0.5));
+              }
+              later(token, rand(3600, 6200), flourish);
+            };
+            waltzLoop();
+            later(token, 1380, flourish);
+            break;
           }
-        };
 
-        // Layer B: Tactile Organic Percussion
-        const runPulse = () => {
-          const p = getDriftProgress();
-          const now = Tone.now() + 0.05;
-
-          if (p < 0.25) {
-            // Hollow earthen drum & dry stone/bone tap
-            e.drumFilter.frequency.rampTo(260, 0.5);
-            if (Math.random() < 0.72) {
-              e.drum.triggerAttackRelease(pick(["D2", "A1", "G1"]), "4n", now, rand(0.42, 0.72));
-            }
-            if (Math.random() < 0.42) {
-              e.tapFilter.frequency.rampTo(rand(1200, 2100), 0.1);
-              e.tap.triggerAttackRelease("32n", now + rand(0.25, 0.6), rand(0.22, 0.42));
-            }
-            scheduleTask(1, token, rand(1600, 2900), runPulse);
-          } else if (p < 0.55) {
-            // Sparse meditative pulse
-            if (Math.random() < 0.35) {
-              e.drum.triggerAttackRelease("D2", "4n", now, rand(0.24, 0.38));
-            }
-            scheduleTask(1, token, rand(2400, 4000), runPulse);
-          } else if (p < 0.80) {
-            // Dry woodblock printing & hand-press taps
-            e.drumFilter.frequency.rampTo(620, 0.3);
-            e.tapFilter.frequency.rampTo(rand(950, 1550), 0.1);
-            e.tap.triggerAttackRelease("32n", now, rand(0.25, 0.46));
-            if (Math.random() < 0.45) {
-              e.drum.triggerAttackRelease("G2", "16n", now + 0.22, rand(0.24, 0.38));
-            }
-            scheduleTask(1, token, rand(1100, 2100), runPulse);
-          } else {
-            // Gentle muted 3/4 heartbeat
-            if (Math.random() < 0.5) {
-              e.drum.triggerAttackRelease("D2", "8n", now, 0.26);
-            }
-            scheduleTask(1, token, 1440, runPulse);
+          /* ================= VOLUME 2: DESIGN ================= */
+          case "art-nouveau": {
+            // Lush flowing harp & electric-piano arpeggios, sinuous romantic chords
+            const arpLoop = () => {
+              const t = Tone.now() + 0.04;
+              const prog = [
+                ["C4", "E4", "G4", "B4", "D5", "G5"],
+                ["A3", "C4", "E4", "G4", "B4", "E5"],
+                ["F3", "A3", "C4", "E4", "G4", "C5"],
+                ["G3", "B3", "D4", "F#4", "A4", "D5"]
+              ];
+              const notes = pick(prog);
+              inst.keys.set({ harmonicity: 2.0, modulationIndex: 1.3 });
+              inst.keysPan.pan.rampTo(rand(-0.4, 0.4), 0.3);
+              notes.forEach((n, i) => {
+                inst.keys.triggerAttackRelease(n, "4n", t + i * 0.14, rand(0.32, 0.54));
+              });
+              later(token, rand(1800, 2600), arpLoop);
+            };
+            const swell = () => {
+              const t = Tone.now() + 0.05;
+              inst.padFilter.frequency.rampTo(1250, 0.8);
+              inst.pad.triggerAttackRelease(pick([["C3", "G3", "B3"], ["F3", "C4", "E4"], ["A2", "E3", "G3"]]), "1m", t, 0.3);
+              later(token, rand(3200, 4800), swell);
+            };
+            arpLoop();
+            later(token, 500, swell);
+            break;
           }
-        };
 
-        // Layer C: Probabilistic Foreground Motifs
-        const runMotif = () => {
-          const p = getDriftProgress();
-          const now = Tone.now() + 0.05;
-          e.pluckPan.pan.rampTo(rand(-0.55, 0.55), 0.25);
+          case "dada": {
+            // Witty cut-up collage rhythm! Asymmetric clicks, sudden staccato angular darts, rests
+            const collageLoop = () => {
+              const t = Tone.now() + 0.03;
+              const r = Math.random();
+              if (r < 0.22) {
+                // Brief playful rest
+                later(token, rand(420, 780), collageLoop);
+                return;
+              }
+              inst.percFilter.frequency.rampTo(rand(1200, 3800), 0.02);
+              inst.percPan.pan.rampTo(rand(-0.7, 0.7), 0.02);
+              inst.perc.triggerAttackRelease("32n", t, rand(0.45, 0.78));
 
-          if (p < 0.25) {
-            e.pluckFilter.frequency.rampTo(1700, 0.4);
-            const notes = ["D3", "F3", "G3", "A3", "C4", "D4"];
-            e.pluck.triggerAttackRelease(pick(notes), "4n", now, rand(0.32, 0.56));
-            scheduleTask(1, token, rand(1400, 2600), runMotif);
-          } else if (p < 0.55) {
-            // Medieval harp + subtle Eastern pentatonic color around midpoint (0.40+)
-            e.pluckFilter.frequency.rampTo(2400, 0.4);
-            const pool = p >= 0.40
-              ? ["D4", "E4", "G4", "A4", "B4", "D5"]
-              : ["D4", "F4", "G4", "A4", "C5", "D5"];
-            const count = Math.random() < 0.5 ? 2 : 3;
-            for (let i = 0; i < count; i++) {
-              e.pluck.triggerAttackRelease(pick(pool), "8n", now + i * rand(0.26, 0.42), rand(0.28, 0.5));
-            }
-            scheduleTask(1, token, rand(1800, 3200), runMotif);
-          } else if (p < 0.80) {
-            // Renaissance lute/harpsichord counterpoint
-            e.pluckFilter.frequency.rampTo(3600, 0.3);
-            const scale = ["D4", "E4", "F4", "G4", "A4", "B4", "C5", "D5"];
-            const steps = pickWeighted([{ v: 2, w: 3 }, { v: 3, w: 4 }, { v: 4, w: 2 }]);
-            for (let i = 0; i < steps; i++) {
-              e.pluck.triggerAttackRelease(pick(scale), "8n", now + i * 0.24, rand(0.32, 0.54));
-            }
-            scheduleTask(1, token, rand(1200, 2200), runMotif);
-          } else {
-            // Delicate fin-de-siècle upper bell grace notes
-            e.pluckFilter.frequency.rampTo(2800, 0.4);
-            const notes = ["F#4", "A4", "B4", "D5", "E5"];
-            e.pluck.triggerAttackRelease(pick(notes), "4n", now, rand(0.24, 0.42));
-            scheduleTask(1, token, rand(1400, 2600), runMotif);
+              if (Math.random() < 0.68) {
+                const angular = ["C4", "Eb4", "F#4", "A4", "Bb4", "Db5", "E5"];
+                inst.pluckFilter.frequency.rampTo(3800, 0.05);
+                inst.pluckPan.pan.rampTo(rand(-0.65, 0.65), 0.04);
+                const burst = Math.random() < 0.5 ? 2 : 3;
+                for (let i = 0; i < burst; i++) {
+                  inst.pluck.triggerAttackRelease(pick(angular), "32n", t + i * rand(0.09, 0.16), rand(0.5, 0.82));
+                }
+              }
+              later(token, pick([180, 240, 360, 520]), collageLoop);
+            };
+            const bassPoke = () => {
+              const t = Tone.now() + 0.04;
+              inst.bass.triggerAttackRelease(pick(["C2", "F#2", "Bb2", "Eb2"]), "16n", t, 0.72);
+              later(token, rand(900, 2100), bassPoke);
+            };
+            collageLoop();
+            later(token, 350, bassPoke);
+            break;
           }
-        };
 
-        runSwell();
-        scheduleTask(1, token, 350, runPulse);
-        scheduleTask(1, token, 800, runMotif);
-      }
+          case "bauhaus": {
+            // Energetic, taut, hypnotic 118 BPM geometric pulse (16th = 127ms)
+            const stepMs = 127;
+            const bassSeq = ["C2", null, "C2", "G2", null, "C2", "Bb1", null, "F2", null, "G2", null, "C2", null, "Eb2", null];
+            const geoNotes = ["C4", "G4", "F4", "Bb4", "C5", "D5"];
+            const gridLoop = () => {
+              const t = Tone.now() + 0.025;
+              const s = step % 16;
 
-      /* --- VOLUME 2 GENERATIVE ENGINE ------------------------------------- */
-      function startVolume2Loops(token) {
-        const e = engines[2];
-
-        // Layer A: Modernist Harmonic Swells
-        const runSwell = () => {
-          const p = getDriftProgress();
-          const now = Tone.now() + 0.05;
-          e.keysPan.pan.rampTo(rand(-0.35, 0.35), 0.7);
-
-          if (p < 0.30) {
-            // Art Nouveau & Secession: Debussy/Ravel impressionistic chords
-            e.keysFilter.frequency.rampTo(1750, 0.8);
-            const chords = [
-              ["C3", "E3", "G3", "B3", "D4"],
-              ["D3", "F#3", "A3", "C4", "E4"],
-              ["F#3", "A3", "C4", "E4"],
-              ["E3", "A3", "B3", "D4"]
-            ];
-            const ch = pick(chords);
-            ch.forEach((n, idx) => {
-              e.keys.triggerAttackRelease(n, "2n", now + idx * 0.09, rand(0.28, 0.44));
-            });
-            scheduleTask(2, token, rand(3200, 4800), runSwell);
-          } else if (p < 0.68) {
-            // Avant-Garde & Industrial Grid: Warm Bauhaus stacked fourths
-            e.keysFilter.frequency.rampTo(2300, 0.5);
-            const quartals = [
-              ["C4", "F4", "Bb4"],
-              ["D4", "G4", "C5"],
-              ["A3", "D4", "G4"],
-              ["G3", "C4", "F4"]
-            ];
-            e.keys.triggerAttackRelease(pick(quartals), "4n", now, rand(0.32, 0.48));
-            scheduleTask(2, token, rand(1900, 3100), runSwell);
-          } else {
-            // Mid-Century & Wartime Modernism: Rich minor-9th / minor-11th poise
-            e.keysFilter.frequency.rampTo(1650, 0.6);
-            const modern = [
-              ["C3", "Eb3", "G3", "Bb3", "D4"],
-              ["F3", "Ab3", "C4", "Eb4", "G4"],
-              ["Ab3", "C4", "Eb4", "G4"],
-              ["G3", "C4", "D4", "F4"]
-            ];
-            e.keys.triggerAttackRelease(pick(modern), "2n", now, rand(0.3, 0.46));
-            scheduleTask(2, token, rand(2800, 4200), runSwell);
+              // Crisp metallic clockwork ticks
+              if (s % 2 === 0 || s === 15) {
+                inst.tickPan.pan.rampTo(s % 4 === 0 ? -0.35 : 0.35, 0.01);
+                inst.tick.triggerAttackRelease("64n", t, s % 4 === 0 ? 0.55 : 0.3);
+              }
+              // Dry mechanical kick/snare
+              if (s === 0 || s === 8) {
+                inst.drumFilter.frequency.rampTo(360, 0.02);
+                inst.drum.triggerAttackRelease("C2", "16n", t, 0.78);
+              }
+              if (s === 4 || s === 12) {
+                inst.percFilter.frequency.rampTo(2400, 0.02);
+                inst.perc.triggerAttackRelease("32n", t, 0.58);
+              }
+              // Punchy geometric bassline
+              const bn = bassSeq[s];
+              if (bn && (s === 0 || Math.random() < 0.85)) {
+                inst.bass.triggerAttackRelease(bn, "16n", t, 0.72);
+              }
+              // Interlocking geometric triangle/pulse motifs
+              if ((s === 2 || s === 6 || s === 11 || s === 14) && Math.random() < 0.7) {
+                inst.pulseFilter.frequency.rampTo(2200, 0.05);
+                inst.pulsePan.pan.rampTo(s % 3 === 0 ? -0.45 : 0.45, 0.02);
+                inst.pulseSynth.triggerAttackRelease(pick(geoNotes), "16n", t, 0.45);
+              }
+              step++;
+              later(token, stepMs, gridLoop);
+            };
+            gridLoop();
+            break;
           }
-        };
 
-        // Layer B: Kinetic Pulse & Upright Bass
-        let stepIdx = 0;
-        const euclideanPattern = [1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0];
+          case "art-deco": {
+            // Sophisticated swung ~104 BPM groove + 1930s/40s jazz-voiced Rhodes chords + telegraphic pings
+            const swingLoop = () => {
+              const t = Tone.now() + 0.03;
+              const isSwung = step % 2 === 1;
+              const dur = isSwung ? 210 : 365;
+              const s = step % 8;
 
-        const runPulse = () => {
-          const p = getDriftProgress();
-          const now = Tone.now() + 0.05;
-
-          if (p < 0.30) {
-            // Delicate brushed-paper micro-pulse
-            e.clickFilter.frequency.rampTo(2400, 0.2);
-            e.clickPan.pan.rampTo(rand(-0.4, 0.4), 0.2);
-            if (Math.random() < 0.55) {
-              e.click.triggerAttackRelease("32n", now, rand(0.18, 0.32));
-            }
-            scheduleTask(2, token, rand(850, 1450), runPulse);
-          } else if (p < 0.68) {
-            // Refined Euclidean geometric typesetting clicks
-            const hit = euclideanPattern[stepIdx % euclideanPattern.length];
-            stepIdx++;
-            if (hit) {
-              e.clickFilter.frequency.rampTo(rand(2800, 4400), 0.05);
-              e.clickPan.pan.rampTo(stepIdx % 2 === 0 ? -0.38 : 0.38, 0.05);
-              e.click.triggerAttackRelease("32n", now, rand(0.32, 0.58));
-            }
-            scheduleTask(2, token, 260, runPulse);
-          } else {
-            // Grounded plucked upright-bass cadence (C2, G2, Bb2, F2)
-            const bassNotes = ["C2", "G2", "Bb2", "F2"];
-            e.bass.triggerAttackRelease(pick(bassNotes), "4n", now, rand(0.55, 0.78));
-            if (Math.random() < 0.45) {
-              e.clickFilter.frequency.rampTo(3600, 0.05);
-              e.click.triggerAttackRelease("64n", now + 0.34, 0.26);
-            }
-            scheduleTask(2, token, pickWeighted([{ v: 680, w: 4 }, { v: 1020, w: 3 }, { v: 1360, w: 2 }]), runPulse);
+              // Brushed snare & ride feel
+              inst.tickPan.pan.rampTo(0.25, 0.02);
+              inst.tick.triggerAttackRelease("32n", t, s % 2 === 0 ? 0.45 : 0.24);
+              if (s === 2 || s === 6) {
+                inst.percFilter.frequency.rampTo(1600, 0.03);
+                inst.perc.triggerAttackRelease("16n", t, 0.38);
+              }
+              // Walking upright bass
+              if (s % 2 === 0) {
+                const walk = ["C2", "Eb2", "F2", "G2", "Bb2", "A2", "G2", "F2"];
+                inst.bass.triggerAttackRelease(walk[(step >> 1) % walk.length], "8n", t, 0.65);
+              }
+              // Lush m9 / 13th Rhodes chords
+              if (s === 0 || (s === 5 && Math.random() < 0.6)) {
+                inst.keys.set({ harmonicity: 2.0, modulationIndex: 1.2 });
+                inst.keysPan.pan.rampTo(-0.25, 0.1);
+                const jazz = [
+                  ["C3", "Eb3", "G3", "Bb3", "D4"],
+                  ["F3", "A3", "C4", "Eb4", "G4"],
+                  ["Bb2", "D3", "G3", "A3", "C4"]
+                ];
+                inst.keys.triggerAttackRelease(pick(jazz), "4n", t, 0.46);
+              }
+              step++;
+              later(token, dur, swingLoop);
+            };
+            const telegraph = () => {
+              const t = Tone.now() + 0.04;
+              inst.pluckFilter.frequency.rampTo(3200, 0.05);
+              const n = pick(["G5", "Bb5", "C6"]);
+              for (let i = 0; i < 3; i++) {
+                inst.pluck.triggerAttackRelease(n, "32n", t + i * 0.14, 0.34);
+              }
+              later(token, rand(4500, 8000), telegraph);
+            };
+            swingLoop();
+            later(token, 2000, telegraph);
+            break;
           }
-        };
 
-        // Layer C: Geometric Mallet & Telegraph Motifs
-        const runMotif = () => {
-          const p = getDriftProgress();
-          const now = Tone.now() + 0.05;
-          e.malletPan.pan.rampTo(rand(-0.55, 0.55), 0.15);
+          /* ================= VOLUME 3: HISTORY ================= */
+          case "international": {
+            // Swiss-grid precision (~112 BPM, 16th = 134ms), interlocking vibraphone/marimba + dry bass
+            const stepMs = 134;
+            const swissNotes = ["F4", "A4", "C5", "E5", "G5", "D5"];
+            const gridLoop = () => {
+              const t = Tone.now() + 0.025;
+              const s = step % 16;
 
-          if (p < 0.30) {
-            const notes = ["E5", "G5", "A5", "B5", "D5"];
-            e.mallet.triggerAttackRelease(pick(notes), "8n", now, rand(0.22, 0.36));
-            scheduleTask(2, token, rand(1800, 3200), runMotif);
-          } else if (p < 0.68) {
-            // Agile marimba/wood-mallet geometric motif
-            const geo = ["C4", "D4", "F4", "G4", "Bb4", "C5", "D5"];
-            const count = Math.random() < 0.55 ? 2 : 3;
-            for (let i = 0; i < count; i++) {
-              e.mallet.triggerAttackRelease(pick(geo), "16n", now + i * 0.26, rand(0.34, 0.56));
-            }
-            scheduleTask(2, token, rand(1300, 2300), runMotif);
-          } else {
-            // Subtle syncopated telegraph-like key motifs
-            const tele = ["G4", "Bb4", "C5", "D5", "Eb5"];
-            const note = pick(tele);
-            const reps = Math.random() < 0.5 ? 2 : 3;
-            for (let i = 0; i < reps; i++) {
-              e.mallet.triggerAttackRelease(note, "32n", now + i * 0.17, rand(0.26, 0.42));
-            }
-            scheduleTask(2, token, rand(1700, 3000), runMotif);
+              // Ultra-clean clockwork 16th subdivision
+              inst.tickPan.pan.rampTo((s % 4 - 1.5) * 0.25, 0.01);
+              inst.tick.triggerAttackRelease("64n", t, s % 4 === 0 ? 0.5 : 0.22);
+
+              if (s === 0 || s === 6 || s === 10) {
+                inst.bass.triggerAttackRelease(s === 0 ? "F2" : "C2", "16n", t, 0.62);
+              }
+              if (s % 3 === 0 || s === 14) {
+                inst.keys.set({ harmonicity: 2.0, modulationIndex: 1.0 });
+                inst.keysPan.pan.rampTo(s % 2 === 0 ? -0.4 : 0.4, 0.02);
+                inst.keys.triggerAttackRelease(swissNotes[(step + s) % swissNotes.length], "16n", t, 0.48);
+              }
+              step++;
+              later(token, stepMs, gridLoop);
+            };
+            gridLoop();
+            break;
           }
-        };
 
-        runSwell();
-        scheduleTask(2, token, 300, runPulse);
-        scheduleTask(2, token, 750, runMotif);
-      }
+          case "psychedelia": {
+            // Colorful groovy late-60s ~106 BPM pulse, analog wah sweeps, bouncy stereo-echo chords
+            const stepMs = 142;
+            const grooveLoop = () => {
+              const t = Tone.now() + 0.025;
+              const s = step % 16;
 
-      /* --- VOLUME 3 GENERATIVE ENGINE (ZERO HUM) -------------------------- */
-      function startVolume3Loops(token) {
-        const e = engines[3];
-
-        // Layer A: Vibraphone / Analog Pad / FM Glass Swells
-        const runSwell = () => {
-          const p = getDriftProgress();
-          const now = Tone.now() + 0.05;
-
-          if (p < 0.33) {
-            // International Typographic Style: Cool jazz/modernist vibraphone chords
-            e.vibePan.pan.rampTo(rand(-0.35, 0.35), 0.5);
-            const swiss = [
-              ["F3", "A3", "C4", "E4", "G4"],
-              ["E3", "G3", "B3", "D4"],
-              ["D3", "F3", "A3", "C4", "E4"],
-              ["C3", "E3", "G3", "B3", "D4"],
-              ["Bb2", "D3", "F3", "A3", "E4"]
-            ];
-            e.vibe.triggerAttackRelease(pick(swiss), "2n", now, rand(0.32, 0.48));
-            scheduleTask(3, token, rand(2600, 4000), runSwell);
-          } else if (p < 0.68) {
-            // Pop & Counterculture: Lush filter-swept warm analog pad swells
-            e.analogFilter.frequency.rampTo(rand(900, 1850), 2.2);
-            const lydian = [
-              ["C3", "G3", "B3", "D4", "F#4"],
-              ["D3", "A3", "C#4", "E4"],
-              ["G3", "D4", "F#4", "A4"],
-              ["F3", "C4", "E4", "G4"]
-            ];
-            e.analogPad.triggerAttackRelease(pick(lydian), "2m", now, rand(0.24, 0.38));
-            scheduleTask(3, token, rand(4000, 5800), runSwell);
-          } else {
-            // Postmodernism & Dawn of Computing: DX7-inspired pure FM glass bells
-            e.glassPan.pan.rampTo(rand(-0.55, 0.55), 0.4);
-            const bells = [
-              ["C4", "G4", "D5"],
-              ["F4", "C5", "E5"],
-              ["G4", "D5", "A5"],
-              ["A3", "E4", "B4", "C#5"]
-            ];
-            const ch = pick(bells);
-            ch.forEach((n, idx) => {
-              e.glass.triggerAttackRelease(n, "2n", now + idx * 0.11, rand(0.26, 0.42));
-            });
-            scheduleTask(3, token, rand(2800, 4200), runSwell);
+              if (s === 0 || s === 10) {
+                inst.drumFilter.frequency.rampTo(340, 0.03);
+                inst.drum.triggerAttackRelease("D2", "8n", t, 0.72);
+              }
+              if (s === 4 || s === 12) {
+                inst.percFilter.frequency.rampTo(1800, 0.03);
+                inst.perc.triggerAttackRelease("16n", t, 0.5);
+              }
+              // Bouncy modal bassline
+              const bPat = ["D2", null, "F2", null, "G2", null, "A2", "G2", "D2", null, "C2", null, "G2", null, "A2", null];
+              if (bPat[s]) {
+                inst.bass.triggerAttackRelease(bPat[s], "8n", t, 0.7);
+              }
+              // Wah-swept analog chords
+              if (s === 0 || s === 6) {
+                inst.padFilter.frequency.cancelScheduledValues(t);
+                inst.padFilter.frequency.setValueAtTime(650, t);
+                inst.padFilter.frequency.exponentialRampToValueAtTime(2200, t + 0.35);
+                inst.padFilter.frequency.exponentialRampToValueAtTime(750, t + 0.85);
+                inst.pad.triggerAttackRelease(pick([["D3", "F#3", "A3", "C4"], ["G3", "B3", "D4", "F4"], ["C3", "E3", "G3", "B3"]]), "4n", t, 0.36);
+              }
+              // Playful synth-organ flourishes
+              if ((s === 3 || s === 9 || s === 15) && Math.random() < 0.72) {
+                inst.pluckFilter.frequency.rampTo(2800, 0.05);
+                inst.pluckPan.pan.rampTo(rand(-0.6, 0.6), 0.04);
+                inst.pluck.triggerAttackRelease(pick(["D5", "E5", "F#5", "A5", "B5"]), "16n", t, 0.5);
+              }
+              step++;
+              later(token, stepMs, grooveLoop);
+            };
+            grooveLoop();
+            break;
           }
-        };
 
-        // Layer B: Swiss Grid Ticks & Gentle Electronic Pulse
-        const runPulse = () => {
-          const p = getDriftProgress();
-          const now = Tone.now() + 0.05;
+          case "postmodern": {
+            // Alive, punchy yet comfortable post-punk / minimal-wave drive (~124 BPM, 16th = 121ms)
+            const stepMs = 121;
+            const bassLine = ["A1", "A1", null, "A1", "C2", null, "D2", null, "E2", "E2", null, "D2", "C2", null, "G1", null];
+            const stabNotes = [["A4", "E5"], ["C5", "G5"], ["D5", "A5"], ["B4", "F#5"]];
+            const punkLoop = () => {
+              const t = Tone.now() + 0.02;
+              const s = step % 16;
 
-          if (p < 0.33) {
-            // Whisper-soft Swiss clockwork ticks dropping in/out probabilistically
-            if (Math.random() < 0.62) {
-              e.tickPan.pan.rampTo(rand(-0.3, 0.3), 0.05);
-              e.tick.triggerAttackRelease("64n", now, rand(0.24, 0.45));
-            }
-            scheduleTask(3, token, 500, runPulse); // Strict 120 BPM grid
-          } else if (p < 0.68) {
-            if (Math.random() < 0.4) {
-              e.tickPan.pan.rampTo(rand(-0.45, 0.45), 0.05);
-              e.tick.triggerAttackRelease("64n", now, 0.25);
-            }
-            scheduleTask(3, token, 375, runPulse);
-          } else {
-            if (Math.random() < 0.35) {
-              e.tick.triggerAttackRelease("64n", now, 0.22);
-            }
-            scheduleTask(3, token, 500, runPulse);
+              // Tight dry driving bassline
+              if (bassLine[s]) {
+                inst.bass.triggerAttackRelease(bassLine[s], "16n", t, 0.76);
+              }
+              // Crisp snappy kick/snare/hat groove
+              if (s === 0 || s === 6 || s === 8) {
+                inst.drumFilter.frequency.rampTo(420, 0.02);
+                inst.drum.triggerAttackRelease("A1", "16n", t, 0.75);
+              }
+              if (s === 4 || s === 12 || (s === 15 && Math.random() < 0.45)) {
+                inst.percFilter.frequency.rampTo(2600, 0.02);
+                inst.perc.triggerAttackRelease("32n", t, 0.62);
+              }
+              if (s % 2 === 0) {
+                inst.tick.triggerAttackRelease("64n", t, s % 4 === 2 ? 0.52 : 0.28);
+              }
+              // Angular staccato synth stabs
+              if ((s === 2 || s === 10 || s === 14) && Math.random() < 0.62) {
+                inst.pulseFilter.frequency.rampTo(2500, 0.03);
+                inst.pulsePan.pan.rampTo(s === 2 ? -0.5 : 0.5, 0.02);
+                inst.pulseSynth.triggerAttackRelease(pick(stabNotes), "16n", t, 0.46);
+              }
+              step++;
+              later(token, stepMs, punkLoop);
+            };
+            punkLoop();
+            break;
           }
-        };
 
-        // Layer C: Analog Plucks & 1984 Velvety Bitmap Arpeggios
-        const runMotif = () => {
-          const p = getDriftProgress();
-          const now = Tone.now() + 0.05;
+          case "early-digital": {
+            // Warm early-80s cinematic analog swells + sparkling 8-bit/FM arpeggios + Mac-like chimes
+            const stepMs = 136;
+            const arpNotes = ["C5", "E5", "G5", "B5", "D6", "G5", "E5", "C5"];
+            const digitalLoop = () => {
+              const t = Tone.now() + 0.025;
+              const s = step % 16;
 
-          if (p < 0.33) {
-            e.vibePan.pan.rampTo(rand(-0.5, 0.5), 0.2);
-            const notes = ["G4", "A4", "C5", "D5", "E5"];
-            e.vibe.triggerAttackRelease(pick(notes), "4n", now, rand(0.22, 0.38));
-            scheduleTask(3, token, rand(1500, 2700), runMotif);
-          } else if (p < 0.68) {
-            // Syncopated analog poly-synth plucks across ping-pong delay
-            e.pluckPan.pan.rampTo(rand(-0.65, 0.65), 0.12);
-            const scale = ["C4", "D4", "E4", "F#4", "G4", "A4", "B4", "D5"];
-            e.analogPluck.triggerAttackRelease(pick(scale), "8n", now, rand(0.38, 0.62));
-            if (Math.random() < 0.48) {
-              e.analogPluck.triggerAttackRelease(pick(scale), "8n", now + 0.1875, rand(0.26, 0.45));
-            }
-            scheduleTask(3, token, pickWeighted([{ v: 375, w: 3 }, { v: 500, w: 3 }, { v: 750, w: 4 }]), runMotif);
-          } else {
-            // Velvety heavily-filtered micro-arpeggiated 1984 bitmap pulse motifs
-            e.bitPan.pan.rampTo(rand(-0.6, 0.6), 0.15);
-            const arp = ["C5", "E5", "G5", "B5", "D6", "G4", "A4"];
-            const count = pickWeighted([{ v: 3, w: 4 }, { v: 4, w: 3 }]);
-            for (let i = 0; i < count; i++) {
-              e.bit.triggerAttackRelease(pick(arp), "16n", now + i * 0.14, rand(0.24, 0.42));
-            }
-            scheduleTask(3, token, rand(1400, 2500), runMotif);
+              // Crisp digital clock ticks
+              if (s % 4 === 0) {
+                inst.tick.triggerAttackRelease("64n", t, 0.34);
+              }
+              // Sparkling 8-bit/FM arpeggio
+              if (s % 2 === 0 && Math.random() < 0.78) {
+                inst.pulseFilter.frequency.rampTo(2600, 0.05);
+                inst.pulsePan.pan.rampTo(Math.sin(step * 0.5) * 0.55, 0.04);
+                inst.pulseSynth.triggerAttackRelease(arpNotes[(step >> 1) % arpNotes.length], "16n", t, 0.36);
+              }
+              // Warm Blade Runner cinematic poly-synth chord swells
+              if (s === 0 && step % 32 === 0) {
+                inst.padFilter.frequency.cancelScheduledValues(t);
+                inst.padFilter.frequency.setValueAtTime(700, t);
+                inst.padFilter.frequency.exponentialRampToValueAtTime(1900, t + 1.6);
+                inst.pad.triggerAttackRelease(pick([["C3", "G3", "B3", "D4"], ["A2", "E3", "G3", "B3"], ["F2", "C3", "E3", "G3"]]), "1m", t, 0.38);
+              }
+              // Occasional crystalline Macintosh-like harmonic chime blip
+              if (s === 12 && Math.random() < 0.35) {
+                inst.keys.set({ harmonicity: 3.5, modulationIndex: 3.2 });
+                inst.keysPan.pan.rampTo(rand(-0.5, 0.5), 0.05);
+                inst.keys.triggerAttackRelease(pick(["C6", "G5", "E6"]), "8n", t, 0.4);
+              }
+              step++;
+              later(token, stepMs, digitalLoop);
+            };
+            digitalLoop();
+            break;
           }
-        };
-
-        runSwell();
-        scheduleTask(3, token, 250, runPulse);
-        scheduleTask(3, token, 700, runMotif);
+        }
       }
 
       /* =======================================================================
-         7. VOLUME PLAYBACK CONTROL & SMOOTH 1.2s CROSSFADES
+         5. PLAYBACK, NON-LINEAR AUTO-JUMP & UI CONTROL
          ======================================================================= */
-      async function selectVolume(vol) {
-        clearError();
+      function scheduleAutoJump() {
+        clearTimeout(autoJumpTimer);
+        if (activeVol === null) return;
+        const delayMs = rand(35000, 45000);
+        autoJumpTimer = window.setTimeout(() => {
+          if (activeVol === null) return;
+          const choices = [0, 1, 2, 3].filter((i) => i !== activeEraIdx);
+          switchEra(pick(choices));
+        }, delayMs);
+      }
+
+      function switchEra(newIdx) {
+        if (activeVol === null) return;
+        activeEraIdx = newIdx;
+        const era = VOLUMES[activeVol].eras[activeEraIdx];
+
+        // Smooth 0.8s era crossfade on eraBus
+        const now = Tone.now();
+        eraBus.gain.cancelScheduledValues(now);
+        eraBus.gain.setValueAtTime(eraBus.gain.value, now);
+        eraBus.gain.linearRampToValueAtTime(0.001, now + 0.35);
+
+        clearTimers();
+        const token = schedulerToken;
+
+        window.setTimeout(() => {
+          if (token !== schedulerToken || activeVol === null) return;
+          const t2 = Tone.now();
+          eraBus.gain.cancelScheduledValues(t2);
+          eraBus.gain.setValueAtTime(0.001, t2);
+          eraBus.gain.linearRampToValueAtTime(1.0, t2 + 0.55);
+          runEraEngine(era.id, token);
+        }, 360);
+
+        renderEraStrip();
+        scheduleAutoJump();
+      }
+
+      async function handleVolumeTap(vol, normX, normY) {
+        hasInteracted = true;
+        telemetry.touchPos = [normX, normY];
+        telemetry.touchCol = vol - 1;
+        telemetry.rippleTime = 0.0;
 
         try {
           await Tone.start();
-          initAudioGraph();
+          initAudio();
           if (Tone.context.state !== "running") {
             await Tone.context.resume();
           }
-        } catch (err) {
-          showError("Audio could not start. Please tap again.");
+        } catch (_) {
           return;
         }
 
         const now = Tone.now();
 
-        // Tapping the currently active volume stops it with a 1.2s fade-out
+        // Tapping active volume stops smoothly
         if (activeVol === vol) {
-          clearVolumeTimers(vol);
-          volBuses[vol].gain.cancelScheduledValues(now);
-          volBuses[vol].gain.setValueAtTime(volBuses[vol].gain.value, now);
-          volBuses[vol].gain.linearRampToValueAtTime(0, now + CROSSFADE_SEC);
+          clearTimeout(autoJumpTimer);
+          clearTimers();
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+          masterGain.gain.linearRampToValueAtTime(0, now + 0.9);
 
           activeVol = null;
-          updateUI();
+          updateColumnClasses();
+          renderEraStrip();
           releaseWakeLock();
           return;
         }
 
-        // Crossfade out any previously active volume
-        if (activeVol !== null) {
-          const prev = activeVol;
-          clearVolumeTimers(prev);
-          volBuses[prev].gain.cancelScheduledValues(now);
-          volBuses[prev].gain.setValueAtTime(volBuses[prev].gain.value, now);
-          volBuses[prev].gain.linearRampToValueAtTime(0, now + CROSSFADE_SEC);
-        }
-
-        // Start newly selected volume with a 1.2s fade-in
+        // Start or switch to new volume on a random era
         activeVol = vol;
-        driftStartMs = performance.now();
-        clearVolumeTimers(vol);
-        const token = volTokens[vol];
+        activeEraIdx = Math.floor(Math.random() * 4);
+        const era = VOLUMES[activeVol].eras[activeEraIdx];
 
-        volBuses[vol].gain.cancelScheduledValues(now);
-        volBuses[vol].gain.setValueAtTime(volBuses[vol].gain.value, now);
-        volBuses[vol].gain.linearRampToValueAtTime(0.95, now + CROSSFADE_SEC);
+        clearTimers();
+        const token = schedulerToken;
 
-        if (vol === 1) startVolume1Loops(token);
-        else if (vol === 2) startVolume2Loops(token);
-        else startVolume3Loops(token);
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+        masterGain.gain.linearRampToValueAtTime(0.92, now + 0.85);
 
-        updateUI();
+        eraBus.gain.cancelScheduledValues(now);
+        eraBus.gain.setValueAtTime(1.0, now);
+
+        runEraEngine(era.id, token);
+        updateColumnClasses();
+        renderEraStrip();
+        scheduleAutoJump();
         acquireWakeLock();
-        startVisualLoop();
       }
 
-      /* =======================================================================
-         8. UI SYNCHRONIZATION & LIVE AUDIO-REACTIVE HAIRLINE PULSE
-         ======================================================================= */
-      function setEraText(nextText, isIdle = false) {
-        if (nextText === currentEraText && statusEra.classList.contains("is-idle") === isIdle) {
+      function updateColumnClasses() {
+        volCols.forEach((col) => {
+          const v = Number(col.dataset.vol);
+          const isAct = activeVol === v;
+          const isRec = activeVol !== null && activeVol !== v;
+          col.classList.toggle("is-active", isAct);
+          col.classList.toggle("is-recessed", isRec);
+          col.setAttribute("aria-pressed", String(isAct));
+        });
+      }
+
+      function renderEraStrip() {
+        if (activeVol === null) {
+          eraFooter.innerHTML = `<span class="era-idle-msg">Select a volume</span>`;
           return;
         }
-        currentEraText = nextText;
-        statusEra.classList.add("is-fading");
+        const eras = VOLUMES[activeVol].eras;
+        const list = document.createElement("div");
+        list.className = "era-list";
 
-        window.setTimeout(() => {
-          statusEra.textContent = nextText;
-          statusEra.classList.toggle("is-idle", isIdle);
-          statusEra.classList.remove("is-fading");
-        }, 260);
-      }
-
-      function updateUI() {
-        cards.forEach((card) => {
-          const v = Number(card.dataset.vol);
-          const isActive = v === activeVol;
-          card.classList.toggle("is-active", isActive);
-          card.setAttribute("aria-pressed", String(isActive));
-          if (!isActive && meterFills[v]) {
-            meterFills[v].style.transform = "scaleX(0)";
-          }
+        eras.forEach((era, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "era-btn" + (idx === activeEraIdx ? " is-active" : "");
+          btn.innerHTML = `<span class="era-dot" aria-hidden="true"></span><span>${era.label}</span>`;
+          btn.addEventListener("click", () => {
+            if (idx !== activeEraIdx) {
+              switchEra(idx);
+            }
+          });
+          list.appendChild(btn);
         });
 
-        if (activeVol === null) {
-          statusKicker.textContent = "AUDIO COMPANION";
-          statusKicker.classList.remove("is-live");
-          setEraText("Select a volume to begin", true);
-        } else {
-          statusKicker.textContent = `NOW PLAYING — VOLUME ${activeVol}`;
-          statusKicker.classList.add("is-live");
-          setEraText(getEraLabel(activeVol, getDriftProgress()), false);
-        }
-      }
-
-      function startVisualLoop() {
-        if (rafId !== null) return;
-
-        const frame = () => {
-          if (activeVol === null) {
-            smoothedMeter *= 0.85;
-            if (smoothedMeter < 0.005) {
-              rafId = null;
-              return;
-            }
-          } else {
-            // Update era readout smoothly when crossing era boundaries
-            const era = getEraLabel(activeVol, getDriftProgress());
-            if (era !== currentEraText) {
-              setEraText(era, false);
-            }
-
-            // Read live audio level from Tone.Meter (-60 dB to 0 dB -> 0.0 to 1.0)
-            let db = -60;
-            if (masterMeter) {
-              const val = masterMeter.getValue();
-              db = typeof val === "number" ? val : -60;
-            }
-            const normalized = Math.max(0, Math.min(1, (db + 52) / 40));
-            smoothedMeter = smoothedMeter * 0.82 + normalized * 0.18;
-
-            const fill = meterFills[activeVol];
-            if (fill) {
-              const scale = 0.12 + smoothedMeter * 0.88;
-              fill.style.transform = `scaleX(${scale.toFixed(3)})`;
-            }
-          }
-
-          rafId = requestAnimationFrame(frame);
-        };
-
-        rafId = requestAnimationFrame(frame);
+        eraFooter.innerHTML = "";
+        eraFooter.appendChild(list);
       }
 
       /* =======================================================================
-         9. EVENT BINDING
+         6. WEBGL RENDERER FOR MODE 2 (ACOUSTIC INK) & MODE 3 (PAPER RELIEF)
          ======================================================================= */
-      cards.forEach((card) => {
-        card.addEventListener("click", () => {
-          const vol = Number(card.dataset.vol);
-          selectVolume(vol);
+      let gl = null;
+      let inkProg = null;
+      let reliefProg = null;
+      let quadBuf = null;
+      let meshBuf = null;
+      let meshIdxBuf = null;
+      let meshIdxCount = 0;
+      let colTextures = [null, null, null];
+      let lastTexState = "";
+
+      function createShader(glCtx, type, src) {
+        const s = glCtx.createShader(type);
+        glCtx.shaderSource(s, src);
+        glCtx.compileShader(s);
+        return s;
+      }
+
+      function createProgram(glCtx, vsSrc, fsSrc) {
+        const p = glCtx.createProgram();
+        glCtx.attachShader(p, createShader(glCtx, glCtx.VERTEX_SHADER, vsSrc));
+        glCtx.attachShader(p, createShader(glCtx, glCtx.FRAGMENT_SHADER, fsSrc));
+        glCtx.linkProgram(p);
+        return p;
+      }
+
+      function initWebGL() {
+        try {
+          gl = glCanvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: false });
+          if (!gl) return;
+        } catch (_) {
+          return;
+        }
+
+        // --- MODE 2: ACOUSTIC INK (LIQUID / CYMATIC DISPLACEMENT SHADER) ---
+        const inkVS = `
+          attribute vec2 aPos;
+          varying vec2 vUv;
+          void main() {
+            vUv = aPos * 0.5 + 0.5;
+            gl_Position = vec4(aPos, 0.0, 1.0);
+          }
+        `;
+        const inkFS = `
+          precision highp float;
+          varying vec2 vUv;
+          uniform sampler2D uTex0;
+          uniform sampler2D uTex1;
+          uniform sampler2D uTex2;
+          uniform float uTime;
+          uniform vec3 uEnergy;
+          uniform float uBass;
+          uniform float uMid;
+          uniform float uTreble;
+          uniform float uTransient;
+          uniform float uSharpness;
+          uniform vec2 uTouchPos;
+          uniform float uTouchCol;
+          uniform float uRippleTime;
+          uniform vec2 uRes;
+
+          vec4 sampleCol(int idx, vec2 uv) {
+            if (idx == 0) return texture2D(uTex0, uv);
+            if (idx == 1) return texture2D(uTex1, uv);
+            return texture2D(uTex2, uv);
+          }
+
+          void main() {
+            float colW = 1.0 / 3.0;
+            int colIdx = int(floor(clamp(vUv.x * 3.0, 0.0, 2.999)));
+            vec2 localUv = vec2((vUv.x - float(colIdx) * colW) * 3.0, 1.0 - vUv.y);
+
+            float energy = (colIdx == 0) ? uEnergy.x : ((colIdx == 1) ? uEnergy.y : uEnergy.z);
+
+            // Organic cymatic / liquid wave displacement
+            vec2 disp = vec2(0.0);
+            if (energy > 0.002) {
+              float freq = mix(5.0, 11.0, uSharpness);
+              float speed = mix(1.6, 3.8, uSharpness);
+              float w1 = sin(localUv.y * freq - uTime * speed + localUv.x * 3.0);
+              float w2 = cos(localUv.y * (freq * 1.6) + uTime * (speed * 0.85) - localUv.x * 4.5);
+              float amp = (0.008 + uBass * 0.022 + uMid * 0.015 + uTransient * 0.018) * energy;
+              disp.x += (w1 * 0.65 + w2 * 0.35) * amp;
+              disp.y += (w2 * 0.5 - w1 * 0.3) * amp * 0.45;
+            }
+
+            // Expanding concentric acoustic ripple on touch
+            if (int(uTouchCol) == colIdx && uRippleTime < 2.2) {
+              vec2 aspect = vec2(uRes.x / 3.0, uRes.y);
+              vec2 d = (localUv - vec2(uTouchPos.x, uTouchPos.y)) * (aspect / min(aspect.x, aspect.y));
+              float dist = length(d);
+              float radius = uRippleTime * 1.35;
+              float ring = exp(-pow((dist - radius) * 14.0, 2.0)) * exp(-uRippleTime * 1.9);
+              disp += normalize(d + 0.0001) * ring * 0.032;
+            }
+
+            vec2 uv = clamp(localUv + disp, 0.002, 0.998);
+            vec4 baseCol = sampleCol(colIdx, uv);
+
+            // Subtle warm ink-bleed chromatic halo on strong transients
+            if (energy > 0.05 && uTransient > 0.04) {
+              vec2 bleed = disp * (1.2 + uTransient * 2.0);
+              vec4 rCol = sampleCol(colIdx, clamp(localUv + bleed, 0.002, 0.998));
+              baseCol.r = mix(baseCol.r, rCol.r, 0.35 * energy);
+              baseCol.a = max(baseCol.a, rCol.a * 0.45 * energy);
+            }
+
+            gl_FragColor = baseCol;
+          }
+        `;
+        inkProg = createProgram(gl, inkVS, inkFS);
+
+        // --- MODE 3: PAPER RELIEF (3D SUBDIVIDED SCULPTURAL PAPER STRIP) ---
+        const reliefVS = `
+          attribute vec2 aGrid;
+          varying vec2 vUv;
+          varying vec3 vNormal;
+          varying float vLift;
+          uniform float uTime;
+          uniform float uEnergy;
+          uniform float uBass;
+          uniform float uMid;
+          uniform float uTransient;
+          uniform float uSharpness;
+          uniform float uColOffset;
+
+          float heightFn(vec2 p) {
+            float edgePin = sin(p.y * 3.14159265);
+            float w1 = sin(p.y * mix(4.2, 7.5, uSharpness) - uTime * mix(1.4, 2.9, uSharpness));
+            float w2 = cos(p.x * 3.2 + p.y * 5.0 + uTime * 1.8) * 0.35;
+            float amp = (0.045 + uBass * 0.075 + uMid * 0.045 + uTransient * 0.04) * uEnergy;
+            return (0.03 * uEnergy + (w1 + w2) * amp) * (0.25 + 0.75 * edgePin);
+          }
+
+          void main() {
+            vUv = vec2(aGrid.x, 1.0 - aGrid.y);
+            float z = heightFn(aGrid);
+            vLift = z;
+
+            // Finite-difference 3D surface normals for gallery directional lighting
+            float eps = 0.015;
+            float dzdx = (heightFn(aGrid + vec2(eps, 0.0)) - heightFn(aGrid - vec2(eps, 0.0))) / (2.0 * eps);
+            float dzdy = (heightFn(aGrid + vec2(0.0, eps)) - heightFn(aGrid - vec2(0.0, eps))) / (2.0 * eps);
+            vNormal = normalize(vec3(-dzdx * 1.4, -dzdy * 1.4, 1.0));
+
+            // Map column strip into NDC with subtle 3D perspective lift
+            float colW = 2.0 / 3.0;
+            float x = -1.0 + uColOffset * colW + (0.04 + aGrid.x * 0.92) * colW;
+            float y = -0.96 + aGrid.y * 1.92;
+
+            float persp = 1.0 / (1.0 - z * 0.85);
+            gl_Position = vec4(x * persp, y * persp, -z * 0.5, 1.0);
+          }
+        `;
+        const reliefFS = `
+          precision highp float;
+          varying vec2 vUv;
+          varying vec3 vNormal;
+          varying float vLift;
+          uniform sampler2D uTex;
+          uniform float uEnergy;
+
+          void main() {
+            vec4 ink = texture2D(uTex, vUv);
+            vec3 paperBase = vec3(0.965, 0.957, 0.933); // #F6F4EE
+            vec3 col = mix(paperBase, ink.rgb, ink.a);
+
+            // Soft gallery directional lighting from upper-left
+            vec3 lightDir = normalize(vec3(-0.45, 0.55, 0.85));
+            float diff = dot(normalize(vNormal), lightDir);
+            float shade = 1.0 + (diff - 0.78) * 0.22 * uEnergy;
+
+            // Subtle warm highlight on lifted crests & silky shadow in troughs
+            float crest = max(0.0, vLift) * 0.35 * uEnergy;
+            col = col * shade + vec3(0.03, 0.025, 0.015) * crest;
+
+            // Soft contact shadow along strip edges when lifted
+            float edgeDist = min(vUv.x, 1.0 - vUv.x);
+            float edgeShadow = smoothstep(0.0, 0.055, edgeDist);
+            col *= mix(1.0 - 0.06 * uEnergy, 1.0, edgeShadow);
+
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `;
+        reliefProg = createProgram(gl, reliefVS, reliefFS);
+
+        // Fullscreen quad for Mode 2
+        quadBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+        // Subdivided 24x72 plane mesh for Mode 3
+        const cols = 24, rows = 72;
+        const verts = [];
+        const indices = [];
+        for (let r = 0; r <= rows; r++) {
+          for (let c = 0; c <= cols; c++) {
+            verts.push(c / cols, r / rows);
+          }
+        }
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const i = r * (cols + 1) + c;
+            indices.push(i, i + 1, i + cols + 1, i + 1, i + cols + 2, i + cols + 1);
+          }
+        }
+        meshIdxCount = indices.length;
+        meshBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, meshBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+
+        meshIdxBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, meshIdxBuf);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+
+        // Initialize 3 column textures
+        for (let i = 0; i < 3; i++) {
+          colTextures[i] = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, colTextures[i]);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        }
+      }
+
+      function updateColumnTextures(force = false) {
+        if (!gl) return;
+        const rect = stageWrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(128, Math.floor((rect.width / 3) * dpr));
+        const h = Math.max(256, Math.floor(rect.height * dpr));
+        const stateKey = `${w}x${h}_${activeVol}`;
+        if (!force && stateKey === lastTexState) return;
+        lastTexState = stateKey;
+
+        const off = document.createElement("canvas");
+        off.width = w;
+        off.height = h;
+        const ctx = off.getContext("2d");
+
+        [1, 2, 3].forEach((vol, idx) => {
+          ctx.clearRect(0, 0, w, h);
+          const color = activeVol === vol ? "#C82E25" : (activeVol !== null ? "#C6C3BC" : "#5A5751");
+
+          ctx.save();
+          ctx.translate(w / 2, h / 2);
+          // Rotate -90 deg so text reads bottom-to-top (top of letters facing LEFT)
+          ctx.rotate(-Math.PI / 2);
+
+          const fontSize = Math.min(w * 0.56, h * 0.145);
+          ctx.font = `620 ${fontSize}px "Roboto Flex", "Inter", sans-serif`;
+          ctx.fillStyle = color;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(VOLUMES[vol].word, 0, 0);
+          ctx.restore();
+
+          gl.bindTexture(gl.TEXTURE_2D, colTextures[idx]);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, off);
+        });
+      }
+
+      function resizeCanvas() {
+        if (!gl) return;
+        const rect = stageWrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        glCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        glCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+        updateColumnTextures(true);
+      }
+
+      /* =======================================================================
+         7. MAIN 60FPS ANIMATION & AUDIO TELEMETRY LOOP
+         ======================================================================= */
+      let lastFrameMs = performance.now();
+
+      function animate(nowMs) {
+        const dt = Math.min(0.05, (nowMs - lastFrameMs) / 1000);
+        lastFrameMs = nowMs;
+        const timeSec = nowMs * 0.001;
+
+        // 1. Update target era physics
+        if (activeVol !== null) {
+          const p = VOLUMES[activeVol].eras[activeEraIdx].physics;
+          telemetry.viscosity += (p.viscosity - telemetry.viscosity) * 0.04;
+          telemetry.sharpness += (p.sharpness - telemetry.sharpness) * 0.04;
+          telemetry.tempoFeel += (p.tempoFeel - telemetry.tempoFeel) * 0.04;
+        }
+
+        // 2. Read real-time Tone.js FFT & Meter
+        let rawBass = 0, rawMid = 0, rawTreble = 0, rawRms = 0;
+        if (audioReady && activeVol !== null && fftAnalyser && levelMeter) {
+          const fft = fftAnalyser.getValue();
+          if (fft && fft.length >= 32) {
+            const band = (a, b) => {
+              let s = 0;
+              for (let i = a; i < b; i++) s += clamp((fft[i] + 95) / 70, 0, 1);
+              return s / (b - a);
+            };
+            rawBass = band(1, 5);
+            rawMid = band(5, 16);
+            rawTreble = band(16, 32);
+          }
+          const db = levelMeter.getValue();
+          rawRms = typeof db === "number" ? clamp((db + 55) / 42, 0, 1) : 0;
+        }
+
+        const smooth = 0.14 + (1 - telemetry.viscosity) * 0.16;
+        telemetry.bass += (rawBass - telemetry.bass) * smooth;
+        telemetry.mid += (rawMid - telemetry.mid) * smooth;
+        telemetry.treble += (rawTreble - telemetry.treble) * smooth;
+        telemetry.rms += (rawRms - telemetry.rms) * 0.18;
+
+        const deltaRms = Math.max(0, rawRms - telemetry.prevRms);
+        telemetry.prevRms = rawRms;
+        telemetry.transient = Math.max(telemetry.transient * 0.84, clamp(deltaRms * 3.5, 0, 1));
+        telemetry.rippleTime += dt;
+
+        // Smooth per-column activation energy (0..1)
+        for (let i = 0; i < 3; i++) {
+          const target = activeVol === i + 1 ? 1.0 : 0.0;
+          telemetry.colEnergy[i] += (target - telemetry.colEnergy[i]) * (target > 0 ? 0.08 : 0.055);
+        }
+
+        // 3. Render Active Visual Mode
+        if (visualMode === 1) {
+          renderMode1Kinetic(timeSec);
+        } else if (gl) {
+          updateColumnTextures(false);
+          if (visualMode === 2) renderMode2Ink(timeSec);
+          else renderMode3Relief(timeSec);
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      /* --- MODE 1: KINETIC TYPE (VARIABLE FONT BREATH) --- */
+      function renderMode1Kinetic(t) {
+        [1, 2, 3].forEach((vol, idx) => {
+          const chars = kineticChars[vol];
+          const energy = telemetry.colEnergy[idx];
+
+          chars.forEach((span, ci) => {
+            if (energy > 0.005) {
+              const phase = ci * 0.55 - t * (1.8 + telemetry.tempoFeel * 1.9);
+              const wave = Math.sin(phase);
+              const harmonic = Math.cos(phase * 1.7 + telemetry.mid * 2.0) * 0.35;
+
+              const wght = clamp(
+                620 + (wave * 210 + harmonic * 90 + telemetry.bass * 260 + telemetry.transient * 180) * energy,
+                260, 980
+              );
+              const wdth = clamp(
+                100 + (Math.cos(phase * 0.85) * 18 + telemetry.mid * 22) * energy,
+                72, 138
+              );
+              const slnt = clamp(
+                (wave * 5.5 * telemetry.sharpness) * energy,
+                -9.5, 0
+              );
+              const scaleY = 1 + (wave * 0.035 + telemetry.transient * 0.04) * energy;
+
+              span.style.fontVariationSettings = `"wght" ${wght.toFixed(0)}, "wdth" ${wdth.toFixed(1)}, "slnt" ${slnt.toFixed(1)}, "GRAD" ${(telemetry.bass * 60 * energy).toFixed(0)}`;
+              span.style.transform = `scale(${scaleY.toFixed(3)})`;
+            } else if (!hasInteracted) {
+              // Subtle calm breathing invitation before first touch
+              const invite = Math.sin(t * 1.15 - idx * 0.9 - ci * 0.25);
+              const wght = 620 + invite * 36;
+              span.style.fontVariationSettings = `"wght" ${wght.toFixed(0)}, "wdth" 100, "slnt" 0, "GRAD" 0`;
+              span.style.transform = "scale(1)";
+            } else {
+              span.style.fontVariationSettings = `"wght" 620, "wdth" 100, "slnt" 0, "GRAD" 0`;
+              span.style.transform = "scale(1)";
+            }
+          });
+        });
+      }
+
+      /* --- MODE 2: ACOUSTIC INK (WEBGL LIQUID / CYMATIC RIPPLE) --- */
+      function renderMode2Ink(t) {
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.useProgram(inkProg);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+        const posLoc = gl.getAttribLocation(inkProg, "aPos");
+        gl.enableVertexAttribArray(posLoc);
+        gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+        for (let i = 0; i < 3; i++) {
+          gl.activeTexture(gl.TEXTURE0 + i);
+          gl.bindTexture(gl.TEXTURE_2D, colTextures[i]);
+          gl.uniform1i(gl.getUniformLocation(inkProg, `uTex${i}`), i);
+        }
+
+        gl.uniform1f(gl.getUniformLocation(inkProg, "uTime"), t);
+        gl.uniform3f(gl.getUniformLocation(inkProg, "uEnergy"), telemetry.colEnergy[0], telemetry.colEnergy[1], telemetry.colEnergy[2]);
+        gl.uniform1f(gl.getUniformLocation(inkProg, "uBass"), telemetry.bass);
+        gl.uniform1f(gl.getUniformLocation(inkProg, "uMid"), telemetry.mid);
+        gl.uniform1f(gl.getUniformLocation(inkProg, "uTreble"), telemetry.treble);
+        gl.uniform1f(gl.getUniformLocation(inkProg, "uTransient"), telemetry.transient);
+        gl.uniform1f(gl.getUniformLocation(inkProg, "uSharpness"), telemetry.sharpness);
+        gl.uniform2f(gl.getUniformLocation(inkProg, "uTouchPos"), telemetry.touchPos[0], telemetry.touchPos[1]);
+        gl.uniform1f(gl.getUniformLocation(inkProg, "uTouchCol"), telemetry.touchCol);
+        gl.uniform1f(gl.getUniformLocation(inkProg, "uRippleTime"), telemetry.rippleTime);
+        gl.uniform2f(gl.getUniformLocation(inkProg, "uRes"), glCanvas.width, glCanvas.height);
+
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+
+      /* --- MODE 3: PAPER RELIEF (WEBGL 3D SCULPTURAL PAPER STRIP) --- */
+      function renderMode3Relief(t) {
+        gl.clearColor(0.965, 0.957, 0.933, 1.0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.useProgram(reliefProg);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, meshBuf);
+        const gridLoc = gl.getAttribLocation(reliefProg, "aGrid");
+        gl.enableVertexAttribArray(gridLoc);
+        gl.vertexAttribPointer(gridLoc, 2, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, meshIdxBuf);
+
+        gl.uniform1f(gl.getUniformLocation(reliefProg, "uTime"), t);
+        gl.uniform1f(gl.getUniformLocation(reliefProg, "uBass"), telemetry.bass);
+        gl.uniform1f(gl.getUniformLocation(reliefProg, "uMid"), telemetry.mid);
+        gl.uniform1f(gl.getUniformLocation(reliefProg, "uTransient"), telemetry.transient);
+        gl.uniform1f(gl.getUniformLocation(reliefProg, "uSharpness"), telemetry.sharpness);
+
+        for (let i = 0; i < 3; i++) {
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, colTextures[i]);
+          gl.uniform1i(gl.getUniformLocation(reliefProg, "uTex"), 0);
+          gl.uniform1f(gl.getUniformLocation(reliefProg, "uColOffset"), i);
+          gl.uniform1f(gl.getUniformLocation(reliefProg, "uEnergy"), telemetry.colEnergy[i]);
+          gl.drawElements(gl.TRIANGLES, meshIdxCount, gl.UNSIGNED_SHORT, 0);
+        }
+      }
+
+      /* =======================================================================
+         8. EVENT BINDING & BOOTSTRAP
+         ======================================================================= */
+      modeBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          visualMode = Number(btn.dataset.mode);
+          modeBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-pressed", String(active));
+          });
+          const isGL = visualMode === 2 || visualMode === 3;
+          stageWrap.classList.toggle("mode-webgl", isGL);
+          glCanvas.classList.toggle("is-visible", isGL);
+          if (isGL) {
+            resizeCanvas();
+          }
         });
       });
+
+      volCols.forEach((col) => {
+        col.addEventListener("click", (e) => {
+          const vol = Number(col.dataset.vol);
+          const rect = col.getBoundingClientRect();
+          const normX = clamp((e.clientX - rect.left) / rect.width, 0, 1);
+          const normY = clamp((e.clientY - rect.top) / rect.height, 0, 1);
+          handleVolumeTap(vol, normX, normY);
+        });
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+
+      window.onload = () => {
+        initWebGL();
+        resizeCanvas();
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(() => updateColumnTextures(true));
+        }
+        requestAnimationFrame(animate);
+      };
     })();
   </script>
 </body>
