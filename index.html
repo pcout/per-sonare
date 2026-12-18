@@ -2,38 +2,37 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#F6F4EE" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#F6F4EE" />
   <meta name="apple-mobile-web-app-title" content="Visual Timeline" />
-  <title>Visual Timeline — Pedro Coutinho, 2026</title>
+  <title>Visual Timeline</title>
 
-  <!-- Variable Display Font: Archivo (strictly alphabetical axes) -->
+  <!-- Inline PWA Manifest for Fullscreen Mobile Launch -->
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Visual%20Timeline%22%2C%22short_name%22%3A%22Timeline%22%2C%22display%22%3A%22fullscreen%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%23F6F4EE%22%2C%22theme_color%22%3A%22%23F6F4EE%22%2C%22start_url%22%3A%22.%22%7D" />
+
+  <!-- Google Font: Archivo (Variable Bold Grotesque with strong fallback) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet" />
 
   <style>
     /* =========================================================================
        Visual Timeline of the History of Graphic Design — Pedro Coutinho, 2026
-       Interactive 5-Mode Play-State Prototype + Pure Native Web Audio Engine
-       Zero external JS dependencies · Zero shaky typography · Zero play/stop icons
+       Single-NFC-Tag Soundscape Companion · Mode 03. Poster (Exhibition Flip)
+       Zero external JS libraries · Zero external audio · Pure Web Audio API
        ========================================================================= */
     :root {
-      --desk: #ECE9E1;
       --paper: #F6F4EE;
-      --divider: #DEDAD0;
-      --ink-header: #4A4742;
-      --ink-idle: #3A3835;
-      --ink-dim: #C8C3B9;
-      --ink-vermilion: #C82E25;
-      --ink-vermilion-deep: #B9261E;
-      --ink-era-active: #2A2826;
-      --ink-era-muted: #9B968D;
-      --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
-      --font-ui: "Archivo", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --ink: #22211F;
+      --vermilion: #C82E25;
+      --muted: #9D988F;
+      --dim-word: #BDB8AE;
+      --hairline: rgba(34, 33, 31, 0.11);
+      --font-display: 'Archivo', 'Helvetica Neue', 'Arial Black', Arial, sans-serif;
+      --font-ui: 'Archivo', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
     }
 
     *, *::before, *::after {
@@ -45,10 +44,11 @@
 
     html, body {
       width: 100%;
+      height: 100vh;
       height: 100dvh;
       overflow: hidden;
-      background-color: var(--desk);
-      color: var(--ink-idle);
+      background-color: var(--paper);
+      color: var(--ink);
       font-family: var(--font-ui);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -57,195 +57,123 @@
       touch-action: manipulation;
     }
 
-    /* Centered phone-proportioned companion stage on desktop viewports > 560px */
-    .viewport-wrap {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      height: 100dvh;
-      background-color: var(--desk);
-    }
-
+    /* 3-Row Editorial Grid: Header / 3 Vertical Columns / Era Strip */
     .app-shell {
       position: relative;
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
       width: 100%;
+      height: 100vh;
       height: 100dvh;
       background-color: var(--paper);
+      overflow: hidden;
       padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: env(safe-area-inset-bottom, 0px);
-      overflow: hidden;
     }
 
-    @media (min-width: 561px) {
-      .app-shell {
-        width: 430px;
-        max-width: 94vw;
-        height: 100dvh;
-        box-shadow: 0 0 0 1px rgba(58, 56, 53, 0.08), 0 24px 60px rgba(42, 40, 38, 0.08);
-      }
-    }
-
-    /* Subtle editorial paper grain overlay (3.5% opacity) */
+    /* Very subtle matte paper grain texture */
     .paper-grain {
-      position: absolute;
+      position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 60;
-      opacity: 0.035;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      z-index: 40;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
     /* =========================================================================
-       TOP PROTOTYPE SELECTOR STRIP (compact, unobtrusive, hairline separated)
-       ========================================================================= */
-    .proto-strip {
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 0.42rem;
-      padding: 0.62rem 0.65rem 0.56rem;
-      background-color: var(--paper);
-      border-bottom: 1px solid var(--divider);
-      z-index: 20;
-    }
-
-    .proto-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.24rem;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .proto-row::-webkit-scrollbar {
-      display: none;
-    }
-
-    .mode-btn,
-    .line-toggle {
-      appearance: none;
-      border: 1px solid var(--divider);
-      background: transparent;
-      color: var(--ink-era-muted);
-      font-family: var(--font-ui);
-      font-size: 0.62rem;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      padding: 0.30rem 0.48rem;
-      border-radius: 3px;
-      cursor: pointer;
-      white-space: nowrap;
-      line-height: 1;
-      transition: color 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
-    }
-
-    .mode-btn:hover,
-    .line-toggle:hover {
-      color: var(--ink-idle);
-      border-color: #C7C2B6;
-    }
-
-    .mode-btn.is-selected {
-      background-color: var(--ink-era-active);
-      border-color: var(--ink-era-active);
-      color: var(--paper);
-      font-weight: 600;
-    }
-
-    .line-toggle {
-      border-style: dashed;
-      margin-left: 0.16rem;
-      border-radius: 999px;
-      padding: 0.30rem 0.54rem;
-    }
-
-    .line-toggle.is-on {
-      border-style: solid;
-      border-color: var(--ink-vermilion);
-      color: var(--ink-vermilion);
-      background-color: rgba(200, 46, 37, 0.06);
-      font-weight: 600;
-    }
-
-    .line-toggle.is-locked {
-      opacity: 0.65;
-      cursor: default;
-    }
-
-    .proto-caption {
-      font-size: 0.63rem;
-      font-weight: 400;
-      color: var(--ink-era-muted);
-      text-align: center;
-      letter-spacing: 0.015em;
-      line-height: 1.25;
-      min-height: 0.85rem;
-    }
-
-    /* =========================================================================
-       MINIMALIST COMPANION HEADER
+       1. TOP HEADER — Title + Borderless Soundscape Palette Selector
        ========================================================================= */
     .header {
-      position: relative;
-      flex-shrink: 0;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      height: 2.75rem;
-      padding: 0 2.5rem;
-      border-bottom: 1px solid var(--divider);
-      z-index: 15;
+      gap: 0.52rem;
+      padding: 0.92rem 1rem 0.78rem;
+      border-bottom: 1px solid var(--hairline);
+      background-color: var(--paper);
+      z-index: 10;
     }
 
     .header-title {
       font-family: var(--font-ui);
-      font-size: 0.70rem;
-      font-weight: 500;
-      letter-spacing: 0.24em;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.28em;
       text-transform: uppercase;
-      color: var(--ink-header);
+      color: var(--ink);
       line-height: 1;
+      padding-left: 0.28em; /* Optical centering for tracked caps */
       white-space: nowrap;
-      padding-left: 0.24em; /* Optical centering */
     }
 
-    .fs-btn {
-      position: absolute;
-      right: 0.65rem;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 1.75rem;
-      height: 1.75rem;
+    .engine-row {
       display: flex;
       align-items: center;
       justify-content: center;
-      background: transparent;
-      border: none;
-      color: var(--ink-era-muted);
-      cursor: pointer;
-      opacity: 0.6;
-      transition: opacity 0.2s ease, color 0.2s ease;
+      gap: 0.65rem;
+      flex-wrap: wrap;
     }
 
-    .fs-btn:hover {
-      opacity: 1;
-      color: var(--ink-idle);
+    .engine-sep {
+      color: var(--muted);
+      font-size: 10px;
+      opacity: 0.55;
+      pointer-events: none;
+      line-height: 1;
+    }
+
+    .engine-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 0.14rem 0.08rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.34rem;
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.28s ease;
+    }
+
+    .engine-btn:hover {
+      color: var(--ink);
+    }
+
+    .engine-btn.is-active {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .engine-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background-color: var(--vermilion);
+      flex-shrink: 0;
+      display: none;
+    }
+
+    .engine-btn.is-active .engine-dot {
+      display: inline-block;
     }
 
     /* =========================================================================
-       MAIN STAGE — 3 EQUAL VERTICAL COLUMNS (GRAPHIC · DESIGN · HISTORY)
+       2. MAIN 3-COLUMN STAGE (03. Poster Exhibition Flip)
        ========================================================================= */
     .columns-stage {
-      flex: 1 1 auto;
-      min-height: 0;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       width: 100%;
+      height: 100%;
+      min-height: 0;
       position: relative;
     }
 
@@ -266,34 +194,50 @@
     }
 
     .vol-col + .vol-col {
-      border-left: 1px solid var(--divider);
+      border-left: 1px solid var(--hairline);
     }
 
     .vol-col:focus-visible::after {
-      content: "";
+      content: '';
       position: absolute;
       inset: 6px;
-      border: 1px solid var(--ink-vermilion);
+      border: 1px solid var(--vermilion);
       pointer-events: none;
-      z-index: 30;
+      z-index: 20;
     }
 
-    /* Mode 03 Poster Background Layer (smooth matte vermilion flood) */
+    /* Full-bleed matte exhibition vermilion poster flood */
     .poster-bg {
       position: absolute;
       inset: 0;
-      background-color: var(--ink-vermilion);
+      background-color: var(--vermilion);
       opacity: 0;
       pointer-events: none;
       z-index: 1;
-      transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: opacity, background-color, background-image;
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity;
     }
 
-    /* Rigid, bold, bottom-to-top (-90deg) display word */
+    /* Subtle warm gallery-light ink tide inside active vermilion field */
+    .ink-tide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, background;
+    }
+
+    .vol-col.is-active .poster-bg,
+    .vol-col.is-active .ink-tide {
+      opacity: 1;
+    }
+
+    /* Completely rigid bold monumental word rotated -90deg (bottom-to-top) */
     .word-wrap {
       position: relative;
-      z-index: 2;
+      z-index: 3;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -308,140 +252,43 @@
       transform: rotate(-90deg);
       transform-origin: center center;
       font-family: var(--font-display);
-      font-size: 64px; /* Computed uniformly by JS + ResizeObserver */
-      font-weight: 860;
+      font-size: 64px; /* Computed uniformly via JS + ResizeObserver */
+      font-weight: 800;
       font-variation-settings: "wght" 860, "wdth" 102;
       line-height: 0.9;
       letter-spacing: -0.015em;
       text-transform: uppercase;
-      color: var(--ink-idle);
-      transition: color 0.58s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: color, letter-spacing;
+      color: var(--ink);
+      transition: color 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Idle / Active / Dim color states */
     .vol-col.is-dim .word {
-      color: var(--ink-dim);
+      color: var(--dim-word);
     }
 
     .vol-col.is-active .word {
-      color: var(--ink-vermilion);
-    }
-
-    /* Mode 02 Sheen: diagonal mirror light across active letterforms */
-    .app-shell[data-mode="sheen"] .vol-col.is-active .word {
-      color: transparent;
-      background-image: linear-gradient(
-        118deg,
-        #B9261E 0%,
-        #B9261E 36%,
-        #E97C6A 47%,
-        #F7DDD0 50%,
-        #E97C6A 53%,
-        #B9261E 64%,
-        #B9261E 100%
-      );
-      background-size: 260% 260%;
-      background-position: var(--sheen-pos, 50%) var(--sheen-pos, 50%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      transition: color 0.35s ease;
-    }
-
-    /* Mode 03 Poster: inverted paper-white word on matte vermilion flood */
-    .app-shell[data-mode="poster"] .vol-col.is-active .poster-bg {
-      opacity: 1;
-    }
-
-    .app-shell[data-mode="poster"] .vol-col.is-active .word {
       color: var(--paper);
     }
 
-    /* Mode 01 Aperture: pixel-aligned knockout disc layer */
-    .aperture-layer {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background-color: var(--ink-vermilion);
-      pointer-events: none;
-      z-index: 4;
-      opacity: 0;
-      clip-path: circle(0px at 50% 50%);
-      -webkit-clip-path: circle(0px at 50% 50%);
-      will-change: clip-path, opacity;
-      transition: opacity 0.25s ease;
-    }
-
-    .aperture-layer .word {
-      color: var(--paper) !important;
-      background-image: none !important;
-    }
-
-    /* Mode 04 Registration Hairline (+ optional '+ Line' overlay) */
-    .hairline-el {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 1px;
-      background-color: var(--ink-vermilion);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 8;
-      transform: translateY(0px);
-      will-change: transform, opacity;
-    }
-
-    .hairline-el::before,
-    .hairline-el::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      width: 5px;
-      height: 1px;
-      background-color: inherit;
-    }
-
-    .hairline-el::before {
-      left: 0;
-    }
-
-    .hairline-el::after {
-      right: 0;
-    }
-
-    /* Hairline switches to translucent paper-white on Poster mode */
-    .app-shell[data-mode="poster"] .hairline-el {
-      background-color: rgba(246, 244, 238, 0.92);
-    }
-
-    /* Subtle dark/white contrast on Aperture knockout */
-    .app-shell[data-mode="aperture"] .hairline-el {
-      background-color: rgba(42, 40, 38, 0.55);
-    }
-
     /* =========================================================================
-       BOTTOM ERA STRIP (clean, unboxed, zero button borders)
+       3. BOTTOM ERA ROW — Borderless Hypertextual Links
        ========================================================================= */
     .era-footer {
-      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 3.45rem;
-      padding: 0.72rem 0.9rem;
-      border-top: 1px solid var(--divider);
+      min-height: 3.6rem;
+      padding: 0.8rem 1rem;
+      border-top: 1px solid var(--hairline);
       background-color: var(--paper);
-      z-index: 15;
+      z-index: 10;
     }
 
     .era-prompt {
-      font-size: 0.74rem;
+      font-size: 11.5px;
       font-weight: 400;
-      letter-spacing: 0.04em;
-      color: var(--ink-era-muted);
+      letter-spacing: 0.06em;
+      color: var(--muted);
     }
 
     .era-list {
@@ -449,36 +296,36 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      column-gap: 1.05rem;
-      row-gap: 0.35rem;
-      width: 100%;
+      column-gap: 1.1rem;
+      row-gap: 0.42rem;
+      max-width: 100%;
     }
 
-    .era-label {
+    .era-btn {
       appearance: none;
       border: none;
       background: transparent;
-      padding: 0.16rem 0.05rem;
+      padding: 0.14rem 0.05rem;
       display: inline-flex;
       align-items: center;
-      gap: 0.32rem;
+      gap: 0.34rem;
       font-family: var(--font-ui);
-      font-size: 0.70rem;
+      font-size: 11.5px;
       font-weight: 400;
-      letter-spacing: 0.01em;
+      letter-spacing: 0.015em;
       line-height: 1.25;
-      color: var(--ink-era-muted);
+      color: var(--muted);
       cursor: pointer;
       white-space: nowrap;
       transition: color 0.25s ease;
     }
 
-    .era-label:hover {
-      color: var(--ink-idle);
+    .era-btn:hover {
+      color: var(--ink);
     }
 
-    .era-label.is-active {
-      color: var(--ink-era-active);
+    .era-btn.is-active {
+      color: var(--ink);
       font-weight: 600;
     }
 
@@ -486,249 +333,196 @@
       width: 5px;
       height: 5px;
       border-radius: 50%;
-      background-color: var(--ink-vermilion);
+      background-color: var(--vermilion);
       flex-shrink: 0;
       display: none;
     }
 
-    .era-label.is-active .era-dot {
+    .era-btn.is-active .era-dot {
       display: inline-block;
     }
   </style>
 </head>
 <body>
-  <div class="viewport-wrap">
-    <main class="app-shell" id="appShell" data-mode="aperture">
-      <div class="paper-grain" aria-hidden="true"></div>
+  <div class="paper-grain" aria-hidden="true"></div>
 
-      <!-- Top Prototype Selector Strip -->
-      <nav class="proto-strip" aria-label="Play-state visual modes">
-        <div class="proto-row">
-          <button type="button" class="mode-btn is-selected" data-mode="aperture">01 Aperture</button>
-          <button type="button" class="mode-btn" data-mode="sheen">02 Sheen</button>
-          <button type="button" class="mode-btn" data-mode="poster">03 Poster</button>
-          <button type="button" class="mode-btn" data-mode="hairline">04 Hairline</button>
-          <button type="button" class="mode-btn" data-mode="breathe">05 Breathe</button>
-          <button type="button" class="line-toggle" id="lineToggle" aria-pressed="false">+ Line</button>
-        </div>
-        <p class="proto-caption" id="protoCaption">Sliding 40 mm aperture knockout — slow harmonic swell</p>
+  <main class="app-shell" id="appShell">
+    <!-- Top Header: Minimal Title + Borderless Soundscape Engine Selector -->
+    <header class="header">
+      <h1 class="header-title">VISUAL TIMELINE</h1>
+      <nav class="engine-row" aria-label="Soundscape engine palette">
+        <button type="button" class="engine-btn is-active" data-engine="tape" aria-pressed="true">
+          <span class="engine-dot" aria-hidden="true"></span><span>Tape Archive</span>
+        </button>
+        <span class="engine-sep" aria-hidden="true">·</span>
+        <button type="button" class="engine-btn" data-engine="foley" aria-pressed="false">
+          <span class="engine-dot" aria-hidden="true"></span><span>Foley</span>
+        </button>
+        <span class="engine-sep" aria-hidden="true">·</span>
+        <button type="button" class="engine-btn" data-engine="ensemble" aria-pressed="false">
+          <span class="engine-dot" aria-hidden="true"></span><span>Ensemble</span>
+        </button>
       </nav>
+    </header>
 
-      <!-- Minimalist Header -->
-      <header class="header">
-        <h1 class="header-title">VISUAL TIMELINE</h1>
-        <button type="button" class="fs-btn" id="fsBtn" aria-label="Toggle fullscreen" title="Fullscreen">
-          <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square">
-            <path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9" />
-          </svg>
-        </button>
-      </header>
+    <!-- Main 3 Vertical Volume Columns (03. Poster Exhibition Flip) -->
+    <section class="columns-stage" id="columnsStage" aria-label="Select a volume">
+      <button type="button" class="vol-col" data-vol="1" aria-label="Volume 1: GRAPHIC" aria-pressed="false">
+        <div class="poster-bg" aria-hidden="true"></div>
+        <div class="ink-tide" aria-hidden="true"></div>
+        <div class="word-wrap"><span class="word">GRAPHIC</span></div>
+      </button>
 
-      <!-- Main 3-Column Stage -->
-      <section class="columns-stage" id="columnsStage" aria-label="Select a volume">
-        <!-- Vol 1: GRAPHIC -->
-        <button type="button" class="vol-col" data-vol="1" aria-label="Volume 1: GRAPHIC" aria-pressed="false">
-          <div class="poster-bg" aria-hidden="true"></div>
-          <div class="word-wrap"><span class="word base-word">GRAPHIC</span></div>
-          <div class="aperture-layer" aria-hidden="true"><span class="word dup-word">GRAPHIC</span></div>
-          <div class="hairline-el" aria-hidden="true"></div>
-        </button>
+      <button type="button" class="vol-col" data-vol="2" aria-label="Volume 2: DESIGN" aria-pressed="false">
+        <div class="poster-bg" aria-hidden="true"></div>
+        <div class="ink-tide" aria-hidden="true"></div>
+        <div class="word-wrap"><span class="word">DESIGN</span></div>
+      </button>
 
-        <!-- Vol 2: DESIGN -->
-        <button type="button" class="vol-col" data-vol="2" aria-label="Volume 2: DESIGN" aria-pressed="false">
-          <div class="poster-bg" aria-hidden="true"></div>
-          <div class="word-wrap"><span class="word base-word">DESIGN</span></div>
-          <div class="aperture-layer" aria-hidden="true"><span class="word dup-word">DESIGN</span></div>
-          <div class="hairline-el" aria-hidden="true"></div>
-        </button>
+      <button type="button" class="vol-col" data-vol="3" aria-label="Volume 3: HISTORY" aria-pressed="false">
+        <div class="poster-bg" aria-hidden="true"></div>
+        <div class="ink-tide" aria-hidden="true"></div>
+        <div class="word-wrap"><span class="word">HISTORY</span></div>
+      </button>
+    </section>
 
-        <!-- Vol 3: HISTORY -->
-        <button type="button" class="vol-col" data-vol="3" aria-label="Volume 3: HISTORY" aria-pressed="false">
-          <div class="poster-bg" aria-hidden="true"></div>
-          <div class="word-wrap"><span class="word base-word">HISTORY</span></div>
-          <div class="aperture-layer" aria-hidden="true"><span class="word dup-word">HISTORY</span></div>
-          <div class="hairline-el" aria-hidden="true"></div>
-        </button>
-      </section>
-
-      <!-- Bottom Unboxed Era Strip -->
-      <footer class="era-footer" id="eraFooter" aria-live="polite">
-        <span class="era-prompt">Tap a volume to listen</span>
-      </footer>
-    </main>
-  </div>
+    <!-- Bottom Borderless Era Row -->
+    <footer class="era-footer" id="eraFooter" aria-live="polite">
+      <span class="era-prompt">Select a volume</span>
+    </footer>
+  </main>
 
   <script>
     (() => {
-      "use strict";
+      'use strict';
 
       /* =======================================================================
-         1. VOLUMES, ERAS & MODE DESCRIPTIONS
+         1. DATA & UTILITIES
          ======================================================================= */
-      const MODE_CAPTIONS = {
-        aperture: "Sliding 40 mm aperture knockout — slow harmonic swell",
-        sheen:    "Diagonal gallery light drifting across the mirror ink",
-        poster:   "Exhibition-poster color flip with slow vermilion tonal tide",
-        hairline: "1 px registration hairline tracking the drift to the next era jump",
-        breathe:  "Single-axis accordion letter-spacing breath (zero weight/scale jitter)"
-      };
-
       const VOLUMES = {
         1: {
-          word: "GRAPHIC",
-          space: "scriptorium",
+          word: 'GRAPHIC',
           eras: [
-            { id: "antiquity",     label: "Antiquity" },
-            { id: "medieval",      label: "Medieval" },
-            { id: "early-print",   label: "Early Print" },
-            { id: "fin-de-siecle", label: "Fin-de-Siècle" }
+            { id: 'antiquity',     label: 'Antiquity' },
+            { id: 'medieval',      label: 'Medieval' },
+            { id: 'early-print',   label: 'Early Print' },
+            { id: 'fin-de-siecle', label: 'Fin-de-Siècle' }
           ]
         },
         2: {
-          word: "DESIGN",
-          space: "workshop",
+          word: 'DESIGN',
           eras: [
-            { id: "art-nouveau", label: "Art Nouveau" },
-            { id: "dada",        label: "Dada" },
-            { id: "bauhaus",     label: "Bauhaus & Industrial" },
-            { id: "art-deco",    label: "Art Deco & War" }
+            { id: 'art-nouveau', label: 'Art Nouveau' },
+            { id: 'dada',        label: 'Dada' },
+            { id: 'bauhaus',     label: 'Bauhaus & Industrial' },
+            { id: 'art-deco',    label: 'Art Deco & War' }
           ]
         },
         3: {
-          word: "HISTORY",
-          space: "plate",
+          word: 'HISTORY',
           eras: [
-            { id: "international", label: "International Style" },
-            { id: "psychedelia",   label: "Psychedelia & Pop" },
-            { id: "postmodern",    label: "Postmodern & DIY" },
-            { id: "early-digital", label: "Early Digital" }
+            { id: 'international', label: 'International Style' },
+            { id: 'psychedelia',   label: 'Psychedelia & Pop' },
+            { id: 'postmodern',    label: 'Postmodern & DIY' },
+            { id: 'early-digital', label: 'Early Digital' }
           ]
         }
       };
 
-      const rand = (min, max) => min + Math.random() * (max - min);
-      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
       const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const rand = (lo, hi) => lo + Math.random() * (hi - lo);
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
       const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
-      /* =======================================================================
-         2. DOM REFERENCES & DYNAMIC TYPOGRAPHY SIZING
-         ======================================================================= */
-      const appShell = document.getElementById("appShell");
-      const modeBtns = Array.from(document.querySelectorAll(".mode-btn"));
-      const lineToggle = document.getElementById("lineToggle");
-      const protoCaption = document.getElementById("protoCaption");
-      const columnsStage = document.getElementById("columnsStage");
-      const volCols = Array.from(document.querySelectorAll(".vol-col"));
-      const eraFooter = document.getElementById("eraFooter");
-      const fsBtn = document.getElementById("fsBtn");
+      // Deterministic PRNG (Mulberry32) for clean seeded stereo impulse responses
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
 
-      const colRefs = {};
+      /* =======================================================================
+         2. DOM & UNIFORM MONUMENTAL TYPOGRAPHY SIZING
+         ======================================================================= */
+      const columnsStage = document.getElementById('columnsStage');
+      const volCols = Array.from(document.querySelectorAll('.vol-col'));
+      const engineBtns = Array.from(document.querySelectorAll('.engine-btn'));
+      const eraFooter = document.getElementById('eraFooter');
+
+      const colMap = {};
       volCols.forEach((col) => {
         const v = Number(col.dataset.vol);
-        colRefs[v] = {
+        colMap[v] = {
           col,
-          posterBg: col.querySelector(".poster-bg"),
-          baseWord: col.querySelector(".base-word"),
-          apertureLayer: col.querySelector(".aperture-layer"),
-          dupWord: col.querySelector(".dup-word"),
-          hairline: col.querySelector(".hairline-el")
+          word: col.querySelector('.word'),
+          inkTide: col.querySelector('.ink-tide')
         };
       });
-
-      let colWidth = 120;
-      let colHeight = 500;
 
       function fitTypography() {
         const rect = columnsStage.getBoundingClientRect();
         if (rect.width < 20 || rect.height < 20) return;
-        colWidth = rect.width / 3;
-        colHeight = rect.height;
 
-        // Measure longest word ("HISTORY") at reference 100px with slight breathing headroom
-        const refSize = 100;
-        const probe = colRefs[3].baseWord;
-        probe.style.fontSize = refSize + "px";
-        probe.style.letterSpacing = "0.055em";
-        const spanLen = probe.scrollWidth || 500;
-        probe.style.letterSpacing = "-0.015em";
+        const colW = rect.width / 3;
+        const colH = rect.height;
 
-        // Reserve space so expanded accordion letters in Mode 05 never clip
-        const sizeByHeight = (colHeight * 0.72) * (refSize / spanLen);
-        // Keep bold cap height (~0.72em in Archivo) comfortable inside column width
-        const sizeByWidth = (colWidth * 0.62) / 0.72;
-        const target = clamp(Math.min(sizeByHeight, sizeByWidth), 26, 175);
+        // Measure longest word ("HISTORY") at reference 100px
+        const ref = 100;
+        const probe = colMap[3].word;
+        probe.style.fontSize = ref + 'px';
+        const measured = probe.scrollWidth || 500;
 
-        for (const v of [1, 2, 3]) {
-          colRefs[v].baseWord.style.fontSize = target.toFixed(2) + "px";
-          colRefs[v].dupWord.style.fontSize = target.toFixed(2) + "px";
-        }
+        // Fill ~76% of column height and stay comfortably inside column width
+        const byHeight = (colH * 0.76) * (ref / measured);
+        const byWidth = (colW * 0.66) / 0.73;
+        const finalSize = clamp(Math.min(byHeight, byWidth), 26, 220);
+
+        [1, 2, 3].forEach((v) => {
+          colMap[v].word.style.fontSize = finalSize.toFixed(2) + 'px';
+        });
       }
 
       if (window.ResizeObserver) {
         const ro = new ResizeObserver(() => fitTypography());
         ro.observe(columnsStage);
       }
-      window.addEventListener("resize", fitTypography, { passive: true });
+      window.addEventListener('resize', fitTypography, { passive: true });
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(fitTypography);
       }
 
       /* =======================================================================
-         3. PROTOTYPE MODE STATE & FULLSCREEN / WAKE LOCK
+         3. FULLSCREEN (SYNCHRONOUS) & SCREEN WAKE LOCK
          ======================================================================= */
-      let currentMode = "aperture";
-      let lineOverlayOn = false;
-
-      let activeVol = null;          // null | 1 | 2 | 3
-      let activeEraIdx = 0;          // 0..3
-      let eraStartTime = 0;          // performance.now()
-      let eraDurationMs = 40000;     // 35–45s
-      let autoJumpTimer = null;
       let wakeLock = null;
 
-      function setMode(mode) {
-        currentMode = mode;
-        appShell.setAttribute("data-mode", mode);
-        modeBtns.forEach((b) => b.classList.toggle("is-selected", b.dataset.mode === mode));
-        protoCaption.textContent = MODE_CAPTIONS[mode] || "";
-
-        if (mode === "hairline") {
-          lineToggle.classList.add("is-on", "is-locked");
-          lineToggle.setAttribute("aria-pressed", "true");
-        } else {
-          lineToggle.classList.remove("is-locked");
-          lineToggle.classList.toggle("is-on", lineOverlayOn);
-          lineToggle.setAttribute("aria-pressed", String(lineOverlayOn));
+      function enterFullscreenSync() {
+        const el = document.documentElement;
+        if (document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement) {
+          return;
+        }
+        const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+        if (!req) return;
+        try {
+          const res = req.call(el, { navigationUI: 'hide' });
+          if (res && typeof res.catch === 'function') res.catch(() => {});
+        } catch (_) {
+          try {
+            const res = req.call(el);
+            if (res && typeof res.catch === 'function') res.catch(() => {});
+          } catch (_) {}
         }
       }
 
-      modeBtns.forEach((btn) => {
-        btn.addEventListener("click", () => setMode(btn.dataset.mode));
-      });
-
-      lineToggle.addEventListener("click", () => {
-        if (currentMode === "hairline") return;
-        lineOverlayOn = !lineOverlayOn;
-        lineToggle.classList.toggle("is-on", lineOverlayOn);
-        lineToggle.setAttribute("aria-pressed", String(lineOverlayOn));
-      });
-
-      fsBtn.addEventListener("click", () => {
-        try {
-          if (!document.fullscreenElement) {
-            document.documentElement.requestFullscreen?.({ navigationUI: "hide" }).catch(() => {});
-          } else {
-            document.exitFullscreen?.().catch(() => {});
-          }
-        } catch (_) {}
-      });
-
       async function acquireWakeLock() {
         try {
-          if ("wakeLock" in navigator && !wakeLock) {
-            wakeLock = await navigator.wakeLock.request("screen");
-            wakeLock.addEventListener("release", () => { wakeLock = null; });
+          if ('wakeLock' in navigator && !wakeLock && document.visibilityState === 'visible') {
+            wakeLock = await navigator.wakeLock.request('screen');
+            wakeLock.addEventListener('release', () => { wakeLock = null; });
           }
         } catch (_) {}
       }
@@ -744,244 +538,179 @@
         }
       }
 
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && activeVol !== null) {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && activeVol !== null) {
           acquireWakeLock();
         }
       });
 
       /* =======================================================================
-         4. ORGANIC NATIVE WEB AUDIO ENGINE (ZERO EXTERNAL LIBRARIES)
-            - Analog tape WaveShaper + mobile-friendly EQ + Compressor
-            - 3 Procedural Stereo ConvolverNode Impulse Responses
-            - Real Karplus-Strong plucked string synthesis
-            - Wood/stone/paper foley percussion + felt piano + bowed swells
-            - Living room-air noise floor per volume (~-46 to -52 dB)
+         4. SHARED MASTER WEB AUDIO ARCHITECTURE
          ======================================================================= */
       let ctx = null;
-      let masterIn = null;
+      let masterBus = null;
       let analyser = null;
-      let analyserBuf = null;
-      let spaces = {};
-      let noiseBufs = {};
-      let volBus = { 1: null, 2: null, 3: null };
-      let liveEra = null;
+      let analyserData = null;
+      let revs = {};
+      let noises = {};
+      let activeScene = null;
 
-      function createTapeCurve(drive = 1.65) {
+      function makeAnalogCurve(drive = 1.55) {
         const n = 2048;
-        const c = new Float32Array(n);
+        const curve = new Float32Array(n);
+        const norm = Math.tanh(drive);
         for (let i = 0; i < n; i++) {
           const x = (i * 2) / n - 1;
-          c[i] = Math.tanh(x * drive) / Math.tanh(drive);
+          curve[i] = Math.tanh(x * drive) / norm;
         }
-        return c;
+        return curve;
       }
 
-      function createStereoIR(ac, duration, decay, lpHz, reflCount) {
+      function createSeededIR(ac, seed, duration, decay, lpStartHz, lpEndHz, preDelayMs = 14) {
         const sr = ac.sampleRate;
         const len = Math.floor(sr * duration);
-        const ir = ac.createBuffer(2, len, sr);
-        const alpha = clamp((2 * Math.PI * lpHz) / sr, 0.02, 0.85);
+        const pre = Math.floor(sr * (preDelayMs / 1000));
+        const buf = ac.createBuffer(2, len, sr);
+        const rng = mulberry32(seed);
+
         for (let ch = 0; ch < 2; ch++) {
-          const d = ir.getChannelData(ch);
+          const d = buf.getChannelData(ch);
           let lp = 0;
-          for (let i = 0; i < len; i++) {
-            const t = i / len;
-            const env = Math.pow(1 - t, decay) * (1 - Math.exp(-i / (sr * 0.008)));
-            lp += alpha * ((Math.random() * 2 - 1) - lp);
-            d[i] = lp * env * 0.88;
+          for (let i = pre; i < len; i++) {
+            const prog = (i - pre) / (len - pre);
+            const env = Math.pow(1 - prog, decay) * (1 - Math.exp(-(i - pre) / (sr * 0.012)));
+            const lpHz = lpStartHz + (lpEndHz - lpStartHz) * prog;
+            const alpha = clamp((2 * Math.PI * lpHz) / sr, 0.015, 0.9);
+            const w = rng() * 2 - 1;
+            lp += alpha * (w - lp);
+            d[i] = lp * env * 0.9;
           }
-          for (let r = 0; r < reflCount; r++) {
-            const pos = Math.floor(sr * (0.014 + r * 0.022 + Math.random() * 0.009));
-            if (pos < len) {
-              d[pos] += (Math.random() > 0.5 ? 1 : -1) * (0.32 / (r + 1));
+          // Subtle decorrelated early reflections
+          for (let r = 0; r < 6; r++) {
+            const idx = pre + Math.floor(sr * (0.015 + r * 0.024 + rng() * 0.012));
+            if (idx < len) {
+              d[idx] += (rng() > 0.5 ? 1 : -1) * (0.28 / (r + 1));
             }
           }
         }
-        return ir;
+        return buf;
       }
 
-      function buildNoiseBuffers(ac) {
+      function createNoiseBuffers(ac) {
         const sr = ac.sampleRate;
-        const len = sr * 4;
+        const len = sr * 5;
+        const rng = mulberry32(2026);
 
-        // Pink noise
+        const white = ac.createBuffer(2, len, sr);
         const pink = ac.createBuffer(2, len, sr);
+        const brown = ac.createBuffer(2, len, sr);
+
         for (let ch = 0; ch < 2; ch++) {
-          const d = pink.getChannelData(ch);
-          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          const wd = white.getChannelData(ch);
+          const pd = pink.getChannelData(ch);
+          const bd = brown.getChannelData(ch);
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, last = 0;
           for (let i = 0; i < len; i++) {
-            const w = Math.random() * 2 - 1;
+            const w = rng() * 2 - 1;
+            wd[i] = w * 0.45;
             b0 = 0.99886 * b0 + w * 0.0555179;
             b1 = 0.99332 * b1 + w * 0.0750759;
             b2 = 0.96900 * b2 + w * 0.1538520;
             b3 = 0.86650 * b3 + w * 0.3104856;
             b4 = 0.55000 * b4 + w * 0.5329522;
             b5 = -0.7616 * b5 - w * 0.0168980;
-            d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.06;
+            pd[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.075;
             b6 = w * 0.115926;
-          }
-        }
-
-        // Brown noise
-        const brown = ac.createBuffer(2, len, sr);
-        for (let ch = 0; ch < 2; ch++) {
-          const d = brown.getChannelData(ch);
-          let last = 0;
-          for (let i = 0; i < len; i++) {
-            const w = Math.random() * 2 - 1;
             last = (last + 0.025 * w) / 1.025;
-            d[i] = last * 1.85;
+            bd[i] = last * 1.9;
           }
         }
-
-        // Subtle tactile paper/vinyl crackle
-        const dust = ac.createBuffer(2, len, sr);
-        for (let ch = 0; ch < 2; ch++) {
-          const d = dust.getChannelData(ch);
-          for (let i = 0; i < len; i++) {
-            const r = Math.random();
-            if (r > 0.9995) d[i] = (Math.random() * 2 - 1) * 0.28;
-            else if (r > 0.9986) d[i] = (Math.random() * 2 - 1) * 0.045;
-            else d[i] = 0;
-          }
-        }
-
-        return { pink, brown, dust };
+        return { white, pink, brown };
       }
 
-      // Real Karplus-Strong plucked string AudioBuffer generator
-      function createKarplusStrongBuffer(ac, freq, durationSec = 2.6, damping = 0.494, brightness = 0.72) {
-        const sr = ac.sampleRate;
-        const len = Math.floor(sr * durationSec);
-        const buf = ac.createBuffer(1, len, sr);
-        const out = buf.getChannelData(0);
-        const period = Math.max(2, Math.round(sr / clamp(freq, 55, 1600)));
-        const ring = new Float32Array(period);
+      function ensureAudio() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          ctx = new AC({ latencyHint: 'interactive' });
 
-        // Velocity-shaped warm excitation (filtered noise burst)
-        let prevExc = 0;
-        for (let i = 0; i < period; i++) {
-          const w = Math.random() * 2 - 1;
-          prevExc = prevExc + brightness * (w - prevExc);
-          ring[i] = prevExc;
+          masterBus = ctx.createGain();
+          masterBus.gain.value = 1.0;
+
+          const hpf = ctx.createBiquadFilter();
+          hpf.type = 'highpass';
+          hpf.frequency.value = 58;
+          hpf.Q.value = 0.707;
+
+          const shaper = ctx.createWaveShaper();
+          shaper.curve = makeAnalogCurve(1.55);
+          shaper.oversample = '2x';
+
+          const eqLow = ctx.createBiquadFilter();
+          eqLow.type = 'peaking';
+          eqLow.frequency.value = 280;
+          eqLow.Q.value = 0.9;
+          eqLow.gain.value = 2.0;
+
+          const eqPres = ctx.createBiquadFilter();
+          eqPres.type = 'peaking';
+          eqPres.frequency.value = 3100;
+          eqPres.Q.value = 1.1;
+          eqPres.gain.value = 1.8;
+
+          const lpf = ctx.createBiquadFilter();
+          lpf.type = 'lowpass';
+          lpf.frequency.value = 12000;
+          lpf.Q.value = 0.6;
+
+          const comp = ctx.createDynamicsCompressor();
+          comp.threshold.value = -18;
+          comp.knee.value = 18;
+          comp.ratio.value = 3.0;
+          comp.attack.value = 0.015;
+          comp.release.value = 0.28;
+
+          const masterGain = ctx.createGain();
+          masterGain.gain.value = 0.88;
+
+          analyser = ctx.createAnalyser();
+          analyser.fftSize = 1024;
+          analyser.smoothingTimeConstant = 0.9;
+          analyserData = new Uint8Array(analyser.frequencyBinCount);
+
+          masterBus.connect(hpf);
+          hpf.connect(shaper);
+          shaper.connect(eqLow);
+          eqLow.connect(eqPres);
+          eqPres.connect(lpf);
+          lpf.connect(comp);
+          comp.connect(masterGain);
+          masterGain.connect(analyser);
+          analyser.connect(ctx.destination);
+
+          // Procedural stereo convolution spaces
+          const buildRev = (seed, dur, dec, lpA, lpB, pre, wetVal) => {
+            const conv = ctx.createConvolver();
+            conv.buffer = createSeededIR(ctx, seed, dur, dec, lpA, lpB, pre);
+            const g = ctx.createGain();
+            g.gain.value = wetVal;
+            conv.connect(g);
+            g.connect(masterBus);
+            return conv;
+          };
+
+          revs = {
+            room:  buildRev(101, 1.4, 2.7, 4600, 1400, 10, 0.36),
+            stone: buildRev(202, 3.6, 2.1, 3400, 900,  22, 0.56),
+            plate: buildRev(303, 2.3, 2.3, 5200, 1800, 14, 0.46)
+          };
+
+          noises = createNoiseBuffers(ctx);
         }
 
-        let ptr = 0;
-        for (let i = 0; i < len; i++) {
-          const nextPtr = (ptr + 1) % period;
-          const sample = ring[ptr];
-          out[i] = sample;
-          ring[ptr] = (ring[ptr] + ring[nextPtr]) * damping;
-          ptr = nextPtr;
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
         }
-        return buf;
-      }
-
-      function initAudio() {
-        if (ctx) return;
-        const AC = window.AudioContext || window.webkitAudioContext;
-        ctx = new AC({ latencyHint: "interactive" });
-
-        masterIn = ctx.createGain();
-        masterIn.gain.value = 0.94;
-
-        // Analog tape soft saturation
-        const shaper = ctx.createWaveShaper();
-        shaper.curve = createTapeCurve(1.65);
-        shaper.oversample = "2x";
-
-        // Roll off mud below 65 Hz for clean mobile speaker reproduction
-        const hpf = ctx.createBiquadFilter();
-        hpf.type = "highpass";
-        hpf.frequency.value = 65;
-        hpf.Q.value = 0.707;
-
-        // Soft presence dip around 3.2 kHz to prevent listening fatigue
-        const presenceDip = ctx.createBiquadFilter();
-        presenceDip.type = "peaking";
-        presenceDip.frequency.value = 3200;
-        presenceDip.Q.value = 1.1;
-        presenceDip.gain.value = -2.8;
-
-        // Warm silk top rolloff (~10 kHz)
-        const topSilk = ctx.createBiquadFilter();
-        topSilk.type = "lowpass";
-        topSilk.frequency.value = 10200;
-        topSilk.Q.value = 0.6;
-
-        // Gentle mastering compressor
-        const comp = ctx.createDynamicsCompressor();
-        comp.threshold.value = -19;
-        comp.knee.value = 26;
-        comp.ratio.value = 2.8;
-        comp.attack.value = 0.025;
-        comp.release.value = 0.28;
-
-        analyser = ctx.createAnalyser();
-        analyser.fftSize = 512;
-        analyser.smoothingTimeConstant = 0.85;
-        analyserBuf = new Uint8Array(analyser.frequencyBinCount);
-
-        masterIn.connect(shaper);
-        shaper.connect(hpf);
-        hpf.connect(presenceDip);
-        presenceDip.connect(topSilk);
-        topSilk.connect(comp);
-        comp.connect(analyser);
-        analyser.connect(ctx.destination);
-
-        // 3 Procedural Stereo Reverb Spaces
-        const makeSpace = (dur, dec, lp, refl, wet) => {
-          const conv = ctx.createConvolver();
-          conv.buffer = createStereoIR(ctx, dur, dec, lp, refl);
-          const g = ctx.createGain();
-          g.gain.value = wet;
-          conv.connect(g);
-          g.connect(masterIn);
-          return conv;
-        };
-
-        spaces = {
-          scriptorium: makeSpace(2.7, 2.35, 2900, 5, 0.50), // Vol 1: Warm stone chamber
-          workshop:    makeSpace(1.25, 2.9, 3900, 6, 0.34), // Vol 2: Tactile print workshop
-          plate:       makeSpace(2.1, 2.2, 3700, 4, 0.44)   // Vol 3: Warm analog studio plate
-        };
-
-        noiseBufs = buildNoiseBuffers(ctx);
-
-        // Per-volume gain buses with ~1.1 s smooth crossfades + living room air floor (~-48 dB)
-        [1, 2, 3].forEach((v) => {
-          const bus = ctx.createGain();
-          bus.gain.value = 0.0001;
-          bus.connect(masterIn);
-
-          const revSend = ctx.createGain();
-          revSend.gain.value = v === 1 ? 0.58 : (v === 2 ? 0.38 : 0.48);
-          bus.connect(revSend);
-          revSend.connect(spaces[VOLUMES[v].space]);
-
-          // Subtle living noise floor per volume
-          const air = ctx.createBufferSource();
-          air.buffer = v === 1 ? noiseBufs.brown : noiseBufs.pink;
-          air.loop = true;
-          const airFlt = ctx.createBiquadFilter();
-          airFlt.type = "bandpass";
-          airFlt.frequency.value = v === 1 ? 260 : (v === 2 ? 820 : 1200);
-          airFlt.Q.value = 0.7;
-          const airGain = ctx.createGain();
-          airGain.gain.value = 0.0065; // ~ -48 dB
-          air.connect(airFlt);
-          airFlt.connect(airGain);
-          airGain.connect(bus);
-          air.start(0);
-
-          volBus[v] = bus;
-        });
-      }
-
-      function unlockMobileAudio() {
-        if (!ctx) return;
+        // Mobile unlock pulse
         try {
           const b = ctx.createBuffer(1, 1, ctx.sampleRate);
           const s = ctx.createBufferSource();
@@ -991,188 +720,67 @@
         } catch (_) {}
       }
 
-      function fadeBus(vol, toVal, sec = 1.1) {
-        if (!ctx || !volBus[vol]) return;
-        const g = volBus[vol].gain;
-        const now = ctx.currentTime;
-        g.cancelScheduledValues(now);
-        g.setValueAtTime(Math.max(0.0001, g.value), now);
-        g.exponentialRampToValueAtTime(Math.max(0.0001, toVal), now + sec);
-      }
-
       /* -----------------------------------------------------------------------
-         Era Scope & Organic Acoustic Voice Builders
+         Clean Scene Scope Lifecycle Helper
          ----------------------------------------------------------------------- */
-      function createEraScope(vol) {
+      function makeScene(reverbKey = 'room', wetAmt = 0.42) {
         const bus = ctx.createGain();
         const now = ctx.currentTime;
         bus.gain.setValueAtTime(0.0001, now);
-        bus.gain.exponentialRampToValueAtTime(1.0, now + 0.9);
-        bus.connect(volBus[vol]);
+        bus.gain.exponentialRampToValueAtTime(1.0, now + 1.15);
+        bus.connect(masterBus);
+
+        const send = ctx.createGain();
+        send.gain.value = wetAmt;
+        bus.connect(send);
+        send.connect(revs[reverbKey] || revs.room);
 
         const timers = [];
         const loops = [];
-        let stopped = false;
+        let alive = true;
 
         const schedule = (ms, fn) => {
+          if (!alive) return;
           const id = window.setTimeout(() => {
-            if (!stopped) fn();
-          }, Math.max(35, ms));
+            if (alive) fn();
+          }, Math.max(25, ms));
           timers.push(id);
           return id;
         };
 
-        const pan = (val) => {
+        const pan = (v) => {
           const p = ctx.createStereoPanner();
-          p.pan.value = clamp(val, -1, 1);
+          p.pan.value = clamp(v, -1, 1);
           return p;
         };
 
-        // Voice 1: Real Karplus-Strong Plucked String
-        const playPluck = (midi, gainVal = 0.22, dur = 2.4, panVal = 0, bright = 0.65) => {
-          const t = ctx.currentTime;
-          const f = mtof(midi) * (1 + rand(-0.0025, 0.0025));
-          const buf = createKarplusStrongBuffer(ctx, f, dur, 0.4935, bright);
-          const src = ctx.createBufferSource();
-          src.buffer = buf;
-          const lp = ctx.createBiquadFilter();
-          lp.type = "lowpass";
-          lp.frequency.setValueAtTime(Math.min(5400, f * 7), t);
-          lp.frequency.exponentialRampToValueAtTime(Math.max(320, f * 1.4), t + dur * 0.75);
-          const g = ctx.createGain();
-          g.gain.setValueAtTime(gainVal, t);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-          const p = pan(panVal);
-          src.connect(lp); lp.connect(g); g.connect(p); p.connect(bus);
-          src.start(t);
+        const trackLoop = (node) => {
+          loops.push(node);
+          return node;
         };
 
-        // Voice 2: Wood / Stone / Paper Foley Percussion
-        const playFoley = (freq, q, dur, gainVal = 0.20, panVal = 0, buf = noiseBufs.pink) => {
+        const playNoiseBurst = (buf, freq, q, dur, gainVal, panVal = 0, type = 'bandpass') => {
+          if (!alive) return;
           const t = ctx.currentTime;
           const src = ctx.createBufferSource();
           src.buffer = buf;
           const flt = ctx.createBiquadFilter();
-          flt.type = "bandpass";
-          flt.frequency.value = freq * (1 + rand(-0.04, 0.04));
+          flt.type = type;
+          flt.frequency.value = freq;
           flt.Q.value = q;
           const g = ctx.createGain();
           g.gain.setValueAtTime(0.0001, t);
-          g.gain.linearRampToValueAtTime(gainVal, t + 0.004);
+          g.gain.linearRampToValueAtTime(gainVal, t + Math.min(0.008, dur * 0.2));
           g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
           const p = pan(panVal);
           src.connect(flt); flt.connect(g); g.connect(p); p.connect(bus);
-          src.start(t, Math.random() * 2.5, dur + 0.06);
+          const offset = Math.random() * Math.max(0.1, buf.duration - dur - 0.1);
+          src.start(t, offset, dur + 0.05);
         };
 
-        // Voice 3: Felt Upright Piano / Warm Mallet Key
-        const playFeltKey = (midi, gainVal = 0.14, dur = 1.9, panVal = 0) => {
-          const t = ctx.currentTime;
-          const f = mtof(midi);
-          // Soft filtered hammer felt thump
-          playFoley(Math.min(1800, f * 2.4), 1.8, 0.045, gainVal * 0.35, panVal, noiseBufs.brown);
-
-          const p = pan(panVal);
-          p.connect(bus);
-          [1, 2.002, 3.005].forEach((ratio, idx) => {
-            const osc = ctx.createOscillator();
-            osc.type = idx === 0 ? "triangle" : "sine";
-            osc.frequency.value = f * ratio * (1 + rand(-0.0018, 0.0018));
-            const lp = ctx.createBiquadFilter();
-            lp.type = "lowpass";
-            lp.frequency.setValueAtTime(Math.min(3400, f * 4.5), t);
-            lp.frequency.exponentialRampToValueAtTime(Math.max(240, f * 1.15), t + dur * 0.7);
-            const g = ctx.createGain();
-            const pk = gainVal / (idx * 1.45 + 1);
-            g.gain.setValueAtTime(0.0001, t);
-            g.gain.linearRampToValueAtTime(pk, t + 0.016);
-            g.gain.exponentialRampToValueAtTime(0.0001, t + dur / (idx * 0.35 + 1));
-            osc.connect(lp); lp.connect(g); g.connect(p);
-            osc.start(t); osc.stop(t + dur + 0.08);
-          });
-        };
-
-        // Voice 4: Bowed / Formant Breath Swell
-        const playSwell = (midis, gainVal = 0.06, dur = 4.6, panVal = 0, lpStart = 320, lpPeak = 1150) => {
-          const t = ctx.currentTime;
-          const p = pan(panVal);
-          p.connect(bus);
-          midis.forEach((m, idx) => {
-            const osc = ctx.createOscillator();
-            osc.type = idx === 0 ? "triangle" : "sawtooth";
-            osc.frequency.value = mtof(m) * (1 + rand(-0.0025, 0.0025));
-            const lfo = ctx.createOscillator();
-            const lfoG = ctx.createGain();
-            lfo.frequency.value = rand(3.2, 4.4);
-            lfoG.gain.value = mtof(m) * 0.0022; // < 4 cents subtle vibrato
-            lfo.connect(lfoG); lfoG.connect(osc.frequency);
-
-            const flt = ctx.createBiquadFilter();
-            flt.type = "lowpass";
-            flt.Q.value = 1.2;
-            flt.frequency.setValueAtTime(lpStart, t);
-            flt.frequency.linearRampToValueAtTime(lpPeak, t + dur * 0.42);
-            flt.frequency.linearRampToValueAtTime(lpStart * 0.9, t + dur);
-
-            const g = ctx.createGain();
-            g.gain.setValueAtTime(0.0001, t);
-            g.gain.linearRampToValueAtTime(gainVal / (idx === 0 ? 1 : 2.1), t + dur * 0.35);
-            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-
-            osc.connect(flt); flt.connect(g); g.connect(p);
-            osc.start(t); lfo.start(t);
-            osc.stop(t + dur + 0.1); lfo.stop(t + dur + 0.1);
-          });
-        };
-
-        // Tape-wow modulated stereo delay send
-        const makeTapeDelay = (delaySec, feedback, lpHz, wetAmt) => {
-          const inp = ctx.createGain();
-          const dL = ctx.createDelay(1.4);
-          const dR = ctx.createDelay(1.4);
-          dL.delayTime.value = delaySec;
-          dR.delayTime.value = delaySec * 1.33;
-
-          const wow = ctx.createOscillator();
-          const wowG = ctx.createGain();
-          wow.frequency.value = 0.42;
-          wowG.gain.value = 0.0018;
-          wow.connect(wowG);
-          wowG.connect(dL.delayTime);
-          wowG.connect(dR.delayTime);
-          wow.start(ctx.currentTime);
-          loops.push(wow);
-
-          const fbL = ctx.createGain(); fbL.gain.value = feedback;
-          const fbR = ctx.createGain(); fbR.gain.value = feedback * 0.92;
-          const lp = ctx.createBiquadFilter();
-          lp.type = "lowpass"; lp.frequency.value = lpHz;
-          const pL = pan(-0.6); const pR = pan(0.6);
-          const wet = ctx.createGain(); wet.gain.value = wetAmt;
-
-          inp.connect(lp);
-          lp.connect(dL); dL.connect(pL); pL.connect(wet);
-          dL.connect(fbL); fbL.connect(dR); dR.connect(pR); pR.connect(wet);
-          dR.connect(fbR); fbR.connect(dL);
-          wet.connect(bus);
-          return inp;
-        };
-
-        const addDustBed = (freq = 1900, gainVal = 0.14) => {
-          const src = ctx.createBufferSource();
-          src.buffer = noiseBufs.dust;
-          src.loop = true;
-          const flt = ctx.createBiquadFilter();
-          flt.type = "bandpass"; flt.frequency.value = freq; flt.Q.value = 0.9;
-          const g = ctx.createGain(); g.gain.value = gainVal;
-          src.connect(flt); flt.connect(g); g.connect(bus);
-          src.start(ctx.currentTime);
-          loops.push(src);
-        };
-
-        const stop = (fadeSec = 0.95) => {
-          if (stopped) return;
-          stopped = true;
+        const stop = (fadeSec = 1.2) => {
+          if (!alive) return;
+          alive = false;
           timers.forEach((id) => clearTimeout(id));
           const t = ctx.currentTime;
           try {
@@ -1181,405 +789,415 @@
             bus.gain.exponentialRampToValueAtTime(0.0001, t + fadeSec);
           } catch (_) {}
           window.setTimeout(() => {
-            loops.forEach((n) => { try { n.stop(); } catch (_) {} });
+            loops.forEach((n) => {
+              try { n.stop(); } catch (_) {}
+              try { n.disconnect(); } catch (_) {}
+            });
+            try { send.disconnect(); } catch (_) {}
             try { bus.disconnect(); } catch (_) {}
-          }, (fadeSec + 0.25) * 1000);
+          }, (fadeSec + 0.35) * 1000);
         };
 
-        return { bus, schedule, playPluck, playFoley, playFeltKey, playSwell, makeTapeDelay, addDustBed, pan, stop };
+        return { bus, isAlive: () => alive, schedule, pan, trackLoop, playNoiseBurst, stop };
       }
 
-      /* -----------------------------------------------------------------------
-         ALL 12 DISTINCT LIVING ERAS
-         ----------------------------------------------------------------------- */
-      function startEra(vol, eraId) {
-        const s = createEraScope(vol);
-        let step = 0;
+      /* =======================================================================
+         5. ENGINE 1: TAPE ARCHIVE (Analog Tape Loops, Wow/Flutter, Musique Concrète)
+         ======================================================================= */
+      function renderTapeLoop(durSec, painterFn) {
+        const sr = ctx.sampleRate;
+        const len = Math.floor(sr * durSec);
+        const buf = ctx.createBuffer(2, len, sr);
+        const L = buf.getChannelData(0);
+        const R = buf.getChannelData(1);
+        painterFn(L, R, sr, len);
+        // Gentle analog hiss + splice crossfade at loop edges
+        const fadeLen = Math.min(Math.floor(sr * 0.045), Math.floor(len * 0.08));
+        for (let i = 0; i < len; i++) {
+          const hiss = (Math.random() * 2 - 1) * 0.0038;
+          L[i] = Math.tanh((L[i] + hiss) * 1.22) * 0.86;
+          R[i] = Math.tanh((R[i] + hiss) * 1.22) * 0.86;
+        }
+        for (let i = 0; i < fadeLen; i++) {
+          const w = i / fadeLen;
+          L[i] *= w; R[i] *= w;
+          L[len - 1 - i] *= w; R[len - 1 - i] *= w;
+        }
+        return buf;
+      }
+
+      function addTapeLayer(s, buf, { gain = 0.3, rate = 1.0, wowHz = 0.45, wowAmt = 0.006, pan = 0, lpHz = 6500, hpHz = 45 } = {}) {
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        src.playbackRate.value = rate;
+
+        const wow = ctx.createOscillator();
+        const wowG = ctx.createGain();
+        wow.frequency.value = wowHz;
+        wowG.gain.value = wowAmt * rate;
+        wow.connect(wowG);
+        wowG.connect(src.playbackRate);
+        wow.start(ctx.currentTime);
+        s.trackLoop(wow);
+
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass'; hp.frequency.value = hpHz;
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass'; lp.frequency.value = lpHz;
+        const g = ctx.createGain();
+        g.gain.value = gain;
+        const p = s.pan(pan);
+
+        src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(p); p.connect(s.bus);
+        src.start(ctx.currentTime, Math.random() * Math.max(0.1, buf.duration * 0.5));
+        s.trackLoop(src);
+        return src;
+      }
+
+      function buildTapeScene(eraId) {
+        const revKey = (eraId === 'antiquity' || eraId === 'medieval') ? 'stone'
+          : (eraId === 'bauhaus' || eraId === 'dada' || eraId === 'early-print') ? 'room' : 'plate';
+        const s = makeScene(revKey, revKey === 'stone' ? 0.56 : 0.42);
 
         switch (eraId) {
-          /* ================= VOLUME 1: GRAPHIC (Scriptorium) ================= */
-          case "antiquity": {
-            // Irregular stone/wood pulse + resonant low open fifths/octaves
-            const pulse = () => {
-              const pat = [1, 0, 0, 1, 0, 1, 0];
-              if (pat[step % 7] && Math.random() < 0.88) {
-                const t = ctx.currentTime;
-                const osc = ctx.createOscillator();
-                osc.type = "sine";
-                const f = step % 7 === 0 ? 78 : 66;
-                osc.frequency.setValueAtTime(f * 1.45, t);
-                osc.frequency.exponentialRampToValueAtTime(f, t + 0.085);
-                const g = ctx.createGain();
-                g.gain.setValueAtTime(0.0001, t);
-                g.gain.linearRampToValueAtTime(0.28, t + 0.008);
-                g.gain.exponentialRampToValueAtTime(0.0001, t + 0.58);
-                osc.connect(g); g.connect(s.bus);
-                osc.start(t); osc.stop(t + 0.65);
-                s.playFoley(rand(220, 420), 2.2, 0.11, 0.14, rand(-0.25, 0.25), noiseBufs.brown);
+          case 'antiquity': {
+            const droneBuf = renderTapeLoop(6.7, (L, R, sr, len) => {
+              const freqs = [73.42, 110.0, 146.83];
+              for (let i = 0; i < len; i++) {
+                const t = i / sr;
+                const env = 0.55 + 0.45 * Math.sin((2 * Math.PI * t) / 6.7 - 1.2);
+                const sig = (Math.sin(2 * Math.PI * freqs[0] * t) * 0.5 +
+                             Math.sin(2 * Math.PI * freqs[1] * t + 0.5) * 0.3 +
+                             Math.sin(2 * Math.PI * freqs[2] * t) * 0.16) * env;
+                L[i] += sig * 0.42; R[i] += sig * 0.38;
               }
-              if (Math.random() < 0.28) {
-                s.playFoley(rand(1300, 2400), 8, 0.04, 0.09, rand(-0.55, 0.55));
-              }
-              step++;
-              s.schedule(rand(360, 440), pulse);
-            };
-            const fifths = () => {
-              const root = pick([38, 43, 45]);
-              s.playSwell([root, root + 7, root + 12], 0.075, rand(4.5, 6.2), rand(-0.2, 0.2), 260, 680);
-              s.schedule(rand(4200, 6200), fifths);
-            };
-            pulse();
-            s.schedule(500, fifths);
+            });
+            const knockBuf = renderTapeLoop(3.9, (L, R, sr, len) => {
+              [0.2, 1.45, 2.35, 3.2].forEach((pos, idx) => {
+                const start = Math.floor(pos * sr);
+                for (let k = 0; k < Math.floor(0.28 * sr) && start + k < len; k++) {
+                  const tk = k / sr;
+                  const f = (idx % 2 === 0 ? 112 : 88) * Math.exp(-tk * 8) + 46;
+                  const v = Math.sin(2 * Math.PI * f * tk) * Math.exp(-tk * 10) * 0.65;
+                  L[start + k] += v * (idx % 2 === 0 ? 0.8 : 0.4);
+                  R[start + k] += v * (idx % 2 === 0 ? 0.4 : 0.8);
+                }
+              });
+            });
+            addTapeLayer(s, droneBuf, { gain: 0.48, wowHz: 0.22, wowAmt: 0.008, lpHz: 950 });
+            addTapeLayer(s, knockBuf, { gain: 0.42, rate: 0.85, wowHz: 0.38, wowAmt: 0.005, lpHz: 1400 });
             break;
           }
 
-          case "medieval": {
-            // Karplus-Strong harp/lute modal fifths + warm chamber chime
-            const modal = [50, 52, 55, 57, 62, 64, 67, 69];
-            const harp = () => {
-              if (Math.random() > 0.22) {
-                const m = pick(modal);
-                s.playPluck(m, 0.22, 2.8, rand(-0.45, 0.45), 0.55);
-                if (Math.random() < 0.45) {
-                  s.schedule(rand(140, 260), () => s.playPluck(m + 7, 0.16, 2.4, rand(-0.45, 0.45), 0.5));
+          case 'medieval': {
+            const choirBuf = renderTapeLoop(6.1, (L, R, sr, len) => {
+              const notes = [146.83, 220.0, 293.66, 329.63];
+              for (let i = 0; i < len; i++) {
+                const t = i / sr;
+                const env = Math.sin((Math.PI * i) / len);
+                let val = 0;
+                notes.forEach((f, idx) => {
+                  val += Math.sin(2 * Math.PI * f * t + idx) * (0.28 / (idx * 0.45 + 1));
+                });
+                L[i] += val * env * 0.52; R[i] += val * env * 0.48;
+              }
+            });
+            const bellBuf = renderTapeLoop(5.3, (L, R, sr, len) => {
+              // Forward & reversed brass bell tail
+              [0.3, 3.0].forEach((pos, idx) => {
+                const start = Math.floor(pos * sr);
+                const d = Math.floor(1.9 * sr);
+                for (let k = 0; k < d && start + k < len; k++) {
+                  const tk = k / sr;
+                  const env = idx === 0 ? Math.exp(-tk * 2.2) : Math.pow(k / d, 2.5);
+                  const f = idx === 0 ? 440 : 587.33;
+                  const sig = (Math.sin(2 * Math.PI * f * tk) + 0.4 * Math.sin(2 * Math.PI * f * 2.75 * tk)) * env * 0.22;
+                  L[start + k] += sig * (idx === 0 ? 0.8 : 0.35);
+                  R[start + k] += sig * (idx === 0 ? 0.35 : 0.8);
+                }
+              });
+            });
+            addTapeLayer(s, choirBuf, { gain: 0.44, rate: 0.5, wowHz: 0.19, wowAmt: 0.007, lpHz: 1800 });
+            addTapeLayer(s, choirBuf, { gain: 0.24, rate: 1.0, wowHz: 0.28, wowAmt: 0.005, pan: 0.25, lpHz: 2400 });
+            addTapeLayer(s, bellBuf, { gain: 0.36, wowHz: 0.32, wowAmt: 0.009, lpHz: 3200 });
+            break;
+          }
+
+          case 'early-print': {
+            const pressBuf = renderTapeLoop(3.7, (L, R, sr, len) => {
+              [0, 0.92, 1.85, 2.31, 2.78].forEach((pos, idx) => {
+                const st = Math.floor(pos * sr);
+                for (let k = 0; k < Math.floor(0.14 * sr) && st + k < len; k++) {
+                  const tk = k / sr;
+                  const thud = Math.sin(2 * Math.PI * (idx % 2 === 0 ? 155 : 220) * tk) * Math.exp(-tk * 28);
+                  const click = (Math.random() * 2 - 1) * Math.exp(-tk * 70) * 0.5;
+                  L[st + k] += (thud + click) * 0.48;
+                  R[st + k] += (thud + click * 0.7) * 0.44;
+                }
+              });
+            });
+            const luteBuf = renderTapeLoop(5.3, (L, R, sr, len) => {
+              const freqs = [293.66, 329.63, 392.0, 440.0, 587.33];
+              for (let n = 0; n < 9; n++) {
+                const st = Math.floor((n * 0.56) * sr);
+                const f = freqs[(n * 2) % freqs.length];
+                for (let k = 0; k < Math.floor(0.95 * sr) && st + k < len; k++) {
+                  const tk = k / sr;
+                  const sig = (Math.sin(2 * Math.PI * f * tk) + 0.45 * Math.sin(4 * Math.PI * f * tk)) * Math.exp(-tk * 4.5) * 0.25;
+                  L[st + k] += sig * (n % 2 === 0 ? 0.85 : 0.45);
+                  R[st + k] += sig * (n % 2 === 0 ? 0.45 : 0.85);
                 }
               }
-              s.schedule(pick([480, 620, 820, 1100]) + rand(-25, 30), harp);
-            };
-            const drone = () => {
-              s.playSwell([38, 45, 50], 0.055, 6.4, 0, 280, 740);
-              s.schedule(5600, drone);
-            };
-            const chime = () => {
-              s.playFeltKey(pick([74, 76, 79, 81]), 0.07, 3.2, rand(-0.5, 0.5));
-              s.schedule(rand(3800, 6500), chime);
-            };
-            harp(); drone(); s.schedule(1400, chime);
+            });
+            addTapeLayer(s, pressBuf, { gain: 0.48, wowHz: 0.4, wowAmt: 0.004, lpHz: 2600 });
+            addTapeLayer(s, luteBuf, { gain: 0.42, wowHz: 0.55, wowAmt: 0.007, lpHz: 3400 });
             break;
           }
 
-          case "early-print": {
-            // Crisp woodblock press cadence + nimble articulated plucked phrases
-            const scale = [50, 52, 55, 57, 59, 62, 64, 67];
-            const press = () => {
-              const sIdx = step % 8;
-              if (sIdx === 0 || sIdx === 3 || sIdx === 5 || sIdx === 6) {
-                s.playFoley(pick([460, 610, 780, 920]), 10, 0.055, sIdx === 0 ? 0.26 : 0.16, sIdx === 3 ? -0.35 : 0.35);
-              }
-              if (sIdx === 2 || sIdx === 6) {
-                s.playFoley(rand(1700, 2600), 1.6, 0.18, 0.07, rand(-0.3, 0.3));
-              }
-              if (Math.random() < 0.65) {
-                const m = scale[(step + (Math.random() < 0.3 ? 2 : 0)) % scale.length];
-                s.playPluck(m, 0.17, 1.4, rand(-0.38, 0.38), 0.72);
-              }
-              step++;
-              s.schedule(265 + rand(-18, 22), press);
-            };
-            press();
-            break;
-          }
-
-          case "fin-de-siecle": {
-            // Gentle lilting 3/4 waltz salon felt keys + warm bowed swells
-            s.addDustBed(1850, 0.14);
-            const chords = [
-              [50, 57, 62, 66],
-              [55, 62, 67, 71],
-              [47, 54, 59, 62],
-              [52, 59, 64, 67]
-            ];
-            let ci = 0;
-            const waltz = () => {
-              const beat = step % 3;
-              const ch = chords[ci % chords.length];
-              s.playFoley(beat === 0 ? 1400 : 2100, 2.0, 0.14, beat === 0 ? 0.065 : 0.04, beat === 1 ? -0.2 : 0.2);
-              if (beat === 0) {
-                s.playFeltKey(ch[0] - 12, 0.20, 1.4, -0.1);
-                if (ci % 2 === 0) s.playSwell(ch.slice(0, 2), 0.048, 3.8, 0.15, 320, 820);
-              } else {
-                ch.slice(1).forEach((m, i) => {
-                  s.schedule(i * 18, () => s.playFeltKey(m, beat === 1 ? 0.095 : 0.075, 1.1, (i - 1) * 0.25));
+          case 'fin-de-siecle': {
+            const waltzBuf = renderTapeLoop(5.4, (L, R, sr, len) => {
+              const beat = 0.45;
+              const chords = [
+                [146.83, 293.66, 369.99, 440.0],
+                [196.00, 293.66, 392.00, 493.88],
+                [164.81, 246.94, 329.63, 392.00],
+                [110.00, 277.18, 329.63, 440.0]
+              ];
+              for (let b = 0; b < 12; b++) {
+                const st = Math.floor(b * beat * sr);
+                const ch = chords[Math.floor(b / 3) % chords.length];
+                const isOne = b % 3 === 0;
+                const notes = isOne ? [ch[0]] : ch.slice(1);
+                notes.forEach((f, idx) => {
+                  const d = Math.floor((isOne ? 0.8 : 0.48) * sr);
+                  for (let k = 0; k < d && st + k < len; k++) {
+                    const tk = k / sr;
+                    const sig = (Math.sin(2 * Math.PI * f * tk) + 0.25 * Math.sin(4 * Math.PI * f * tk)) * Math.exp(-tk * (isOne ? 3.2 : 5.4)) * (isOne ? 0.34 : 0.14);
+                    L[st + k] += sig * (idx % 2 === 0 ? 0.8 : 0.55);
+                    R[st + k] += sig * (idx % 2 === 0 ? 0.55 : 0.8);
+                  }
                 });
               }
-              if (beat === 2) ci++;
-              step++;
-              s.schedule(455 + rand(-18, 22), waltz);
-            };
-            waltz();
+            });
+            addTapeLayer(s, waltzBuf, { gain: 0.5, wowHz: 0.65, wowAmt: 0.011, hpHz: 110, lpHz: 2900 });
+            const crackle = ctx.createBufferSource();
+            crackle.buffer = noises.pink; crackle.loop = true;
+            const cf = ctx.createBiquadFilter(); cf.type = 'bandpass'; cf.frequency.value = 1800; cf.Q.value = 0.8;
+            const cg = ctx.createGain(); cg.gain.value = 0.025;
+            crackle.connect(cf); cf.connect(cg); cg.connect(s.bus);
+            crackle.start(ctx.currentTime); s.trackLoop(crackle);
             break;
           }
 
-          /* ================= VOLUME 2: DESIGN (Print Workshop) ================= */
-          case "art-nouveau": {
-            // Lush undulating warm felt chords + graceful harp flourishes
-            const prog = [
-              [53, 57, 60, 64, 67],
-              [50, 54, 57, 61, 64],
-              [55, 59, 62, 66, 69]
-            ];
-            let pi = 0;
-            const sweep = () => {
-              const ch = prog[pi % prog.length];
-              s.playSwell(ch.slice(0, 3), 0.055, 5.2, rand(-0.25, 0.25), 340, 1150);
-              ch.forEach((m, i) => {
-                s.schedule(i * 145 + rand(-12, 16), () => s.playPluck(m + 12, 0.14, 2.5, -0.45 + i * 0.22, 0.62));
+          case 'art-nouveau': {
+            const lushBuf = renderTapeLoop(6.7, (L, R, sr, len) => {
+              const chord = [174.61, 220.0, 261.63, 329.63, 392.0];
+              for (let i = 0; i < len; i++) {
+                const t = i / sr;
+                const env = 0.5 + 0.5 * Math.sin((2 * Math.PI * t) / 6.7);
+                let l = 0, r = 0;
+                chord.forEach((f, idx) => {
+                  const s1 = Math.sin(2 * Math.PI * f * t + idx * 0.4) * 0.18;
+                  const s2 = Math.sin(2 * Math.PI * f * 1.003 * t) * 0.12;
+                  l += (idx % 2 === 0 ? s1 : s2);
+                  r += (idx % 2 === 0 ? s2 : s1);
+                });
+                L[i] += l * env; R[i] += r * env;
+              }
+            });
+            const chimeBuf = renderTapeLoop(4.3, (L, R, sr, len) => {
+              [0.2, 1.1, 2.3, 3.1].forEach((pos, idx) => {
+                const st = Math.floor(pos * sr);
+                const f = [523.25, 659.25, 783.99, 987.77][idx];
+                for (let k = 0; k < Math.floor(1.4 * sr) && st + k < len; k++) {
+                  const tk = k / sr;
+                  const sig = Math.sin(2 * Math.PI * f * tk) * Math.exp(-tk * 2.8) * 0.18;
+                  L[st + k] += sig * (idx % 2 === 0 ? 0.85 : 0.3);
+                  R[st + k] += sig * (idx % 2 === 0 ? 0.3 : 0.85);
+                }
               });
-              pi++;
-              s.schedule(rand(3400, 4400), sweep);
-            };
-            sweep();
+            });
+            addTapeLayer(s, lushBuf, { gain: 0.42, wowHz: 0.35, wowAmt: 0.008, lpHz: 2600 });
+            addTapeLayer(s, chimeBuf, { gain: 0.36, wowHz: 0.5, wowAmt: 0.006, lpHz: 4200 });
             break;
           }
 
-          case "dada": {
-            // Playful asymmetric collage stabs, dry wooden clicks, unexpected rests & muted reed quirks
-            s.addDustBed(2200, 0.18);
-            const collage = () => {
-              const r = Math.random();
-              if (r < 0.24) {
-                // Deliberate Dada silence pocket
-                s.schedule(rand(420, 880), collage);
+          case 'dada': {
+            // Cut-up tape splice collage jumping across stereo space
+            const triggerCut = () => {
+              if (!s.isAlive()) return;
+              const choice = Math.random();
+              if (choice < 0.22) {
+                s.schedule(rand(280, 680), triggerCut);
                 return;
               }
-              if (r < 0.54) {
-                s.playFoley(rand(780, 2900), rand(6, 15), rand(0.03, 0.065), 0.26, rand(-0.6, 0.6));
-              } else if (r < 0.78) {
-                // Paper-tear / collage snap
-                s.playFoley(rand(1900, 4200), 1.5, rand(0.08, 0.16), 0.17, rand(-0.55, 0.55));
+              const t = ctx.currentTime;
+              const p = s.pan(rand(-0.85, 0.85));
+              p.connect(s.bus);
+              if (choice < 0.58) {
+                // Short chopped vocal-formant tone burst
+                const osc = ctx.createOscillator();
+                osc.type = pick(['sawtooth', 'triangle']);
+                osc.frequency.setValueAtTime(mtof(pick([48, 53, 57, 62, 66, 70])), t);
+                osc.frequency.exponentialRampToValueAtTime(mtof(pick([45, 55, 64, 72])), t + 0.14);
+                const bp = ctx.createBiquadFilter();
+                bp.type = 'bandpass'; bp.frequency.value = pick([650, 1150, 1850]); bp.Q.value = 4.2;
+                const g = ctx.createGain();
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.linearRampToValueAtTime(0.24, t + 0.01);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + rand(0.11, 0.26));
+                osc.connect(bp); bp.connect(g); g.connect(p);
+                osc.start(t); osc.stop(t + 0.3);
               } else {
-                // Muted horn / reed stab
-                const t = ctx.currentTime;
-                const osc = ctx.createOscillator();
-                osc.type = "sawtooth";
-                osc.frequency.value = mtof(pick([51, 54, 58, 61, 66]));
-                const flt = ctx.createBiquadFilter();
-                flt.type = "bandpass"; flt.frequency.value = rand(520, 960); flt.Q.value = 3.0;
-                const g = ctx.createGain();
-                g.gain.setValueAtTime(0.0001, t);
-                g.gain.linearRampToValueAtTime(0.11, t + 0.018);
-                g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
-                const p = s.pan(rand(-0.55, 0.55));
-                osc.connect(flt); flt.connect(g); g.connect(p); p.connect(s.bus);
-                osc.start(t); osc.stop(t + 0.26);
+                // Reversed-feeling tape click / mechanical splice hit
+                s.playNoiseBurst(noises.white, rand(900, 3600), 3.5, rand(0.04, 0.14), 0.24, rand(-0.8, 0.8));
               }
-              s.schedule(pick([180, 250, 330, 490, 640]), collage);
+              s.schedule(pick([140, 210, 320, 480, 640]), triggerCut);
             };
-            collage();
+            triggerCut();
             break;
           }
 
-          case "bauhaus": {
-            // Crisp hypnotic mechanical workshop pulse, metallic muted clicks, tight warm geometric bass
-            const bassSeq = [36, null, 36, 43, null, 36, 34, null, 41, null, 43, null, 36, null, 39, null];
-            const mech = () => {
-              const t = ctx.currentTime;
-              const sIdx = step % 16;
-              if (sIdx === 0 || sIdx === 8) {
-                const osc = ctx.createOscillator();
-                osc.type = "sine";
-                osc.frequency.setValueAtTime(116, t);
-                osc.frequency.exponentialRampToValueAtTime(48, t + 0.075);
-                const g = ctx.createGain();
-                g.gain.setValueAtTime(0.0001, t);
-                g.gain.linearRampToValueAtTime(0.32, t + 0.005);
-                g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
-                osc.connect(g); g.connect(s.bus);
-                osc.start(t); osc.stop(t + 0.26);
+          case 'bauhaus': {
+            const relayBuf = renderTapeLoop(2.4, (L, R, sr, len) => {
+              const step = 0.15;
+              for (let k = 0; k < 16; k++) {
+                const st = Math.floor(k * step * sr);
+                const isKick = k % 4 === 0;
+                const isTick = k % 2 === 0;
+                for (let j = 0; j < Math.floor(0.11 * sr) && st + j < len; j++) {
+                  const tj = j / sr;
+                  let v = 0;
+                  if (isKick) v += Math.sin(2 * Math.PI * (120 * Math.exp(-tj * 20) + 46) * tj) * Math.exp(-tj * 16) * 0.6;
+                  if (isTick) v += (Math.random() * 2 - 1) * Math.exp(-tj * 85) * 0.32;
+                  L[st + j] += v * (k % 8 === 0 ? 0.9 : 0.65);
+                  R[st + j] += v * (k % 8 === 4 ? 0.9 : 0.65);
+                }
               }
-              if (sIdx % 2 === 0) {
-                s.playFoley(sIdx % 4 === 0 ? 2800 : 2050, 9.5, 0.026, sIdx % 4 === 0 ? 0.14 : 0.07, sIdx % 4 === 0 ? -0.3 : 0.3);
-              }
-              if (sIdx === 4 || sIdx === 12) {
-                s.playFoley(1650, 1.5, 0.12, 0.14, 0.12);
-              }
-              if (bassSeq[sIdx]) {
-                const osc = ctx.createOscillator();
-                osc.type = "sawtooth";
-                osc.frequency.value = mtof(bassSeq[sIdx]);
-                const lp = ctx.createBiquadFilter();
-                lp.type = "lowpass";
-                lp.frequency.setValueAtTime(380, t);
-                lp.frequency.exponentialRampToValueAtTime(140, t + 0.17);
-                const g = ctx.createGain();
-                g.gain.setValueAtTime(0.0001, t);
-                g.gain.linearRampToValueAtTime(0.18, t + 0.008);
-                g.gain.exponentialRampToValueAtTime(0.0001, t + 0.20);
-                osc.connect(lp); lp.connect(g); g.connect(s.bus);
-                osc.start(t); osc.stop(t + 0.24);
-              }
-              if ((sIdx === 6 || sIdx === 14) && Math.random() < 0.68) {
-                s.playFoley(pick([860, 1140, 1440]), 20, 0.13, 0.12, sIdx === 6 ? -0.4 : 0.4);
-              }
-              step++;
-              s.schedule(142 + rand(-5, 5), mech);
-            };
-            mech();
+            });
+            const bassBuf = renderTapeLoop(3.6, (L, R, sr, len) => {
+              const seq = [73.42, 73.42, 98.0, 73.42, 87.31, 73.42, 110.0, 98.0];
+              seq.forEach((f, idx) => {
+                const st = Math.floor(idx * 0.45 * sr);
+                for (let j = 0; j < Math.floor(0.32 * sr) && st + j < len; j++) {
+                  const tj = j / sr;
+                  const saw = ((tj * f) % 1) * 2 - 1;
+                  const sig = saw * Math.exp(-tj * 6.5) * 0.3;
+                  L[st + j] += sig; R[st + j] += sig;
+                }
+              });
+            });
+            addTapeLayer(s, relayBuf, { gain: 0.48, wowHz: 0.5, wowAmt: 0.004, lpHz: 4200 });
+            addTapeLayer(s, bassBuf, { gain: 0.42, wowHz: 0.35, wowAmt: 0.005, lpHz: 720 });
             break;
           }
 
-          case "art-deco": {
-            // Syncopated muted late-night 1930s swing keys + subtle distant telegraph tick
-            s.addDustBed(1700, 0.12);
-            const walk = [36, 39, 41, 43, 46, 45, 43, 41];
-            const jazz = [[48, 51, 55, 58, 62], [53, 57, 60, 63, 67], [46, 50, 55, 57, 60]];
-            const swing = () => {
-              const isSwung = step % 2 === 1;
-              const sIdx = step % 8;
-              s.playFoley(sIdx === 2 || sIdx === 6 ? 1850 : 2800, 2.0, 0.09, sIdx === 2 || sIdx === 6 ? 0.12 : 0.06, 0.25);
-              if (sIdx % 2 === 0) {
-                s.playPluck(walk[(step >> 1) % walk.length], 0.22, 0.9, -0.15, 0.45);
+          case 'art-deco': {
+            const radioBuf = renderTapeLoop(5.8, (L, R, sr, len) => {
+              const ch = [130.81, 155.56, 196.0, 233.08, 293.66];
+              for (let i = 0; i < len; i++) {
+                const t = i / sr;
+                const env = 0.55 + 0.45 * Math.sin((2 * Math.PI * t) / 5.8);
+                const sig = ch.reduce((acc, f, idx) => acc + Math.sin(2 * Math.PI * f * t + idx) * 0.14, 0) * env;
+                L[i] += sig; R[i] += sig * 0.9;
               }
-              if (sIdx === 0 || (sIdx === 5 && Math.random() < 0.55)) {
-                const ch = pick(jazz);
-                ch.forEach((m, i) => s.schedule(i * 15, () => s.playFeltKey(m, 0.068, 1.5, -0.25 + i * 0.12)));
-              }
-              if (sIdx === 7 && Math.random() < 0.36) {
-                s.playFoley(2400, 18, 0.03, 0.075, -0.5);
-              }
-              step++;
-              s.schedule((isSwung ? 215 : 355) + rand(-10, 10), swing);
+            });
+            addTapeLayer(s, radioBuf, { gain: 0.46, wowHz: 0.42, wowAmt: 0.008, hpHz: 320, lpHz: 2400 });
+            const tele = () => {
+              if (!s.isAlive()) return;
+              s.playNoiseBurst(noises.white, 2400, 14, 0.032, 0.12, -0.35);
+              s.schedule(pick([110, 140, 260, 520]), tele);
             };
-            swing();
+            tele();
             break;
           }
 
-          /* ================= VOLUME 3: HISTORY (Analog Plate) ================= */
-          case "international": {
-            // Clean clockwork precision grid, shimmering warm vibraphone chords, rounded bass pulse
-            const vibe = [65, 69, 72, 76, 79, 74];
-            const clock = () => {
-              const sIdx = step % 16;
-              if (sIdx % 2 === 0) {
-                s.playFoley(sIdx % 4 === 0 ? 3100 : 2400, 12, 0.022, sIdx % 4 === 0 ? 0.11 : 0.055, (sIdx % 4 - 1.5) * 0.2);
-              }
-              if (sIdx === 0 || sIdx === 6 || sIdx === 10) {
-                s.playPluck(sIdx === 0 ? 41 : 36, 0.22, 1.1, 0, 0.35);
-              }
-              if (sIdx % 3 === 0 || sIdx === 14) {
-                s.playFeltKey(vibe[(step + sIdx) % vibe.length], 0.095, 1.25, sIdx % 2 === 0 ? -0.35 : 0.35);
-              }
-              step++;
-              s.schedule(146, clock);
-            };
-            clock();
+          case 'international': {
+            // Steve Reich-inspired phasing glass-tone tape loops
+            const glassBuf = renderTapeLoop(3.2, (L, R, sr, len) => {
+              const notes = [523.25, 587.33, 659.25, 783.99, 659.25, 587.33];
+              notes.forEach((f, idx) => {
+                const st = Math.floor(idx * 0.52 * sr);
+                for (let k = 0; k < Math.floor(0.45 * sr) && st + k < len; k++) {
+                  const tk = k / sr;
+                  const sig = Math.sin(2 * Math.PI * f * tk) * Math.exp(-tk * 8.5) * 0.24;
+                  L[st + k] += sig; R[st + k] += sig;
+                }
+              });
+            });
+            addTapeLayer(s, glassBuf, { gain: 0.34, rate: 1.0, pan: -0.45, wowAmt: 0.002 });
+            addTapeLayer(s, glassBuf, { gain: 0.34, rate: 1.008, pan: 0.45, wowAmt: 0.002 });
             break;
           }
 
-          case "psychedelia": {
-            // Swirling warm bandpass-swept analog chords, elastic stereo tape-echo plucks, hypnotic groove
-            const delay = s.makeTapeDelay(0.32, 0.38, 1850, 0.34);
-            const swirl = () => {
-              const ch = pick([[50, 54, 57, 60], [55, 59, 62, 65], [48, 52, 55, 59]]);
-              s.playSwell(ch, 0.052, 3.8, rand(-0.3, 0.3), 420, 1650);
-              s.schedule(rand(2900, 4100), swirl);
-            };
-            const groove = () => {
-              const sIdx = step % 8;
-              if (sIdx === 0 || sIdx === 3 || sIdx === 5) {
-                const m = pick([50, 55, 57, 62, 64, 67]);
-                const f = mtof(m);
-                const buf = createKarplusStrongBuffer(ctx, f, 1.8, 0.493, 0.72);
-                const src = ctx.createBufferSource(); src.buffer = buf;
-                const g = ctx.createGain(); g.gain.value = 0.22;
-                const p = s.pan(sIdx === 3 ? -0.35 : 0.35);
-                src.connect(g); g.connect(p); p.connect(s.bus); p.connect(delay);
-                src.start(ctx.currentTime);
-              }
-              if (sIdx === 2 || sIdx === 6) {
-                s.playFoley(rand(1200, 1900), 2.5, 0.08, 0.11, rand(-0.3, 0.3));
-              }
-              step++;
-              s.schedule(225 + rand(-12, 14), groove);
-            };
-            swirl(); groove();
+          case 'psychedelia': {
+            const backBuf = renderTapeLoop(5.3, (L, R, sr, len) => {
+              const notes = [293.66, 369.99, 440.0, 523.25];
+              notes.forEach((f, idx) => {
+                const st = Math.floor(idx * 1.25 * sr);
+                const d = Math.floor(1.1 * sr);
+                for (let k = 0; k < d && st + k < len; k++) {
+                  const tk = k / sr;
+                  // Reverse tape envelope
+                  const env = Math.pow(k / d, 2.2);
+                  const sig = (Math.sin(2 * Math.PI * f * tk) + 0.35 * Math.sin(4 * Math.PI * f * tk)) * env * 0.26;
+                  L[st + k] += sig * (idx % 2 === 0 ? 0.9 : 0.3);
+                  R[st + k] += sig * (idx % 2 === 0 ? 0.3 : 0.9);
+                }
+              });
+            });
+            addTapeLayer(s, backBuf, { gain: 0.48, wowHz: 0.52, wowAmt: 0.014, lpHz: 3200 });
+            addTapeLayer(s, backBuf, { gain: 0.28, rate: 0.5, wowHz: 0.3, wowAmt: 0.008, pan: -0.25, lpHz: 1800 });
             break;
           }
 
-          case "postmodern": {
-            // Raw yet comfortable post-punk bass pulse, dry snare/rim brush groove, angular muted felt stabs
-            const bass = [33, 33, null, 33, 36, null, 38, null, 40, 40, null, 38, 36, null, 31, null];
-            const diy = () => {
-              const t = ctx.currentTime;
-              const sIdx = step % 16;
-              if (bass[sIdx]) {
-                const osc = ctx.createOscillator();
-                osc.type = "sawtooth";
-                osc.frequency.value = mtof(bass[sIdx]);
-                const lp = ctx.createBiquadFilter();
-                lp.type = "lowpass";
-                lp.frequency.setValueAtTime(590, t);
-                lp.frequency.exponentialRampToValueAtTime(185, t + 0.15);
-                const g = ctx.createGain();
-                g.gain.setValueAtTime(0.0001, t);
-                g.gain.linearRampToValueAtTime(0.20, t + 0.006);
-                g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
-                osc.connect(lp); lp.connect(g); g.connect(s.bus);
-                osc.start(t); osc.stop(t + 0.21);
-              }
-              if (sIdx === 0 || sIdx === 6 || sIdx === 8) {
-                const osc = ctx.createOscillator();
-                osc.type = "sine";
-                osc.frequency.setValueAtTime(128, t);
-                osc.frequency.exponentialRampToValueAtTime(48, t + 0.075);
-                const g = ctx.createGain();
-                g.gain.setValueAtTime(0.0001, t);
-                g.gain.linearRampToValueAtTime(0.32, t + 0.005);
-                g.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
-                osc.connect(g); g.connect(s.bus);
-                osc.start(t); osc.stop(t + 0.23);
-              }
-              if (sIdx === 4 || sIdx === 12) {
-                s.playFoley(1550, 1.5, 0.11, 0.22, 0.08);
-                s.playFoley(280, 2.2, 0.08, 0.16, 0, noiseBufs.brown);
-              }
-              if ((sIdx === 10 || sIdx === 15) && Math.random() < 0.52) {
-                s.playFeltKey(pick([57, 60, 64, 67]), 0.095, 0.35, rand(-0.45, 0.45));
-              }
-              step++;
-              s.schedule(134 + rand(-5, 6), diy);
-            };
-            diy();
+          case 'postmodern': {
+            const cassBuf = renderTapeLoop(2.15, (L, R, sr, len) => {
+              const bass = [82.41, 82.41, 98.0, 110.0, 82.41, 73.42, 82.41, 65.41];
+              const step = 2.15 / 8;
+              bass.forEach((f, idx) => {
+                const st = Math.floor(idx * step * sr);
+                for (let k = 0; k < Math.floor(step * 0.9 * sr) && st + k < len; k++) {
+                  const tk = k / sr;
+                  const saw = ((tk * f) % 1) * 2 - 1;
+                  let v = Math.tanh(saw * 2.4) * Math.exp(-tk * 5.2) * 0.38;
+                  if (idx % 4 === 2) v += (Math.random() * 2 - 1) * Math.exp(-tk * 26) * 0.36;
+                  L[st + k] += v; R[st + k] += v;
+                }
+              });
+            });
+            addTapeLayer(s, cassBuf, { gain: 0.46, wowHz: 0.72, wowAmt: 0.008, lpHz: 2400 });
             break;
           }
 
-          case "early-digital": {
-            // Warm 1980s cinema-synth pad bed (Blade Runner) + soft bell-like rounded FM arpeggios
-            const delay = s.makeTapeDelay(0.34, 0.35, 2500, 0.30);
-            const pad = () => {
-              const ch = pick([[48, 55, 59, 62], [45, 52, 55, 59], [41, 48, 52, 55]]);
-              s.playSwell(ch, 0.056, 5.8, 0, 320, 1750);
-              s.schedule(rand(4800, 6200), pad);
-            };
-            const arp = () => {
-              const t = ctx.currentTime;
-              const notes = [72, 76, 79, 83, 86, 84, 79];
-              const f = mtof(notes[step % notes.length]);
-              // Rounded soft bell-like FM droplet (never harsh square waves)
-              const carrier = ctx.createOscillator();
-              const mod = ctx.createOscillator();
-              const modG = ctx.createGain();
-              const g = ctx.createGain();
-              carrier.frequency.value = f;
-              mod.frequency.value = f * 2.0;
-              modG.gain.setValueAtTime(f * 0.52, t);
-              modG.gain.exponentialRampToValueAtTime(1, t + 0.38);
-              g.gain.setValueAtTime(0.0001, t);
-              g.gain.linearRampToValueAtTime(0.052, t + 0.012);
-              g.gain.exponentialRampToValueAtTime(0.0001, t + 0.95);
-              const p = s.pan(Math.sin(step * 0.52) * 0.55);
-              mod.connect(modG); modG.connect(carrier.frequency);
-              carrier.connect(g); g.connect(p); p.connect(s.bus); p.connect(delay);
-              carrier.start(t); mod.start(t);
-              carrier.stop(t + 1.0); mod.stop(t + 1.0);
-
-              if (step % 3 === 0) {
-                s.playFoley(rand(2200, 3200), 12, 0.018, 0.055, rand(-0.35, 0.35));
+          case 'early-digital': {
+            const padBuf = renderTapeLoop(6.7, (L, R, sr, len) => {
+              const notes = [130.81, 196.0, 246.94, 293.66];
+              for (let i = 0; i < len; i++) {
+                const t = i / sr;
+                const env = 0.55 + 0.45 * Math.sin((2 * Math.PI * t) / 6.7);
+                let val = 0;
+                notes.forEach((f, idx) => {
+                  val += (((t * f) % 1) * 2 - 1) * (0.14 / (idx * 0.35 + 1));
+                });
+                L[i] += val * env; R[i] += val * env * 0.96;
               }
-              step++;
-              s.schedule(pick([300, 420, 560]), arp);
-            };
-            pad(); s.schedule(850, arp);
+            });
+            const sparkBuf = renderTapeLoop(3.9, (L, R, sr, len) => {
+              [0.3, 0.9, 1.8, 2.7, 3.2].forEach((pos, idx) => {
+                const st = Math.floor(pos * sr);
+                const f = [587.33, 783.99, 1046.5, 1174.66, 880][idx];
+                for (let k = 0; k < Math.floor(0.32 * sr) && st + k < len; k++) {
+                  const tk = k / sr;
+                  const sig = Math.sin(2 * Math.PI * f * tk) * Math.exp(-tk * 9) * 0.16;
+                  L[st + k] += sig * (idx % 2 === 0 ? 0.85 : 0.3);
+                  R[st + k] += sig * (idx % 2 === 0 ? 0.3 : 0.85);
+                }
+              });
+            });
+            addTapeLayer(s, padBuf, { gain: 0.44, wowHz: 0.25, wowAmt: 0.005, lpHz: 1450 });
+            addTapeLayer(s, sparkBuf, { gain: 0.36, wowHz: 0.4, wowAmt: 0.003, lpHz: 5200 });
             break;
           }
         }
@@ -1587,230 +1205,705 @@
       }
 
       /* =======================================================================
-         5. PLAYBACK, CROSSFADES & RANDOM HYPERTEXTUAL ERA JUMPS
+         6. ENGINE 2: FOLEY (Environmental Acoustics & Material Theatre)
          ======================================================================= */
-      function scheduleAutoJump() {
-        clearTimeout(autoJumpTimer);
+      function buildFoleyScene(eraId) {
+        const revKey = (eraId === 'antiquity' || eraId === 'medieval') ? 'stone'
+          : (eraId === 'early-print' || eraId === 'dada' || eraId === 'bauhaus' || eraId === 'postmodern') ? 'room' : 'plate';
+        const s = makeScene(revKey, revKey === 'stone' ? 0.58 : 0.42);
+
+        const addRoomAir = (buf, freq, q, gainVal, panVal = 0) => {
+          const src = ctx.createBufferSource();
+          src.buffer = buf; src.loop = true;
+          const flt = ctx.createBiquadFilter();
+          flt.type = 'bandpass'; flt.frequency.value = freq; flt.Q.value = q;
+          const lfo = ctx.createOscillator(); const lfoG = ctx.createGain();
+          lfo.frequency.value = rand(0.08, 0.22); lfoG.gain.value = freq * 0.22;
+          lfo.connect(lfoG); lfoG.connect(flt.frequency); lfo.start(ctx.currentTime);
+          s.trackLoop(lfo);
+          const g = ctx.createGain(); g.gain.value = gainVal;
+          const p = s.pan(panVal);
+          src.connect(flt); flt.connect(g); g.connect(p); p.connect(s.bus);
+          src.start(ctx.currentTime); s.trackLoop(src);
+        };
+
+        switch (eraId) {
+          case 'antiquity': {
+            addRoomAir(noises.brown, 220, 0.9, 0.28, 0);
+            const chisel = () => {
+              if (!s.isAlive()) return;
+              s.playNoiseBurst(noises.white, rand(1800, 3400), 6.0, rand(0.025, 0.055), rand(0.18, 0.3), rand(-0.6, 0.6));
+              if (Math.random() < 0.22) {
+                // Distant bone/shell horn breath
+                const t = ctx.currentTime;
+                const osc = ctx.createOscillator(); osc.type = 'triangle';
+                osc.frequency.value = pick([110, 130.81]);
+                const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t);
+                g.gain.linearRampToValueAtTime(0.11, t + 0.65); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
+                osc.connect(g); g.connect(s.bus); osc.start(t); osc.stop(t + 2.5);
+              }
+              s.schedule(pick([340, 520, 780, 1250]), chisel);
+            };
+            chisel();
+            break;
+          }
+
+          case 'medieval': {
+            addRoomAir(noises.brown, 310, 0.8, 0.14, 0);
+            const scriptorium = () => {
+              if (!s.isAlive()) return;
+              const r = Math.random();
+              if (r < 0.45) {
+                // Quill on vellum scratch
+                s.playNoiseBurst(noises.white, rand(2200, 4200), 2.8, rand(0.08, 0.22), 0.11, rand(-0.5, 0.5));
+              } else if (r < 0.78) {
+                // Parchment page turn
+                s.playNoiseBurst(noises.pink, rand(1100, 1900), 1.4, rand(0.22, 0.45), 0.16, rand(-0.4, 0.4));
+              } else {
+                // Distant abbey bell resonance
+                const t = ctx.currentTime;
+                const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = pick([220, 293.66]);
+                const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t);
+                g.gain.linearRampToValueAtTime(0.09, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.2);
+                o.connect(g); g.connect(s.bus); o.start(t); o.stop(t + 3.4);
+              }
+              s.schedule(rand(650, 1800), scriptorium);
+            };
+            scriptorium();
+            break;
+          }
+
+          case 'early-print': {
+            addRoomAir(noises.pink, 520, 0.7, 0.08, 0);
+            let st = 0;
+            const shop = () => {
+              if (!s.isAlive()) return;
+              const m = st % 4;
+              if (m === 0) s.playNoiseBurst(noises.brown, 160, 1.5, 0.18, 0.42, -0.2); // Platen thump
+              if (m === 2) s.playNoiseBurst(noises.pink, 1400, 1.2, 0.34, 0.16, 0.25); // Ink brayer sweep
+              if (Math.random() < 0.55) s.playNoiseBurst(noises.white, rand(3400, 5600), 10, 0.025, 0.12, rand(-0.6, 0.6)); // Lead type clink
+              st++;
+              s.schedule(460 + rand(-25, 30), shop);
+            };
+            shop();
+            break;
+          }
+
+          case 'fin-de-siecle': {
+            addRoomAir(noises.pink, 1300, 0.6, 0.16, 0); // Soft boulevard rain
+            const paris = () => {
+              if (!s.isAlive()) return;
+              if (Math.random() < 0.5) {
+                s.playNoiseBurst(noises.white, rand(2800, 4800), 16, 0.06, 0.10, rand(-0.6, 0.6)); // Glass clink
+              } else {
+                const t = ctx.currentTime;
+                const osc = ctx.createOscillator(); osc.type = 'sawtooth';
+                osc.frequency.value = pick([293.66, 369.99, 440]);
+                const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 680; bp.Q.value = 2.0;
+                const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t);
+                g.gain.linearRampToValueAtTime(0.055, t + 0.55); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
+                osc.connect(bp); bp.connect(g); g.connect(s.bus); osc.start(t); osc.stop(t + 2.3);
+              }
+              s.schedule(rand(900, 2200), paris);
+            };
+            paris();
+            break;
+          }
+
+          case 'art-nouveau': {
+            addRoomAir(noises.pink, 900, 0.7, 0.10, 0);
+            const conservatory = () => {
+              if (!s.isAlive()) return;
+              const t = ctx.currentTime;
+              const osc = ctx.createOscillator(); osc.type = 'sine';
+              osc.frequency.value = pick([523.25, 659.25, 783.99, 987.77, 1174.66]);
+              const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t);
+              g.gain.linearRampToValueAtTime(0.08, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
+              const p = s.pan(rand(-0.7, 0.7));
+              osc.connect(g); g.connect(p); p.connect(s.bus); osc.start(t); osc.stop(t + 1.9);
+              if (Math.random() < 0.45) s.playNoiseBurst(noises.pink, 2400, 1.5, 0.28, 0.09, rand(-0.4, 0.4));
+              s.schedule(rand(620, 1500), conservatory);
+            };
+            conservatory();
+            break;
+          }
+
+          case 'dada': {
+            const table = () => {
+              if (!s.isAlive()) return;
+              const r = Math.random();
+              if (r < 0.35) s.playNoiseBurst(noises.white, rand(3200, 6200), 4.0, 0.035, 0.24, rand(-0.7, 0.7)); // Scissor snip
+              else if (r < 0.65) s.playNoiseBurst(noises.pink, rand(1400, 2800), 1.4, rand(0.12, 0.28), 0.22, rand(-0.7, 0.7)); // Paper rip
+              else {
+                // Shortwave AM tuning sweep
+                const t = ctx.currentTime;
+                const o = ctx.createOscillator(); o.type = 'sine';
+                o.frequency.setValueAtTime(rand(500, 1900), t);
+                o.frequency.exponentialRampToValueAtTime(rand(320, 2400), t + 0.22);
+                const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t);
+                g.gain.linearRampToValueAtTime(0.075, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+                o.connect(g); g.connect(s.bus); o.start(t); o.stop(t + 0.28);
+              }
+              s.schedule(pick([160, 280, 420, 680, 950]), table);
+            };
+            table();
+            break;
+          }
+
+          case 'bauhaus': {
+            addRoomAir(noises.brown, 140, 2.2, 0.16, 0); // Warm dynamo hum
+            let st = 0;
+            const factory = () => {
+              if (!s.isAlive()) return;
+              const m = st % 4;
+              if (m === 0) s.playNoiseBurst(noises.brown, 180, 1.8, 0.15, 0.38, -0.2);
+              if (m === 1 || m === 3) s.playNoiseBurst(noises.white, 2600, 3.0, 0.09, 0.16, 0.3); // Pneumatic hiss
+              if (m === 2) s.playNoiseBurst(noises.white, 1180, 14, 0.18, 0.22, 0.0); // Damped steel strike
+              st++;
+              s.schedule(260 + rand(-8, 8), factory);
+            };
+            factory();
+            break;
+          }
+
+          case 'art-deco': {
+            addRoomAir(noises.pink, 1450, 0.6, 0.16, 0); // City rain on glass
+            const city = () => {
+              if (!s.isAlive()) return;
+              if (Math.random() < 0.65) s.playNoiseBurst(noises.white, 2800, 14, 0.025, 0.11, -0.35); // Telegraph / watch tick
+              else s.playNoiseBurst(noises.brown, 190, 1.4, 0.65, 0.14, 0.2); // Distant tram swell
+              s.schedule(pick([130, 190, 290, 540]), city);
+            };
+            city();
+            break;
+          }
+
+          case 'international': {
+            addRoomAir(noises.pink, 1100, 0.5, 0.06, 0);
+            let st = 0;
+            const studio = () => {
+              if (!s.isAlive()) return;
+              s.playNoiseBurst(noises.white, st % 2 === 0 ? 3400 : 2500, 16, 0.02, 0.12, st % 2 === 0 ? -0.3 : 0.3);
+              if (st % 4 === 0) s.playNoiseBurst(noises.pink, 1800, 2.0, 0.22, 0.07, 0); // Sliding T-square
+              if (st % 6 === 0) {
+                const t = ctx.currentTime;
+                const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = pick([880, 1046.5, 1318.5]);
+                const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t);
+                g.gain.linearRampToValueAtTime(0.06, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+                o.connect(g); g.connect(s.bus); o.start(t); o.stop(t + 1.2);
+              }
+              st++;
+              s.schedule(250, studio);
+            };
+            studio();
+            break;
+          }
+
+          case 'psychedelia': {
+            addRoomAir(noises.pink, 720, 0.7, 0.12, 0);
+            const festival = () => {
+              if (!s.isAlive()) return;
+              const t = ctx.currentTime;
+              const o = ctx.createOscillator(); o.type = 'sine';
+              const base = pick([260, 390, 520, 680]);
+              o.frequency.setValueAtTime(base, t);
+              o.frequency.exponentialRampToValueAtTime(base * 1.4, t + 0.35);
+              const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t);
+              g.gain.linearRampToValueAtTime(0.08, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+              const p = s.pan(rand(-0.7, 0.7));
+              o.connect(g); g.connect(p); p.connect(s.bus); o.start(t); o.stop(t + 1.0);
+              s.schedule(rand(480, 1100), festival);
+            };
+            festival();
+            break;
+          }
+
+          case 'postmodern': {
+            addRoomAir(noises.brown, 160, 1.8, 0.14, 0); // Concrete room amp hum
+            let st = 0;
+            const cellar = () => {
+              if (!s.isAlive()) return;
+              const m = st % 4;
+              if (m === 0) s.playNoiseBurst(noises.pink, 1200, 1.1, 0.36, 0.24, -0.35); // Silkscreen squeegee sweep
+              if (m === 2) s.playNoiseBurst(noises.white, 3200, 2.2, 0.14, 0.20, 0.35); // Spray-can hiss burst
+              if (m === 1 || m === 3) s.playNoiseBurst(noises.brown, 260, 1.8, 0.08, 0.30, 0); // Rim/concrete clap
+              st++;
+              s.schedule(240 + rand(-12, 12), cellar);
+            };
+            cellar();
+            break;
+          }
+
+          case 'early-digital': {
+            addRoomAir(noises.pink, 1600, 0.5, 0.12, 0); // Night rain on office window
+            addRoomAir(noises.brown, 340, 1.4, 0.08, -0.3); // Soft cooling fan
+            const office = () => {
+              if (!s.isAlive()) return;
+              if (Math.random() < 0.65) {
+                // Floppy-drive / dot-matrix seek tick
+                s.playNoiseBurst(noises.white, rand(1800, 3200), 10, 0.022, 0.14, rand(-0.4, 0.4));
+              } else {
+                // Gentle 1-bit Macintosh bell blip
+                const t = ctx.currentTime;
+                const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = pick([880, 1174.66, 1318.5]);
+                const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t);
+                g.gain.linearRampToValueAtTime(0.065, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+                o.connect(g); g.connect(s.bus); o.start(t); o.stop(t + 0.6);
+              }
+              s.schedule(pick([180, 320, 560, 880]), office);
+            };
+            office();
+            break;
+          }
+        }
+        return s;
+      }
+
+      /* =======================================================================
+         7. ENGINE 3: ENSEMBLE (Expressive Acoustic-Modeled Chamber Instruments)
+         ======================================================================= */
+      function buildEnsembleScene(eraId) {
+        const revKey = (eraId === 'antiquity' || eraId === 'medieval') ? 'stone'
+          : (eraId === 'bauhaus' || eraId === 'dada' || eraId === 'early-print' || eraId === 'postmodern') ? 'room' : 'plate';
+        const s = makeScene(revKey, revKey === 'stone' ? 0.54 : 0.44);
+
+        const playPluck = (midi, vel = 0.22, dur = 1.6, panVal = 0) => {
+          if (!s.isAlive()) return;
+          const t = ctx.currentTime;
+          const f = mtof(midi) * (1 + rand(-0.003, 0.003));
+          const p = s.pan(panVal); p.connect(s.bus);
+          const osc = ctx.createOscillator(); osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f * 1.008, t);
+          osc.frequency.exponentialRampToValueAtTime(f, t + 0.04);
+          const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(Math.min(4800, f * 6.5), t);
+          lp.frequency.exponentialRampToValueAtTime(Math.max(240, f * 1.4), t + dur * 0.7);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(vel, t + 0.007);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(lp); lp.connect(g); g.connect(p);
+          osc.start(t); osc.stop(t + dur + 0.06);
+          s.playNoiseBurst(noises.pink, Math.min(2800, f * 3), 2.5, 0.025, vel * 0.28, panVal);
+        };
+
+        const playMallet = (midi, vel = 0.16, dur = 1.8, panVal = 0) => {
+          if (!s.isAlive()) return;
+          const t = ctx.currentTime;
+          const f = mtof(midi);
+          const p = s.pan(panVal); p.connect(s.bus);
+          [1, 2.0, 3.005].forEach((ratio, idx) => {
+            const osc = ctx.createOscillator(); osc.type = 'sine';
+            osc.frequency.value = f * ratio;
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(vel / (idx * 1.6 + 1), t + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur / (idx * 0.5 + 1));
+            osc.connect(g); g.connect(p);
+            osc.start(t); osc.stop(t + dur + 0.05);
+          });
+        };
+
+        const playBowed = (midis, vel = 0.075, dur = 4.0, panVal = 0, lpHz = 950) => {
+          if (!s.isAlive()) return;
+          const t = ctx.currentTime;
+          const p = s.pan(panVal); p.connect(s.bus);
+          midis.forEach((m, idx) => {
+            const osc = ctx.createOscillator();
+            osc.type = idx % 2 === 0 ? 'sawtooth' : 'triangle';
+            osc.frequency.value = mtof(m) * (1 + rand(-0.003, 0.003));
+            const flt = ctx.createBiquadFilter(); flt.type = 'lowpass';
+            flt.frequency.setValueAtTime(lpHz * 0.5, t);
+            flt.frequency.linearRampToValueAtTime(lpHz * 1.3, t + dur * 0.4);
+            flt.frequency.linearRampToValueAtTime(lpHz * 0.6, t + dur);
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(vel / (idx === 0 ? 1 : 1.7), t + dur * 0.35);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            osc.connect(flt); flt.connect(g); g.connect(p);
+            osc.start(t); osc.stop(t + dur + 0.08);
+          });
+        };
+
+        const playWoodwind = (midi, vel = 0.12, dur = 1.4, panVal = 0) => {
+          if (!s.isAlive()) return;
+          const t = ctx.currentTime;
+          const f = mtof(midi);
+          const osc = ctx.createOscillator(); osc.type = 'triangle';
+          osc.frequency.value = f;
+          const vib = ctx.createOscillator(); const vg = ctx.createGain();
+          vib.frequency.value = 4.6; vg.gain.value = f * 0.006;
+          vib.connect(vg); vg.connect(osc.frequency);
+          const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = f * 2.8;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(vel, t + 0.09);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          const p = s.pan(panVal);
+          osc.connect(lp); lp.connect(g); g.connect(p); p.connect(s.bus);
+          osc.start(t); vib.start(t);
+          osc.stop(t + dur + 0.06); vib.stop(t + dur + 0.06);
+          s.playNoiseBurst(noises.pink, f * 2, 3.0, 0.12, vel * 0.2, panVal);
+        };
+
+        const playFrameDrum = (freq = 76, vel = 0.32, dur = 0.45) => {
+          if (!s.isAlive()) return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator(); osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq * 1.4, t);
+          osc.frequency.exponentialRampToValueAtTime(freq, t + 0.08);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(vel, t + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(g); g.connect(s.bus);
+          osc.start(t); osc.stop(t + dur + 0.05);
+        };
+
+        let st = 0;
+
+        switch (eraId) {
+          case 'antiquity': {
+            const loop = () => {
+              if (!s.isAlive()) return;
+              if (st % 3 === 0) playFrameDrum(72, 0.34, 0.65);
+              if (st % 6 === 0) playBowed([38, 45], 0.08, 4.8, 0, 620);
+              if (Math.random() < 0.55) playWoodwind(pick([62, 64, 67, 69, 72]), 0.11, 1.8, rand(-0.4, 0.4));
+              st++;
+              s.schedule(rand(760, 1020), loop);
+            };
+            loop();
+            break;
+          }
+
+          case 'medieval': {
+            const dorian = [50, 52, 53, 55, 57, 59, 62, 64];
+            const loop = () => {
+              if (!s.isAlive()) return;
+              if (st % 5 === 0) playBowed([38, 45, 50], 0.075, 5.4, 0, 780);
+              playPluck(pick(dorian), 0.20, 2.2, rand(-0.45, 0.45));
+              if (st % 4 === 2) playMallet(pick([74, 76, 81]), 0.08, 2.8, 0.35);
+              st++;
+              s.schedule(rand(440, 760), loop);
+            };
+            loop();
+            break;
+          }
+
+          case 'early-print': {
+            const notes = [50, 54, 57, 62, 64, 66, 69];
+            const loop = () => {
+              if (!s.isAlive()) return;
+              playPluck(notes[st % notes.length], 0.20, 1.1, rand(-0.35, 0.35));
+              if (st % 2 === 0) s.playNoiseBurst(noises.pink, 1900, 3.0, 0.06, 0.10, 0.25);
+              if (st % 4 === 0) playFrameDrum(110, 0.24, 0.28);
+              st++;
+              s.schedule(260 + rand(-18, 18), loop);
+            };
+            loop();
+            break;
+          }
+
+          case 'fin-de-siecle': {
+            const ch = [[50, 57, 62, 66], [55, 62, 67, 71], [47, 54, 59, 62]];
+            const loop = () => {
+              if (!s.isAlive()) return;
+              const beat = st % 3;
+              const c = ch[Math.floor(st / 3) % ch.length];
+              if (beat === 0) {
+                playPluck(c[0] - 12, 0.28, 1.0, -0.15);
+                if (st % 6 === 0) playWoodwind(c[3] + 12, 0.10, 1.6, 0.3);
+              } else {
+                playMallet(c[1], 0.09, 0.7, -0.2);
+                playMallet(c[2], 0.09, 0.7, 0.2);
+              }
+              st++;
+              s.schedule(450 + rand(-22, 22), loop);
+            };
+            loop();
+            break;
+          }
+
+          case 'art-nouveau': {
+            const lydian = [53, 55, 57, 59, 60, 62, 64, 67, 71];
+            const loop = () => {
+              if (!s.isAlive()) return;
+              if (st % 6 === 0) playBowed([41, 48, 52, 55], 0.075, 4.8, 0, 1150);
+              playPluck(lydian[st % lydian.length], 0.16, 2.2, -0.5 + (st % 5) * 0.25);
+              st++;
+              s.schedule(290 + rand(-25, 25), loop);
+            };
+            loop();
+            break;
+          }
+
+          case 'dada': {
+            const loop = () => {
+              if (!s.isAlive()) return;
+              if (Math.random() < 0.25) { s.schedule(rand(320, 740), loop); return; }
+              const r = Math.random();
+              if (r < 0.4) playPluck(pick([48, 51, 56, 61, 67]), 0.24, 0.35, rand(-0.6, 0.6));
+              else if (r < 0.75) playWoodwind(pick([64, 68, 73, 78]), 0.13, 0.24, rand(-0.6, 0.6));
+              else playMallet(pick([54, 59, 63]), 0.18, 0.28, rand(-0.5, 0.5));
+              s.schedule(pick([170, 260, 390, 560]), loop);
+            };
+            loop();
+            break;
+          }
+
+          case 'bauhaus': {
+            const bass = [36, 36, 43, 36, 41, 36, 39, 43];
+            const loop = () => {
+              if (!s.isAlive()) return;
+              playPluck(bass[st % bass.length], 0.28, 0.32, 0);
+              if (st % 2 === 0) playFrameDrum(82, 0.28, 0.22);
+              if (st % 4 === 2) s.playNoiseBurst(noises.white, 2400, 1.8, 0.08, 0.16, 0.15);
+              if (st % 3 === 0) playMallet(pick([67, 72, 75]), 0.10, 0.28, st % 2 === 0 ? -0.4 : 0.4);
+              st++;
+              s.schedule(185 + rand(-6, 6), loop);
+            };
+            loop();
+            break;
+          }
+
+          case 'art-deco': {
+            const walk = [36, 39, 41, 43, 46, 43, 41, 39];
+            const chords = [[48, 51, 55, 58, 62], [53, 57, 60, 63, 67]];
+            const loop = () => {
+              if (!s.isAlive()) return;
+              if (st % 2 === 0) playPluck(walk[(st >> 1) % walk.length], 0.26, 0.9, -0.15);
+              s.playNoiseBurst(noises.white, 3200, 2.5, 0.07, 0.075, 0.28);
+              if (st % 4 === 1) {
+                const c = pick(chords);
+                c.forEach((m, i) => playMallet(m, 0.065, 1.3, -0.25 + i * 0.12));
+              }
+              st++;
+              s.schedule(st % 2 === 0 ? 330 : 210, loop);
+            };
+            loop();
+            break;
+          }
+
+          case 'international': {
+            const notes = [65, 69, 72, 76, 79, 74];
+            const loop = () => {
+              if (!s.isAlive()) return;
+              playMallet(notes[st % notes.length], 0.13, 1.4, st % 2 === 0 ? -0.3 : 0.3);
+              if (st % 4 === 0) playPluck(41, 0.22, 1.1, 0);
+              s.playNoiseBurst(noises.white, 3000, 10, 0.02, 0.06, 0);
+              st++;
+              s.schedule(240, loop);
+            };
+            loop();
+            break;
+          }
+
+          case 'psychedelia': {
+            const loop = () => {
+              if (!s.isAlive()) return;
+              if (st % 6 === 0) playBowed([50, 54, 57, 62], 0.065, 3.6, 0, 1450);
+              if (st % 2 === 0) playPluck(pick([50, 55, 57, 62, 67]), 0.21, 1.2, st % 4 === 0 ? -0.4 : 0.4);
+              if (st % 4 === 2) playFrameDrum(88, 0.22, 0.28);
+              st++;
+              s.schedule(230 + rand(-14, 14), loop);
+            };
+            loop();
+            break;
+          }
+
+          case 'postmodern': {
+            const bass = [33, 33, 36, 38, 40, 38, 36, 31];
+            const loop = () => {
+              if (!s.isAlive()) return;
+              playPluck(bass[st % bass.length], 0.30, 0.28, 0);
+              if (st % 2 === 0) playFrameDrum(92, 0.30, 0.20);
+              if (st % 4 === 2) s.playNoiseBurst(noises.white, 1700, 1.6, 0.10, 0.22, 0.05);
+              if (st % 8 === 6) playMallet(64, 0.14, 0.35, 0.35);
+              st++;
+              s.schedule(165 + rand(-6, 6), loop);
+            };
+            loop();
+            break;
+          }
+
+          case 'early-digital': {
+            const arp = [72, 76, 79, 83, 86, 83, 79];
+            const loop = () => {
+              if (!s.isAlive()) return;
+              if (st % 8 === 0) playBowed([48, 55, 59, 62], 0.085, 5.6, 0, 1380);
+              playMallet(arp[st % arp.length], 0.085, 1.6, Math.sin(st * 0.6) * 0.5);
+              st++;
+              s.schedule(320, loop);
+            };
+            loop();
+            break;
+          }
+        }
+        return s;
+      }
+
+      /* =======================================================================
+         8. PLAYBACK CONTROLLER, ENGINE SWITCHING & RANDOM ERA JUMPS
+         ======================================================================= */
+      let activeVol = null;       // null | 1 | 2 | 3
+      let activeEraIdx = 0;       // 0..3
+      let activeEngine = 'tape';  // 'tape' | 'foley' | 'ensemble'
+      let jumpTimer = null;
+
+      function startSceneForCurrent() {
+        if (activeScene) {
+          activeScene.stop(1.2);
+          activeScene = null;
+        }
         if (activeVol === null) return;
-        eraDurationMs = rand(35000, 45000);
-        eraStartTime = performance.now();
-        autoJumpTimer = window.setTimeout(() => {
+        const eraId = VOLUMES[activeVol].eras[activeEraIdx].id;
+        if (activeEngine === 'tape') activeScene = buildTapeScene(eraId);
+        else if (activeEngine === 'foley') activeScene = buildFoleyScene(eraId);
+        else activeScene = buildEnsembleScene(eraId);
+      }
+
+      function scheduleNextEraJump() {
+        clearTimeout(jumpTimer);
+        if (activeVol === null) return;
+        const delayMs = rand(36000, 46000);
+        jumpTimer = window.setTimeout(() => {
           if (activeVol === null) return;
           const choices = [0, 1, 2, 3].filter((i) => i !== activeEraIdx);
-          switchEra(pick(choices));
-        }, eraDurationMs);
+          activeEraIdx = pick(choices);
+          startSceneForCurrent();
+          renderEraFooter();
+          scheduleNextEraJump();
+        }, delayMs);
       }
 
-      function switchEra(idx) {
-        if (activeVol === null) return;
-        activeEraIdx = idx;
-        const era = VOLUMES[activeVol].eras[activeEraIdx];
-        if (liveEra) {
-          liveEra.stop(0.9);
-          liveEra = null;
-        }
-        liveEra = startEra(activeVol, era.id);
-        renderEraStrip();
-        scheduleAutoJump();
-      }
-
-      function handleColumnTap(vol) {
-        try {
-          initAudio();
-          if (ctx.state === "suspended") ctx.resume().catch(() => {});
-          unlockMobileAudio();
-        } catch (_) {
-          return;
-        }
-
-        // Tapping active volume fades it out smoothly to silence
-        if (activeVol === vol) {
-          clearTimeout(autoJumpTimer);
-          fadeBus(vol, 0.0001, 1.1);
-          if (liveEra) {
-            liveEra.stop(1.1);
-            liveEra = null;
-          }
-          activeVol = null;
-          updateColStates();
-          renderEraStrip();
-          releaseWakeLock();
-          return;
-        }
-
-        // Crossfade smoothly (1.1 s) from previous volume
-        if (activeVol !== null) {
-          fadeBus(activeVol, 0.0001, 1.1);
-        }
-        if (liveEra) {
-          liveEra.stop(0.85);
-          liveEra = null;
-        }
-
-        activeVol = vol;
-        activeEraIdx = Math.floor(Math.random() * 4);
-        const era = VOLUMES[vol].eras[activeEraIdx];
-
-        fadeBus(vol, 1.0, 1.1);
-        liveEra = startEra(vol, era.id);
-        updateColStates();
-        renderEraStrip();
-        scheduleAutoJump();
-        acquireWakeLock();
-      }
-
-      function updateColStates() {
+      function updateColumnsUI() {
         volCols.forEach((col) => {
           const v = Number(col.dataset.vol);
           const isAct = activeVol === v;
           const isDim = activeVol !== null && activeVol !== v;
-          col.classList.toggle("is-active", isAct);
-          col.classList.toggle("is-dim", isDim);
-          col.setAttribute("aria-pressed", String(isAct));
+          col.classList.toggle('is-active', isAct);
+          col.classList.toggle('is-dim', isDim);
+          col.setAttribute('aria-pressed', String(isAct));
         });
       }
 
-      function renderEraStrip() {
+      function renderEraFooter() {
         if (activeVol === null) {
-          eraFooter.innerHTML = `<span class="era-prompt">Tap a volume to listen</span>`;
+          eraFooter.innerHTML = `<span class="era-prompt">Select a volume</span>`;
           return;
         }
-        const list = document.createElement("div");
-        list.className = "era-list";
+        const list = document.createElement('div');
+        list.className = 'era-list';
         VOLUMES[activeVol].eras.forEach((era, idx) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "era-label" + (idx === activeEraIdx ? " is-active" : "");
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'era-btn' + (idx === activeEraIdx ? ' is-active' : '');
           btn.innerHTML = `<span class="era-dot" aria-hidden="true"></span><span>${era.label}</span>`;
-          btn.addEventListener("click", (e) => {
+          btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (idx !== activeEraIdx) switchEra(idx);
+            if (idx === activeEraIdx) return;
+            activeEraIdx = idx;
+            startSceneForCurrent();
+            renderEraFooter();
+            scheduleNextEraJump();
           });
           list.appendChild(btn);
         });
-        eraFooter.innerHTML = "";
+        eraFooter.innerHTML = '';
         eraFooter.appendChild(list);
       }
 
-      /* =======================================================================
-         6. SILKY 60 FPS VISUAL MODE LOOP (HEAVILY DAMPED ENVELOPES)
-            - slowEnv (~2.0 s time constant)
-            - swellEnv (~0.5 s time constant)
-            Zero jitter, zero per-note twitching.
-         ======================================================================= */
-      let slowEnv = 0;
-      let swellEnv = 0;
-      let aperturePresence = 0;
-      let aperturePhase = 0;
-      let sheenPhase = 0;
-      let breathePhase = 0;
-      let lastFrameMs = performance.now();
-
-      function readRawRMS() {
-        if (!analyser || !analyserBuf || activeVol === null) return 0;
-        analyser.getByteTimeDomainData(analyserBuf);
-        let sum = 0;
-        for (let i = 0; i < analyserBuf.length; i++) {
-          const d = (analyserBuf[i] - 128) / 128;
-          sum += d * d;
-        }
-        return clamp(Math.sqrt(sum / analyserBuf.length) * 3.8, 0, 1);
-      }
-
-      function renderLoop(nowMs) {
-        const dt = clamp((nowMs - lastFrameMs) * 0.001, 0.001, 0.06);
-        lastFrameMs = nowMs;
-
-        const raw = readRawRMS();
-        const aSlow = 1 - Math.exp(-dt / 2.0);
-        const aSwell = 1 - Math.exp(-dt / 0.5);
-        slowEnv += (raw - slowEnv) * aSlow;
-        swellEnv += (raw - swellEnv) * aSwell;
-
-        const isPlaying = activeVol !== null;
-        aperturePresence += ((isPlaying && currentMode === "aperture" ? 1 : 0) - aperturePresence) * (1 - Math.exp(-dt / 0.45));
-
-        // Continuous calm phase accumulators gently nudged by slowEnv
-        aperturePhase += dt * (0.38 + slowEnv * 0.18); // ~14–18s full vertical sweep
-        sheenPhase += dt * (0.72 + slowEnv * 0.30);    // ~7–10s diagonal drift
-        breathePhase += dt * 1.12;                     // ~5.6s accordion breath
-
-        const showHairline = isPlaying && (currentMode === "hairline" || lineOverlayOn);
-        const eraProgress = isPlaying ? clamp((nowMs - eraStartTime) / eraDurationMs, 0, 1) : 0;
-
-        for (const v of [1, 2, 3]) {
-          const r = colRefs[v];
-          const isAct = activeVol === v;
-
-          // --- 01 APERTURE (Sliding 40 mm Knockout Disc) ---
-          if (isAct && currentMode === "aperture") {
-            const baseR = colWidth * 0.46;
-            const radius = Math.max(0, baseR * aperturePresence * (1 + (slowEnv - 0.18) * 0.08));
-            const yCenter = colHeight * (0.5 + Math.sin(aperturePhase) * 0.31);
-            const cp = `circle(${radius.toFixed(2)}px at 50% ${yCenter.toFixed(2)}px)`;
-            r.apertureLayer.style.opacity = aperturePresence > 0.01 ? "1" : "0";
-            r.apertureLayer.style.clipPath = cp;
-            r.apertureLayer.style.webkitClipPath = cp;
-          } else {
-            r.apertureLayer.style.opacity = "0";
-            r.apertureLayer.style.clipPath = "circle(0px at 50% 50%)";
-            r.apertureLayer.style.webkitClipPath = "circle(0px at 50% 50%)";
-          }
-
-          // --- 02 SHEEN (Diagonal Mirror Light Drift) ---
-          if (isAct && currentMode === "sheen") {
-            const pos = 50 + Math.sin(sheenPhase) * 44;
-            r.baseWord.style.setProperty("--sheen-pos", pos.toFixed(2) + "%");
-          }
-
-          // --- 03 POSTER (Slow Vermilion Tonal Tide) ---
-          if (isAct && currentMode === "poster") {
-            const tide = 0.5 + 0.5 * Math.sin(nowMs * 0.00052);
-            const mix = clamp(tide * 0.55 + slowEnv * 0.45, 0, 1);
-            // Smoothly shift between #AF231B (175,35,27) and #D83D32 (216,61,50)
-            const rr = Math.round(175 + mix * 41);
-            const gg = Math.round(35 + mix * 26);
-            const bb = Math.round(27 + mix * 23);
-            r.posterBg.style.backgroundColor = `rgb(${rr}, ${gg}, ${bb})`;
-          } else {
-            r.posterBg.style.backgroundColor = "";
-          }
-
-          // --- 04 HAIRLINE (+ Line overlay) ---
-          if (isAct && showHairline) {
-            const yPx = -(eraProgress * (colHeight - 1));
-            const edgeFade = eraProgress < 0.03 ? eraProgress / 0.03 : (eraProgress > 0.96 ? (1 - eraProgress) / 0.04 : 1);
-            const op = clamp((0.38 + swellEnv * 0.57) * edgeFade, 0, 0.95);
-            r.hairline.style.transform = `translate3d(0, ${yPx.toFixed(2)}px, 0)`;
-            r.hairline.style.opacity = op.toFixed(3);
-          } else {
-            r.hairline.style.opacity = "0";
-          }
-
-          // --- 05 BREATHE (Single-Axis Accordion Letter-Spacing) ---
-          if (isAct && currentMode === "breathe") {
-            const b = 0.5 + 0.5 * Math.sin(breathePhase);
-            const amp = 0.042 + slowEnv * 0.028; // -0.015em up to ~+0.055em
-            const ls = -0.015 + b * amp;
-            r.baseWord.style.letterSpacing = ls.toFixed(4) + "em";
-          } else {
-            r.baseWord.style.letterSpacing = "-0.015em";
-          }
-        }
-
-        requestAnimationFrame(renderLoop);
-      }
-
-      /* =======================================================================
-         7. BIND EVENTS & BOOT
-         ======================================================================= */
+      // Direct click handler — fullscreen MUST run synchronously FIRST
       volCols.forEach((col) => {
-        col.addEventListener("click", () => handleColumnTap(Number(col.dataset.vol)));
+        col.addEventListener('click', () => {
+          const vol = Number(col.dataset.vol);
+
+          // Stopping active volume (do NOT force fullscreen)
+          if (activeVol === vol) {
+            clearTimeout(jumpTimer);
+            if (activeScene) {
+              activeScene.stop(1.2);
+              activeScene = null;
+            }
+            activeVol = null;
+            updateColumnsUI();
+            renderEraFooter();
+            releaseWakeLock();
+            return;
+          }
+
+          // Starting or switching volume -> trigger fullscreen SYNCHRONOUSLY before any async call
+          enterFullscreenSync();
+
+          ensureAudio();
+          activeVol = vol;
+          activeEraIdx = Math.floor(Math.random() * 4);
+          startSceneForCurrent();
+          updateColumnsUI();
+          renderEraFooter();
+          scheduleNextEraJump();
+          acquireWakeLock();
+        });
       });
+
+      // Live A/B/C Soundscape Engine Selector
+      engineBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.engine;
+          if (next === activeEngine) return;
+          activeEngine = next;
+          engineBtns.forEach((b) => {
+            const on = b.dataset.engine === activeEngine;
+            b.classList.toggle('is-active', on);
+            b.setAttribute('aria-pressed', String(on));
+          });
+          if (activeVol !== null) {
+            ensureAudio();
+            startSceneForCurrent();
+          }
+        });
+      });
+
+      /* =======================================================================
+         9. SERENE INK TIDE LOOP (03. Poster — zero typography movement)
+         ======================================================================= */
+      let smoothRms = 0;
+      let lastMs = performance.now();
+
+      function tickInkTide(nowMs) {
+        const dt = clamp((nowMs - lastMs) * 0.001, 0.001, 0.08);
+        lastMs = nowMs;
+
+        let rawRms = 0;
+        if (analyser && analyserData && activeVol !== null) {
+          analyser.getByteTimeDomainData(analyserData);
+          let sum = 0;
+          for (let i = 0; i < analyserData.length; i++) {
+            const d = (analyserData[i] - 128) / 128;
+            sum += d * d;
+          }
+          rawRms = clamp(Math.sqrt(sum / analyserData.length) * 3.4, 0, 1);
+        }
+
+        // Heavily damped rolling average (~1.5s time constant)
+        const alpha = 1 - Math.exp(-dt / 1.5);
+        smoothRms += (rawRms - smoothRms) * alpha;
+
+        if (activeVol !== null) {
+          const drift = Math.sin(nowMs * 0.001 * 2 * Math.PI * 0.08); // 0.08 Hz serene sine wave
+          const yPos = (50 + drift * 22).toFixed(1);
+          const lumAlpha = clamp(0.14 + smoothRms * 0.22, 0.14, 0.36).toFixed(3);
+          const deepAlpha = clamp(0.22 + (1 - smoothRms) * 0.14, 0.22, 0.36).toFixed(3);
+          const grad = `linear-gradient(180deg, rgba(118, 12, 10, ${deepAlpha}) 0%, rgba(235, 98, 70, ${lumAlpha}) ${yPos}%, rgba(118, 12, 10, ${deepAlpha}) 100%)`;
+          colMap[activeVol].inkTide.style.background = grad;
+        }
+
+        requestAnimationFrame(tickInkTide);
+      }
 
       window.onload = () => {
         fitTypography();
-        requestAnimationFrame(renderLoop);
+        requestAnimationFrame(tickInkTide);
       };
     })();
   </script>
